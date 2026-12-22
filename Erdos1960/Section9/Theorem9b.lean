@@ -16,10 +16,6 @@ open Filter Topology Asymptotics
 
 variable {c : ℝ} {N : ℕ → ℕ}
 
-/-- **(9.1)** (`eq:9.1`). `G(c) = 1 - x(c) / 2c`. -/
-noncomputable def giant (c : ℝ) : ℝ :=
-  1 - x c / (2 * c)
-
 /-- **Theorem 9b** (`thm:9b`). Let `ϱ_{n,N}` denote the size of the greatest component of `Γ_{n,N}`.
 If `N(n) ~ cn` with `c > 1/2`, then for any `η > 0` the quotient `ϱ_{n,N(n)} / n` differs from
 `G(c) = 1 - x(c) / 2c` by less than `η`, with probability tending to `1`. -/
@@ -29,8 +25,8 @@ theorem theorem9b (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTo
       (𝓝 1) := by
   sorry
 
-/-- **Section 9** (`s9:giant`). `0 < G(c) < 1` for `c > 1/2`, and `G(c)` tends to `1` when `c` tends to
-infinity. -/
+/-- **Section 9** (`s9:giant`). `0 < G(c) < 1` for `c > 1/2`, and `G(c)` tends to `1` when `c` tends
+to infinity. -/
 theorem giant_pos_lt_one : (∀ c : ℝ, 1 / 2 < c → 0 < giant c ∧ giant c < 1) ∧
     Tendsto giant atTop (𝓝 1) := by
   sorry

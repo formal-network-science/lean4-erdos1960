@@ -24,11 +24,6 @@ theorem lemma2 {r : ℕ} (hr : 2 ≤ r) {a : ℕ → ℝ} (ha : ∀ j ∈ Icc 1 
       ((1 - α) / 2 ≤ ∑ j ∈ Icc (k + 1) r, a j ∧ ∑ j ∈ Icc (k + 1) r, a j ≤ (1 + α) / 2) := by
   sorry
 
-/-- `𝓗_{n,N}(A)`: the set of those points of `G` which belong to components of size greater than
-`A`. -/
-def largePoints {V : Type*} (A : ℝ) (G : SimpleGraph V) : Set V :=
-  {v | A < (G.connectedComponentMk v).supp.ncard}
-
 /-- **(9.4)** (`eq:9.4`). `f(A, c) = 1 - (1 / 2c) ∑_{k ≤ A} (k^{k-1} / k!) (2c e^{-2c})^k`. -/
 noncomputable def f (A c : ℝ) : ℝ :=
   1 - 1 / (2 * c) * ∑ k ∈ Icc 1 ⌊A⌋₊, (k : ℝ) ^ (k - 1) / k.factorial *

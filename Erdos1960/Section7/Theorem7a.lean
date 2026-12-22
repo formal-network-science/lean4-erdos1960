@@ -7,8 +7,8 @@ public import Erdos1960.Section5.Theorem5d
 /-! # Section 7: the greatest tree when `N ~ cn`, `c ≠ 1/2`
 
 The order of the greatest isolated tree is `(log n - (5/2) log log n) / α_n + O(1)` in probability,
-where `α_n = α(N(n)/n)` and `α(c) = 2c - 1 - log 2c`. The number `α(c)` itself can replace `α_n` when
-`(N(n)/n - c) log n` is bounded. -/
+where `α_n = α(N(n)/n)` and `α(c) = 2c - 1 - log 2c`. The number `α(c)` itself can replace `α_n`
+when `(N(n)/n - c) log n` is bounded. -/
 
 @[expose] public section
 
@@ -18,22 +18,10 @@ open Filter Topology Asymptotics
 
 variable {c : ℝ} {N : ℕ → ℕ}
 
-/-- `Δ_{n,N}`: the number of points of the greatest tree which is a component of `G`. -/
-noncomputable def greatestTree {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sSup {k | 0 < treeCount k G}
-
-/-- **(7.3)** (`eq:7.3`). `α = 2c - 1 - log 2c`. -/
-noncomputable def alpha (c : ℝ) : ℝ :=
-  2 * c - 1 - Real.log (2 * c)
-
 /-- **(7.3)** (`eq:7.3:pos`). `e^{-α} = 2c e^{1-2c}`, and `α > 0` for `c ≠ 1/2`. -/
 theorem equation7_3 (hc : 0 < c) :
     Real.exp (-alpha c) = 2 * c * Real.exp (1 - 2 * c) ∧ (c ≠ 1 / 2 → 0 < alpha c) := by
   sorry
-
-/-- `(1/a) (log n - (5/2) log log n)`. -/
-noncomputable def treeSize (a : ℝ) (n : ℕ) : ℝ :=
-  1 / a * (Real.log n - 5 / 2 * Real.log (Real.log n))
 
 /-- **(7.4)** (`eq:7.4`). -/
 theorem equation7_4 {n N : ℕ} (z : ℝ) (hz : 0 < z) :

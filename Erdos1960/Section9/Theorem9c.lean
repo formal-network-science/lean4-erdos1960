@@ -16,8 +16,9 @@ open Filter Topology Finset
 
 variable {k : ℕ}
 
-/-- **Section 9** (`s9:survive`). For `N(n) ~ (1/2k) n log n` only isolated trees of order at most `k`
-survive: with probability tending to `1`, all components but one are trees of order at most `k`. -/
+/-- **Section 9** (`s9:survive`). For `N(n) ~ (1/2k) n log n` only isolated trees of order at most
+`k` survive: with probability tending to `1`, all components but one are trees of order at most `k`.
+-/
 theorem tendsto_prob_survive (hk : 1 ≤ k) {N : ℕ → ℕ}
     (hN : Tendsto (fun n : ℕ => N n / (n * Real.log n)) atTop (𝓝 (1 / (2 * k)))) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C₀ : G.ConnectedComponent,
@@ -25,8 +26,8 @@ theorem tendsto_prob_survive (hk : 1 ≤ k) {N : ℕ → ℕ}
       (𝓝 1) := by
   sorry
 
-/-- **Section 9** (`s9:connected`). If `(N(n) - (1/2) n log n) / n` tends to infinity, the whole graph
-is connected with probability tending to `1`. -/
+/-- **Section 9** (`s9:connected`). If `(N(n) - (1/2) n log n) / n` tends to infinity, the whole
+graph is connected with probability tending to `1`. -/
 theorem tendsto_prob_connected {N : ℕ → ℕ} (hN : Admissible N)
     (h : Tendsto (fun n : ℕ => (N n - 1 / 2 * n * Real.log n) / n) atTop atTop) :
     Tendsto (fun n => prob n (N n) SimpleGraph.Connected) atTop (𝓝 1) := by
@@ -42,11 +43,11 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
       ∏ j ∈ Icc (N₁ + 1) N₂, (((n - k).choose 2 : ℝ) - j + k) / ((n.choose 2 : ℝ) - j + 1) := by
   sorry
 
-/-- **Theorem 9c** (`thm:9c`). If `N₁(n) ~ cn` with `c > 0` and `N₂(n) ~ (c + t) n` with `t > 0`, the
-probability that an isolated tree of order `k` which is present in `Γ_{n,N₁(n)}` still remains an
-isolated tree in `Γ_{n,N₂(n)}` tends to `e^{-2kt}`. Thus the life-time of the tree, divided by `n`, has
-in the limit the exponential distribution with mean value `1/2k`, independently of `c`, the age of
-the tree. -/
+/-- **Theorem 9c** (`thm:9c`). If `N₁(n) ~ cn` with `c > 0` and `N₂(n) ~ (c + t) n` with `t > 0`,
+the probability that an isolated tree of order `k` which is present in `Γ_{n,N₁(n)}` still remains
+an isolated tree in `Γ_{n,N₂(n)}` tends to `e^{-2kt}`. Thus the life-time of the tree, divided by
+`n`, has in the limit the exponential distribution with mean value `1/2k`, independently of `c`, the
+age of the tree. -/
 theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N₂ : ℕ → ℕ}
     (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 c))
     (h₂ : Tendsto (fun n => (N₂ n : ℝ) / n) atTop (𝓝 (c + t))) {ε : ℝ} (hε : 0 < ε) :

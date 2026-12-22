@@ -55,25 +55,25 @@ theorem tendsto_prob_indep_zero {k : ℕ} (hk : 3 ≤ k) (hN : Admissible N)
     Tendsto (fun n => prob n (N n) fun G => ∃ s, G.IsNIndepSet k s) atTop (𝓝 0) := by
   sorry
 
-/-- **Section 10** (`s10:indep:some`). There are almost surely `k` independent points in `Γ_{n,N(n)}`
-if `N(n) = binom(n, 2) - ω_n n^{2(1 - 1/(k-1))}`, where `ω_n` tends arbitrarily slowly to
-infinity. -/
+/-- **Section 10** (`s10:indep:some`). There are almost surely `k` independent points in
+`Γ_{n,N(n)}` if `N(n) = binom(n, 2) - ω_n n^{2(1 - 1/(k-1))}`, where `ω_n` tends arbitrarily slowly
+to infinity. -/
 theorem tendsto_prob_indep_one {k : ℕ} (hk : 3 ≤ k) (hN : Admissible N)
     (h : Tendsto (fun n => ((n.choose 2 : ℝ) - N n) / (n : ℝ) ^ (2 * (1 - 1 / (k - 1 : ℝ)))) atTop
       atTop) :
     Tendsto (fun n => prob n (N n) fun G => ∃ s, G.IsNIndepSet k s) atTop (𝓝 1) := by
   sorry
 
-/-- **Section 10** (`s10:chrom:forest`). If `N = o(n)`, `N ≥ 1`, almost surely the chromatic number of
-`Γ_{n,N}` is `2`. -/
+/-- **Section 10** (`s10:chrom:forest`). If `N = o(n)`, `N ≥ 1`, almost surely the chromatic number
+of `Γ_{n,N}` is `2`. -/
 theorem tendsto_prob_chromaticNumber_two (hN : Admissible N) (h1 : ∀ᶠ n in atTop, 1 ≤ N n)
     (h : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ)) :
     Tendsto (fun n => prob n (N n) fun G => G.chromaticNumber = 2) atTop (𝓝 1) := by
   sorry
 
-/-- **Section 10** (`s10:chrom:unicyclic`). The chromatic number of a connected graph having an equal
-number of points and edges is `2` or `3` according to whether the only cycle contained in it is of
-even or odd order. -/
+/-- **Section 10** (`s10:chrom:unicyclic`). The chromatic number of a connected graph having an
+equal number of points and edges is `2` or `3` according to whether the only cycle contained in it
+is of even or odd order. -/
 theorem chromaticNumber_unicyclic {k j : ℕ} {G : SimpleGraph (Fin k)} (hG : G.Connected)
     (he : G.edgeSet.ncard = k) (hj : 3 ≤ j) (hc : (SimpleGraph.cycleGraph j).IsContained G) :
     G.chromaticNumber = if Even j then 2 else 3 := by
@@ -86,8 +86,8 @@ theorem tendsto_prob_chromaticNumber_le_three (hc : 0 < c) (hc' : c < 1 / 2)
     Tendsto (fun n => prob n (N n) fun G => G.chromaticNumber ≤ 3) atTop (𝓝 1) := by
   sorry
 
-/-- **Section 10** (`s10:chrom:odd`). `Γ_{n,N(n)}` contains for `N(n) ~ n/2` almost surely a cycle of
-odd order. -/
+/-- **Section 10** (`s10:chrom:odd`). `Γ_{n,N(n)}` contains for `N(n) ~ n/2` almost surely a cycle
+of odd order. -/
 theorem tendsto_prob_odd_cycle (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
     Tendsto (fun n => prob n (N n) fun G => ∃ k, 3 ≤ k ∧ Odd k ∧ 0 < cycleCount k G) atTop
       (𝓝 1) := by
@@ -106,8 +106,8 @@ theorem exists_indepSet_of_colorable {n h : ℕ} {G : SimpleGraph (Fin n)} (hh :
     (hG : G.Colorable h) : ∃ s : Finset (Fin n), G.IsIndepSet s ∧ (n : ℝ) / h ≤ s.card := by
   sorry
 
-/-- **Section 10** (`s10:chrom:dense`). For `N(n) = binom(n, 2) - o(n^{2(1 - 1/k)})`, `k ≥ 2`, almost
-surely the chromatic number of `Γ_{n,N}` is greater than `n / k`. -/
+/-- **Section 10** (`s10:chrom:dense`). For `N(n) = binom(n, 2) - o(n^{2(1 - 1/k)})`, `k ≥ 2`,
+almost surely the chromatic number of `Γ_{n,N}` is greater than `n / k`. -/
 theorem tendsto_prob_chromaticNumber_dense {k : ℕ} (hk : 2 ≤ k) (hN : Admissible N)
     (h : (fun n => (n.choose 2 : ℝ) - N n) =o[atTop] fun n : ℕ =>
       (n : ℝ) ^ (2 * (1 - 1 / (k : ℝ)))) :
@@ -115,9 +115,9 @@ theorem tendsto_prob_chromaticNumber_dense {k : ℕ} (hk : 2 ≤ k) (hN : Admiss
       (𝓝 1) := by
   sorry
 
-/-- **Section 10** (`s10:topk4`). The threshold for the appearance of a topological complete graph of
-order `4` is `n/2`: if `N(n) ~ cn`, the probability of its presence tends to `0` for `c < 1/2`, and to
-`1` for `c > 1/2`. -/
+/-- **Section 10** (`s10:topk4`). The threshold for the appearance of a topological complete graph
+of order `4` is `n/2`: if `N(n) ~ cn`, the probability of its presence tends to `0` for `c < 1/2`,
+and to `1` for `c > 1/2`. -/
 theorem topological_four_threshold (hc : 0 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     (c < 1 / 2 → Tendsto (fun n => prob n (N n) fun G => G.ContainsTopologicalComplete 4) atTop

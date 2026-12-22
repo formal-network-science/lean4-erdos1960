@@ -32,8 +32,8 @@ theorem equation4_1_bigO {N : ℕ → ℕ} (hN : Admissible N)
       fun n => (N n : ℝ) / n := by
   sorry
 
-/-- **Theorem 4a** (`thm:4a`). If `N = o(n)`, the graph `Γ_{n,N}` is, with probability tending to `1`,
-the union of disjoint trees. -/
+/-- **Theorem 4a** (`thm:4a`). If `N = o(n)`, the graph `Γ_{n,N}` is, with probability tending to
+`1`, the union of disjoint trees. -/
 theorem theorem4a {N : ℕ → ℕ} (hN : Admissible N)
     (h : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ)) :
     Tendsto (fun n => prob n (N n) fun G => G.IsAcyclic) atTop (𝓝 1) := by

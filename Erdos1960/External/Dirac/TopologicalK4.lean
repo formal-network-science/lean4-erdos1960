@@ -22,8 +22,8 @@ def SimpleGraph.ContainsTopologicalComplete {V : Type*} (k : ℕ) (G : SimpleGra
 
 namespace External.Dirac
 
-/-- **Dirac** (`Dirac`). If `N ≥ 2n - 2`, where `n ≥ 2`, then every graph with `n` points and `N` edges
-contains a topological complete graph of order `4`. -/
+/-- **Dirac** (`Dirac`). If `N ≥ 2n - 2`, where `n ≥ 2`, then every graph with `n` points and `N`
+edges contains a topological complete graph of order `4`. -/
 theorem containsTopologicalComplete_four {n : ℕ} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)}
     (h : 2 * n - 2 ≤ G.edgeSet.ncard) : G.ContainsTopologicalComplete 4 := by
   sorry

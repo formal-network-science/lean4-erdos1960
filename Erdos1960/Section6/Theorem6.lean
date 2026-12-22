@@ -19,10 +19,6 @@ open Filter Topology Asymptotics Finset
 
 variable {c : ℝ} {N : ℕ → ℕ}
 
-/-- `ζ_{n,N}`: the number of components of `G`. -/
-noncomputable def components {V : Type*} (G : SimpleGraph V) : ℕ :=
-  Nat.card G.ConnectedComponent
-
 /-- **Section 6** (`eq:6.14:lower`). `ζ_{n,N} ≥ n - N`. -/
 theorem le_components_add {n N : ℕ} {G : SimpleGraph (Fin n)} (hG : G ∈ graphs n N) :
     n ≤ components G + N := by
@@ -109,22 +105,23 @@ theorem equation6_13 (hc : 0 ≤ c) (hN : Tendsto (fun n => (N n : ℝ) / n) atT
     Tendsto (fun n => (mean n (N n) fun G => (components G : ℝ)) / n) atTop (𝓝 (z c)) := by
   sorry
 
-/-- **Section 6** (`eq:6.13:slowly`). From `c = 1/2` onward `z(c)` decreases more and more slowly. -/
+/-- **Section 6** (`eq:6.13:slowly`). From `c = 1/2` onward `z(c)` decreases more and more slowly.
+-/
 theorem z_strictAntiOn_strictConvexOn :
     StrictAntiOn z (Set.Ici 0) ∧ StrictConvexOn ℝ (Set.Ici (1 / 2)) z := by
   sorry
 
 /-- **(6.14)** (`eq:6.14`). If `N(n) ~ cn` with `0 < c < 1/2`, then the number of components differs
-from `n - N(n)` by less than `ω_n`, with probability tending to `1`, for any `ω_n` tending arbitrarily
-slowly to infinity. -/
+from `n - N(n)` by less than `ω_n`, with probability tending to `1`, for any `ω_n` tending
+arbitrarily slowly to infinity. -/
 theorem equation6_14 (hc : 0 < c) (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G => |(components G : ℝ) - n + N n| < ω n) atTop (𝓝 1) := by
   sorry
 
 /-- **(6.15)** (`eq:6.15`). If `N(n) ~ cn` with `c ≥ 1/2`, then for any `ε > 0` the quotient
-`ζ_{n,N(n)} / n` differs from `(1 / 2c) (x(c) - x(c)² / 2)` by less than `ε`, with probability tending
-to `1`. -/
+`ζ_{n,N(n)} / n` differs from `(1 / 2c) (x(c) - x(c)² / 2)` by less than `ε`, with probability
+tending to `1`. -/
 theorem equation6_15 (hc : 1 / 2 ≤ c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ε : ℝ}
     (hε : 0 < ε) :
     Tendsto (fun n => prob n (N n) fun G =>

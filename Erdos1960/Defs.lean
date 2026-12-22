@@ -2,10 +2,15 @@ module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.Topology.UnitInterval
 
@@ -20,7 +25,7 @@ project or from any other repository of the collection. -/
 
 @[expose] public section
 
--- BEGIN shared definitions
+-- BEGIN SHARED DEFINITIONS
 namespace Erdos1960
 
 open Filter Finset Topology
@@ -139,5 +144,190 @@ def IsPlanar {V : Type*} (G : SimpleGraph V) : Prop :=
 noncomputable def x (c : ℝ) : ℝ :=
   ∑' k : ℕ, ((k + 1 : ℕ) : ℝ) ^ k / (k + 1).factorial * (2 * c * Real.exp (-2 * c)) ^ (k + 1)
 
+/-! ### The class of Theorem 1 -/
+
+/-- A class `𝓑_{k,l}` of the theorem: not empty, and made of connected balanced graphs with `k`
+points and `l` edges. -/
+structure IsBalancedClass {k : ℕ} (l : ℕ) (B : Set (SimpleGraph (Fin k))) : Prop where
+  /-- The class is not empty. -/
+  nonempty : B.Nonempty
+  /-- Its graphs are connected. -/
+  connected : ∀ H ∈ B, H.Connected
+  /-- Its graphs are balanced. -/
+  balanced : ∀ H ∈ B, IsBalanced H
+  /-- Its graphs have `l` edges. -/
+  edges : ∀ H ∈ B, H.edgeSet.ncard = l
+
+/-! ### Isolated trees -/
+
+/-- `T_k^{(n)}`: the trees of order `k` that are subgraphs of the complete graph on `n` points. -/
+def trees (k n : ℕ) : Set (⊤ : SimpleGraph (Fin n)).Subgraph :=
+  {S | S.coe.IsTree ∧ S.verts.ncard = k}
+
+/-- `S` is an isolated subgraph of `G`: the edges of `G` with an endpoint in `S` are the edges of
+`S`. -/
+def IsIsolated {n : ℕ} (S : (⊤ : SimpleGraph (Fin n)).Subgraph) (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ e : Sym2 (Fin n), (∃ v ∈ S.verts, v ∈ e) → (e ∈ G.edgeSet ↔ e ∈ S.edgeSet)
+
+/-- `V_{n,N}(r)`: the number of points of `G` that belong to isolated trees of order at least
+`r`. -/
+noncomputable def treePointsFrom {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ :=
+  {v : V | r ≤ (G.connectedComponentMk v).supp.ncard ∧
+    (G.induce (G.connectedComponentMk v).supp).IsTree}.ncard
+
+/-- `τ_{n,N}(r)`: the number of isolated trees of order at least `r` contained in `G`. -/
+noncomputable def treeCountFrom {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ :=
+  {C : G.ConnectedComponent | r ≤ C.supp.ncard ∧ (G.induce C.supp).IsTree}.ncard
+
+/-- `Δ_{n,N}`: the number of points of the greatest tree which is a component of `G`. -/
+noncomputable def greatestTree {V : Type*} (G : SimpleGraph V) : ℕ :=
+  sSup {k | 0 < treeCount k G}
+
+/-- `m_k(t) = k^{k-2} t^{k-1} e^{-kt} / k!`. -/
+noncomputable def m (k : ℕ) (t : ℝ) : ℝ :=
+  (k : ℝ) ^ (k - 2) * t ^ (k - 1) * Real.exp (-(k * t)) / k.factorial
+
+/-- **(2.22)** (`eq:2.22`). `M_{n,N} = n (k^{k-2} / k!) (2N / n)^{k-1} e^{-2kN/n}`, which is
+`n m_k(2N / n)`. -/
+noncomputable def treeMean (k n N : ℕ) : ℝ :=
+  n * m k (2 * N / n)
+
+/-- **(2.2)** (`eq:2.2`). `λ = (2ϱ)^{k-1} k^{k-2} / k!`. -/
+noncomputable def treeParameter (k : ℕ) (ϱ : ℝ) : ℝ :=
+  (2 * ϱ) ^ (k - 1) * (k : ℝ) ^ (k - 2) / k.factorial
+
+/-- **(2.23)** (`eq:2.23`). The normal distribution function. -/
+noncomputable def Phi (x : ℝ) : ℝ :=
+  1 / √(2 * Real.pi) * ∫ u in Set.Iic x, Real.exp (-u ^ 2 / 2)
+
+/-- `s_k(t)²`, the limit of the quotient of the variance and of the mean of the number of isolated
+trees of order `k`, for `t = 2N / n`. -/
+noncomputable def varianceRatio (k : ℕ) (t : ℝ) : ℝ :=
+  1 - m k t * ((k : ℝ) ^ 2 * t ^ 2 - (3 * (k : ℝ) ^ 2 - 4 * k) * t + 2 * ((k : ℝ) - 1) ^ 2) / t
+
+/-- **(2.19)** (`eq:2.19`). -/
+def Condition2_19 (k : ℕ) (N : ℕ → ℕ) : Prop :=
+  Tendsto (fun n => N n / (n : ℝ) ^ ((k - 2 : ℝ) / (k - 1))) atTop atTop
+
+/-- **(2.20)** (`eq:2.20`). -/
+def Condition2_20 (k : ℕ) (N : ℕ → ℕ) : Prop :=
+  Tendsto (fun n : ℕ => (N n - 1 / (2 * k) * n * Real.log n -
+    (k - 1 : ℝ) / (2 * k) * n * Real.log (Real.log n)) / n) atTop atBot
+
+/-- **(2.31)** (`eq:2.31`). `N(n) = n log n / 2k + ((k-1)/2k) n log log n + yn + o(n)`. -/
+def Condition2_31 (k : ℕ) (y : ℝ) (N : ℕ → ℕ) : Prop :=
+  Tendsto (fun n : ℕ => (N n - 1 / (2 * k) * n * Real.log n -
+    (k - 1 : ℝ) / (2 * k) * n * Real.log (Real.log n)) / n) atTop (𝓝 y)
+
+/-! ### Cycles -/
+
+/-- `γ*_k`: the number of isolated cycles of order `k` in `G`, the components that are cycles with
+`k` points. -/
+noncomputable def isolatedCycleCount {V : Type*} (k : ℕ) (G : SimpleGraph V) : ℕ :=
+  {C : G.ConnectedComponent | C.supp.ncard = k ∧
+    Nonempty (SimpleGraph.cycleGraph k ≃g G.induce C.supp)}.ncard
+
+/-- **(3.7)** (`eq:3.7`). The limit of the mean number of components with `k` points and `k` edges,
+when `N ~ cn`. -/
+noncomputable def unicyclicParameter (k : ℕ) (c : ℝ) : ℝ :=
+  (2 * c * Real.exp (-(2 * c))) ^ k / (2 * k) * ∑ j ∈ range (k - 2), (k : ℝ) ^ j / j.factorial
+
+/-- `H_{n,N}`: the number of all cycles contained in `G`. -/
+noncomputable def allCycles {V : Type*} (G : SimpleGraph V) : ℕ :=
+  {H : G.Subgraph | ∃ k, 3 ≤ k ∧ Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)}.ncard
+
+/-- `H*_{n,N}`: the number of points of `G` that belong to some cycle. -/
+noncomputable def cyclePoints {V : Type*} (G : SimpleGraph V) : ℕ :=
+  {v : V | ∃ p : G.Walk v v, p.IsCycle}.ncard
+
+/-- `ϑ_{n,N}`: the number of points of `G` that belong to components containing exactly one cycle,
+which are the components with as many edges as points. -/
+noncomputable def unicyclicPoints {V : Type*} (G : SimpleGraph V) : ℕ :=
+  {v : V | edgesOf (G.connectedComponentMk v) = (G.connectedComponentMk v).supp.ncard}.ncard
+
+/-- The sum of the series in (5.9). -/
+noncomputable def unicyclicSeries (c : ℝ) : ℝ :=
+  1 / 2 * ∑' k : ℕ, (2 * c * Real.exp (-(2 * c))) ^ (k + 3) *
+    ∑ j ∈ range (k + 1), ((k + 3 : ℕ) : ℝ) ^ j / j.factorial
+
+/-- The diagonals of a subgraph `H` in `G`: the edges of `G` between points of `H` that are not
+edges of `H`. -/
+def diagonals {V : Type*} {G : SimpleGraph V} (H : G.Subgraph) : Set (Sym2 V) :=
+  {e ∈ G.edgeSet | (∀ v ∈ e, v ∈ H.verts) ∧ e ∉ H.edgeSet}
+
+/-- `χ_{n,N}(d)`: the number of cycles of arbitrary order contained in `G` which are such that
+exactly `d` diagonals of the cycle belong also to `G`. -/
+noncomputable def diagonalCycles {V : Type*} (d : ℕ) (G : SimpleGraph V) : ℕ :=
+  {H : G.Subgraph | (∃ k, 3 ≤ k ∧ Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)) ∧
+    (diagonals H).ncard = d}.ncard
+
+/-- **(8.2)** (`eq:8.2`). `ϱ = (1 / (2 · 8^d d!)) ∫ y^{2d-1} e^{λy/2 - y²/2} dy`, over `y ≥ 0`. -/
+noncomputable def diagonalMean (d : ℕ) (l : ℝ) : ℝ :=
+  1 / (2 * 8 ^ d * d.factorial) *
+    ∫ y in Set.Ioi (0 : ℝ), y ^ (2 * d - 1) * Real.exp (l * y / 2 - y ^ 2 / 2)
+
+/-! ### Components -/
+
+/-- `ζ_{n,N}`: the number of components of `G`. -/
+noncomputable def components {V : Type*} (G : SimpleGraph V) : ℕ :=
+  Nat.card G.ConnectedComponent
+
+/-- **(7.3)** (`eq:7.3`). `α = 2c - 1 - log 2c`. -/
+noncomputable def alpha (c : ℝ) : ℝ :=
+  2 * c - 1 - Real.log (2 * c)
+
+/-- `(1/a) (log n - (5/2) log log n)`. -/
+noncomputable def treeSize (a : ℝ) (n : ℕ) : ℝ :=
+  1 / a * (Real.log n - 5 / 2 * Real.log (Real.log n))
+
+/-- The limit of the `r`-th binomial moment of the number of isolated trees of order at least
+`μ n^{2/3}`: `(1/r!) ∫ ∏ (x_i^{-5/2} / √(2π)) exp(-(x_1 + … + x_r)³ / 6)`, over `x_i ≥ μ`. -/
+noncomputable def criticalMoment (r : ℕ) (μ : ℝ) : ℝ :=
+  1 / r.factorial * ∫ y in Set.univ.pi fun _ : Fin r => Set.Ici μ,
+    (∏ i, y i ^ (-(5 / 2) : ℝ) / √(2 * Real.pi)) * Real.exp (-(∑ i, y i) ^ 3 / 6)
+
+/-- The limit distribution of the number of isolated trees of order at least `μ n^{2/3}`. -/
+noncomputable def criticalLaw (μ : ℝ) (j : ℕ) : ℝ :=
+  ∑' i : ℕ, (-1 : ℝ) ^ i * ((i + j).choose j : ℝ) * criticalMoment (i + j) μ
+
+/-- `𝓗_{n,N}(A)`: the set of those points of `G` which belong to components of size greater than
+`A`. -/
+def largePoints {V : Type*} (A : ℝ) (G : SimpleGraph V) : Set V :=
+  {v | A < (G.connectedComponentMk v).supp.ncard}
+
+/-- **(9.1)** (`eq:9.1`). `G(c) = 1 - x(c) / 2c`. -/
+noncomputable def giant (c : ℝ) : ℝ :=
+  1 - x c / (2 * c)
+
+/-! ### The evolution -/
+
+/-- The `binom(n, 2)` possible edges. -/
+noncomputable def pairs (n : ℕ) : Finset (Sym2 (Fin n)) :=
+  (⊤ : SimpleGraph (Fin n)).edgeFinset
+
+/-- An order in which the pairs of `Fin n` are chosen. -/
+abbrev Order (n : ℕ) : Type := Fin (n.choose 2) ≃ pairs n
+
+/-- The graph after `N` steps. -/
+def Order.graph {n : ℕ} (σ : Order n) (N : ℕ) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromEdgeSet {e | ∃ i : Fin (n.choose 2), i.val < N ∧ (σ i : Sym2 (Fin n)) = e}
+
+open Classical in
+/-- The probability of an event of the evolution. -/
+noncomputable def probOrder (n : ℕ) (A : Order n → Prop) : ℝ :=
+  (#{σ : Order n | A σ} : ℝ) / Fintype.card (Order n)
+
+/-! ### Degrees -/
+
+/-- `D_{n,N}(P)`: the degree of the point `v` in `G`. -/
+noncomputable def deg {V : Type*} (G : SimpleGraph V) (v : V) : ℕ :=
+  (G.neighborSet v).ncard
+
+/-- The least degree `min D_{n,N}(P_k)` of the points of `G`. -/
+noncomputable def minDeg {V : Type*} (G : SimpleGraph V) : ℕ := ⨅ v, deg G v
+
+/-- The greatest degree `max D_{n,N}(P_k)` of the points of `G`. -/
+noncomputable def maxDeg {V : Type*} (G : SimpleGraph V) : ℕ := ⨆ v, deg G v
+
 end Erdos1960
--- END shared definitions
+-- END SHARED DEFINITIONS

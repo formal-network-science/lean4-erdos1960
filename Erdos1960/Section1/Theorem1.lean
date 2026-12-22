@@ -15,18 +15,6 @@ open Filter Topology Asymptotics Finset
 
 variable {k l : ℕ}
 
-/-- A class `𝓑_{k,l}` of the theorem: not empty, and made of connected balanced graphs with `k`
-points and `l` edges. -/
-structure IsBalancedClass (l : ℕ) (B : Set (SimpleGraph (Fin k))) : Prop where
-  /-- The class is not empty. -/
-  nonempty : B.Nonempty
-  /-- Its graphs are connected. -/
-  connected : ∀ H ∈ B, H.Connected
-  /-- Its graphs are balanced. -/
-  balanced : ∀ H ∈ B, IsBalanced H
-  /-- Its graphs have `l` edges. -/
-  edges : ∀ H ∈ B, H.edgeSet.ncard = l
-
 /-- `B_{k,l}`: the number of graphs on `k` given labelled points that belong to the class. -/
 noncomputable def labelledCount (B : Set (SimpleGraph (Fin k))) : ℕ :=
   {H : SimpleGraph (Fin k) | ∃ H' ∈ B, Nonempty (H ≃g H')}.ncard

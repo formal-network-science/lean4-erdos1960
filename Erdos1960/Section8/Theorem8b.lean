@@ -35,6 +35,12 @@ theorem not_isPlanar_of_hasCrossingDiagonals {V : Type*} {G : SimpleGraph V}
     (h : HasCrossingDiagonals G) : ¬ IsPlanar G := by
   sorry
 
+/-- The saturated even graph of type `(3, 3)` is not planar: it is a cycle of order `6` with its
+three longest diagonals. -/
+theorem not_isPlanar_completeBipartiteGraph :
+    ¬ IsPlanar (completeBipartiteGraph (Fin 3) (Fin 3)) := by
+  sorry
+
 /-- **Section 8** (`s8:triples`). The number of triples of diagonals of a cycle of order `k` which
 have the mentioned property is `binom(k, 6)`. -/
 theorem ncard_crossing_triples (k : ℕ) :
@@ -42,8 +48,8 @@ theorem ncard_crossing_triples (k : ℕ) :
       D = {s(i 0, i 3), s(i 1, i 4), s(i 2, i 5)}}.ncard = k.choose 6 := by
   sorry
 
-/-- **Section 8** (`s8:triples:ratio`). For large values of `k` approximately one out of `15` choices
-of the `3` diagonals has the mentioned property. -/
+/-- **Section 8** (`s8:triples:ratio`). For large values of `k` approximately one out of `15`
+choices of the `3` diagonals has the mentioned property. -/
 theorem tendsto_crossing_ratio :
     Tendsto (fun k : ℕ => (k.choose 6 : ℝ) / (k * (k - 3) / 2).choose 3) atTop (𝓝 (1 / 15)) := by
   sorry

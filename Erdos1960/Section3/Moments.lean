@@ -17,12 +17,6 @@ open External.Renyi1959Connected (theta)
 
 variable {k n N : ℕ}
 
-/-- `γ*_k`: the number of isolated cycles of order `k` in `G`, the components that are cycles with
-`k` points. -/
-noncomputable def isolatedCycleCount {V : Type*} (k : ℕ) (G : SimpleGraph V) : ℕ :=
-  {C : G.ConnectedComponent | C.supp.ncard = k ∧
-    Nonempty (SimpleGraph.cycleGraph k ≃g G.induce C.supp)}.ncard
-
 /-- The probability that `k` given points are the points of a component with `k` given edges. -/
 noncomputable def isolatedProb (n N k : ℕ) : ℝ :=
   if k ≤ N then (((n - k).choose 2).choose (N - k) : ℝ) / (n.choose 2).choose N else 0
@@ -74,11 +68,6 @@ theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf 
       (2 * N n / n * Real.exp (-(2 * N n / n)) : ℝ) ^ k / (2 * k) *
         ∑ j ∈ range (k - 2), (k : ℝ) ^ j / j.factorial := by
   sorry
-
-/-- **(3.7)** (`eq:3.7`). The limit of the mean number of components with `k` points and `k` edges,
-when `N ~ cn`. -/
-noncomputable def unicyclicParameter (k : ℕ) (c : ℝ) : ℝ :=
-  (2 * c * Real.exp (-(2 * c))) ^ k / (2 * k) * ∑ j ∈ range (k - 2), (k : ℝ) ^ j / j.factorial
 
 /-- **(3.13)** (`eq:3.13`). For large values of `k`, the limit of `M(δ_k)` when `N ~ cn` is
 asymptotically `(2c e^{1 - 2c})^k / 4k`. -/

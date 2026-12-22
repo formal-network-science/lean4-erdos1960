@@ -8,10 +8,10 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-! # Section 2: Theorem 2b
 
 Between its two thresholds, the number of isolated trees of order `k` is asymptotically normal. Its
-variance is asymptotically `s_k(2N/n)² M_{n,N}`. The factor `s_k²` tends to `1` when `N / n` tends to
-infinity, and for `k ≥ 3` when `N / n` tends to `0`: there the theorem holds with the normalization
-`√M_{n,N}` of the paper. When `N` is of the order of magnitude `n` the factor differs from `1` in
-general, and the normalization is the true standard deviation. -/
+variance is asymptotically `s_k(2N/n)² M_{n,N}`. The factor `s_k²` tends to `1` when `N / n` tends
+to infinity, and for `k ≥ 3` when `N / n` tends to `0`: there the theorem holds with the
+normalization `√M_{n,N}` of the paper. When `N` is of the order of magnitude `n` the factor differs
+from `1` in general, and the normalization is the true standard deviation. -/
 
 @[expose] public section
 
@@ -20,24 +20,6 @@ namespace Erdos1960
 open Filter Topology Asymptotics MeasureTheory
 
 variable {k : ℕ}
-
-/-- **(2.23)** (`eq:2.23`). The normal distribution function. -/
-noncomputable def Phi (x : ℝ) : ℝ :=
-  1 / √(2 * Real.pi) * ∫ u in Set.Iic x, Real.exp (-u ^ 2 / 2)
-
-/-- `s_k(t)²`, the limit of the quotient of the variance and of the mean of the number of isolated
-trees of order `k`, for `t = 2N / n`. -/
-noncomputable def varianceRatio (k : ℕ) (t : ℝ) : ℝ :=
-  1 - m k t * ((k : ℝ) ^ 2 * t ^ 2 - (3 * (k : ℝ) ^ 2 - 4 * k) * t + 2 * ((k : ℝ) - 1) ^ 2) / t
-
-/-- **(2.19)** (`eq:2.19`). -/
-def Condition2_19 (k : ℕ) (N : ℕ → ℕ) : Prop :=
-  Tendsto (fun n => N n / (n : ℝ) ^ ((k - 2 : ℝ) / (k - 1))) atTop atTop
-
-/-- **(2.20)** (`eq:2.20`). -/
-def Condition2_20 (k : ℕ) (N : ℕ → ℕ) : Prop :=
-  Tendsto (fun n : ℕ => (N n - 1 / (2 * k) * n * Real.log n -
-    (k - 1 : ℝ) / (2 * k) * n * Real.log (Real.log n)) / n) atTop atBot
 
 theorem varianceRatio_pos (hk : 1 ≤ k) {t : ℝ} (ht : 0 < t) : 0 < varianceRatio k t := by
   sorry

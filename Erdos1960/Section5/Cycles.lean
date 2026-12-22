@@ -24,8 +24,8 @@ theorem theorem5b (hc : 0 < c) (hc' : c ≤ 1 / 2)
       (𝓝 (1 - √(1 - 2 * c) * Real.exp (c + c ^ 2))) := by
   sorry
 
-/-- **Theorem 5b** (`thm:5b:almost-sure`). For `c = 1/2` it is almost sure that `Γ_{n,N(n)}` contains
-at least one cycle. -/
+/-- **Theorem 5b** (`thm:5b:almost-sure`). For `c = 1/2` it is almost sure that `Γ_{n,N(n)}`
+contains at least one cycle. -/
 theorem theorem5b_critical (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
     Tendsto (fun n => prob n (N n) fun G => ¬ G.IsAcyclic) atTop (𝓝 1) := by
   sorry

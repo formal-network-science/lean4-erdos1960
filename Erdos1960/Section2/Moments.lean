@@ -17,15 +17,6 @@ open Filter Topology Finset
 
 variable {n N k r : ℕ}
 
-/-- `T_k^{(n)}`: the trees of order `k` that are subgraphs of the complete graph on `n` points. -/
-def trees (k n : ℕ) : Set (⊤ : SimpleGraph (Fin n)).Subgraph :=
-  {S | S.coe.IsTree ∧ S.verts.ncard = k}
-
-/-- `S` is an isolated subgraph of `G`: the edges of `G` with an endpoint in `S` are the edges of
-`S`. -/
-def IsIsolated (S : (⊤ : SimpleGraph (Fin n)).Subgraph) (G : SimpleGraph (Fin n)) : Prop :=
-  ∀ e : Sym2 (Fin n), (∃ v ∈ S.verts, v ∈ e) → (e ∈ G.edgeSet ↔ e ∈ S.edgeSet)
-
 /-- `τ_k = ∑ ε(S)`: the number of components that are trees of order `k` is the number of the trees
 of `T_k^{(n)}` that are isolated subgraphs. -/
 theorem treeCount_eq (k : ℕ) (G : SimpleGraph (Fin n)) :
@@ -89,15 +80,6 @@ theorem equation2_16 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ r n N : ℕ, 0 < N → N 
         C * error r n N * (((k : ℝ) ^ (k - 2) / k.factorial) ^ r * ((n : ℝ) ^ (k * r) / r.factorial) *
           (2 * N / (n : ℝ) ^ 2) ^ (r * (k - 1)) * Real.exp (-(2 * N * r * k / n))) := by
   sorry
-
-/-- `m_k(t) = k^{k-2} t^{k-1} e^{-kt} / k!`. -/
-noncomputable def m (k : ℕ) (t : ℝ) : ℝ :=
-  (k : ℝ) ^ (k - 2) * t ^ (k - 1) * Real.exp (-(k * t)) / k.factorial
-
-/-- **(2.22)** (`eq:2.22`). `M_{n,N} = n (k^{k-2} / k!) (2N / n)^{k-1} e^{-2kN/n}`, which is
-`n m_k(2N / n)`. -/
-noncomputable def treeMean (k n N : ℕ) : ℝ :=
-  n * m k (2 * N / n)
 
 /-- **(2.18)** (`eq:2.18`). The mean number of isolated trees of order `k`. -/
 theorem equation2_18 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ n N : ℕ, 0 < N → N ≤ n.choose 2 →

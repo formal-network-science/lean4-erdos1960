@@ -17,18 +17,6 @@ open Finset
 
 variable {n N : ℕ}
 
-/-- An order in which the pairs of `Fin n` are chosen. -/
-abbrev Order (n : ℕ) : Type := Fin (n.choose 2) ≃ pairs n
-
-/-- The graph after `N` steps. -/
-def Order.graph (σ : Order n) (N : ℕ) : SimpleGraph (Fin n) :=
-  SimpleGraph.fromEdgeSet {e | ∃ i : Fin (n.choose 2), i.val < N ∧ (σ i : Sym2 (Fin n)) = e}
-
-open Classical in
-/-- The probability of an event of the evolution. -/
-noncomputable def probOrder (n : ℕ) (A : Order n → Prop) : ℝ :=
-  (#{σ : Order n | A σ} : ℝ) / Fintype.card (Order n)
-
 /-- **Introduction** (`process:step`). If `k` edges are fixed, each of the remaining
 `binom(n, 2) - k` pairs has the same probability to be chosen as the next one. -/
 theorem process_step (e : ℕ → Sym2 (Fin n)) {k : ℕ} (hk : k < n.choose 2)

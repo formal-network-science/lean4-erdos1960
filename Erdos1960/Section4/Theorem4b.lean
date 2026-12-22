@@ -50,8 +50,8 @@ theorem equation4_10 {k : ℕ} (hk : 1 ≤ k) (hc : 0 < c)
       (𝓝 (1 / (2 * c) * ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k))) := by
   sorry
 
-/-- **(4.15)** (`eq:4.15`). For `N / n` in an interval above `1/2`, with a bound that depends only on
-the interval. -/
+/-- **(4.15)** (`eq:4.15`). For `N / n` in an interval above `1/2`, with a bound that depends only
+on the interval. -/
 theorem equation4_15 {a b : ℝ} (ha : 1 / 2 < a) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →
     a ≤ (N : ℝ) / n → (N : ℝ) / n ≤ b →
       |mean n N (fun G => (treePoints G : ℝ)) - (n : ℝ) ^ 2 / (2 * N) *
@@ -73,8 +73,8 @@ theorem equation4_18 {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, ∀ n N : ℕ, 0 
   sorry
 
 /-- **Theorem 4b** (`thm:4b`). Let `V_{n,N}` denote the number of those points of `Γ_{n,N}` which
-belong to an isolated tree. If `N(n) / n` tends to `c > 0`, then `M(V_{n,N(n)}) / n` tends to `1` for
-`c ≤ 1/2`, and to `x(c) / 2c` for `c > 1/2`. -/
+belong to an isolated tree. If `N(n) / n` tends to `c > 0`, then `M(V_{n,N(n)}) / n` tends to `1`
+for `c ≤ 1/2`, and to `x(c) / 2c` for `c > 1/2`. -/
 theorem theorem4b (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => (mean n (N n) fun G => (treePoints G : ℝ)) / n) atTop
       (𝓝 (if c ≤ 1 / 2 then 1 else x c / (2 * c))) := by

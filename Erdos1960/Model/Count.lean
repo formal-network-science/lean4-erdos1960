@@ -18,10 +18,6 @@ open Finset
 
 variable {n N : ℕ}
 
-/-- The `binom(n, 2)` possible edges. -/
-noncomputable def pairs (n : ℕ) : Finset (Sym2 (Fin n)) :=
-  (⊤ : SimpleGraph (Fin n)).edgeFinset
-
 theorem card_pairs (n : ℕ) : #(pairs n) = n.choose 2 := by
   rw [pairs, SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin]
 

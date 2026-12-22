@@ -6,9 +6,9 @@ public import Erdos1960.Section4.Theorem4d
 /-! # Section 5: the number of all cycles
 
 The mean number `M(H_{n,N})` of all cycles of `Γ_{n,N}` has a finite limit when `N ~ cn` with
-`c < 1/2`, and grows like `(log n) / 4` for `N = n/2 + O(√n)`. In probability the number of cycles is
-`(log n) / 6`: no cycle is much longer than `n^{1/3}`, and the longer ones make a contribution to the
-mean that comes from rare events. -/
+`c < 1/2`, and grows like `(log n) / 4` for `N = n/2 + O(√n)`. In probability the number of cycles
+is `(log n) / 6`: no cycle is much longer than `n^{1/3}`, and the longer ones make a contribution to
+the mean that comes from rare events. -/
 
 @[expose] public section
 
@@ -17,10 +17,6 @@ namespace Erdos1960
 open Filter Topology Asymptotics Finset
 
 variable {c : ℝ} {N : ℕ → ℕ}
-
-/-- `H_{n,N}`: the number of all cycles contained in `G`. -/
-noncomputable def allCycles {V : Type*} (G : SimpleGraph V) : ℕ :=
-  {H : G.Subgraph | ∃ k, 3 ≤ k ∧ Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)}.ncard
 
 /-- **Section 5** (`s5:sum`). `H_{n,N} = ∑ γ_k`. -/
 theorem allCycles_eq {n : ℕ} (G : SimpleGraph (Fin n)) :
@@ -49,8 +45,8 @@ theorem tendsto_mean_allCycles_atTop (hN : Tendsto (fun n => (N n : ℝ) / n) at
     Tendsto (fun n => mean n (N n) fun G => (allCycles G : ℝ)) atTop atTop := by
   sorry
 
-/-- **(5.4)** (`eq:5.4`). `M(γ_k) ~ e^{-3k²/2n} / 2k` for `k = o(n^{2/3})`, when `(2N/n - 1) k` tends
-to `0`. -/
+/-- **(5.4)** (`eq:5.4`). `M(γ_k) ~ e^{-3k²/2n} / 2k` for `k = o(n^{2/3})`, when `(2N/n - 1) k`
+tends to `0`. -/
 theorem equation5_4 {k : ℕ → ℕ} (hN : Admissible N) (h3 : ∀ᶠ n in atTop, 3 ≤ k n)
     (hk : (fun n => (k n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ))
     (h : Tendsto (fun n => (2 * N n / n - 1 : ℝ) * k n) atTop (𝓝 0))

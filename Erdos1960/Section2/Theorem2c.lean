@@ -18,11 +18,6 @@ open Filter Topology
 
 variable {k : ℕ}
 
-/-- **(2.31)** (`eq:2.31`). `N(n) = n log n / 2k + ((k-1)/2k) n log log n + yn + o(n)`. -/
-def Condition2_31 (k : ℕ) (y : ℝ) (N : ℕ → ℕ) : Prop :=
-  Tendsto (fun n : ℕ => (N n - 1 / (2 * k) * n * Real.log n -
-    (k - 1 : ℝ) / (2 * k) * n * Real.log (Real.log n)) / n) atTop (𝓝 y)
-
 /-- **Theorem 2c** (`thm:2c`). Under the condition (2.31), the distribution of the number `τ_k` of
 isolated trees of order `k` in `Γ_{n,N(n)}` tends to the Poisson distribution with mean value
 `λ = e^{-2ky} / (k · k!)`. -/
@@ -39,8 +34,8 @@ theorem tendsto_mean_treeCount_2c (hk : 1 ≤ k) {y : ℝ} {N : ℕ → ℕ} (hN
       (𝓝 (Real.exp (-2 * k * y) / (k * k.factorial))) := by
   sorry
 
-/-- **(6)** (`eq:6`), the theorem of [7]. If `N(n) = (1/2) n log n + yn + o(n)`, the probability that
-the random graph is connected tends to `e^{-e^{-2y}}`. -/
+/-- **(6)** (`eq:6`), the theorem of [7]. If `N(n) = (1/2) n log n + yn + o(n)`, the probability
+that the random graph is connected tends to `e^{-e^{-2y}}`. -/
 theorem equation6 {y : ℝ} {N : ℕ → ℕ}
     (hN : Tendsto (fun n : ℕ => (N n - 1 / 2 * n * Real.log n) / n) atTop (𝓝 y)) :
     Tendsto (fun n => prob n (N n) SimpleGraph.Connected) atTop

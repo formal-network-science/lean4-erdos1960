@@ -17,9 +17,9 @@ open Filter Topology
 
 variable {k : ℕ} {c : ℝ} {N : ℕ → ℕ}
 
-/-- **Theorem 3a** (`thm:3a`). If `N(n) ~ cn` with `c > 0`, and `γ_k` denotes the number of cycles of
-order `k` contained in `Γ_{n,N}`, then the distribution of `γ_k` tends to the Poisson distribution
-with mean value `λ = (2c)^k / 2k`. -/
+/-- **Theorem 3a** (`thm:3a`). If `N(n) ~ cn` with `c > 0`, and `γ_k` denotes the number of cycles
+of order `k` contained in `Γ_{n,N}`, then the distribution of `γ_k` tends to the Poisson
+distribution with mean value `λ = (2c)^k / 2k`. -/
 theorem theorem3a (hk : 3 ≤ k) (hc : 0 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (j : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => cycleCount k G = j) atTop
@@ -34,9 +34,9 @@ theorem isRegularThreshold_cycle (hk : 3 ≤ k) :
       (fun c => 1 - Real.exp (-((2 * c) ^ k / (2 * k)))) := by
   sorry
 
-/-- **Theorem 3b** (`thm:3b`). If `N(n) ~ cn` with `c > 0`, and `γ*_k` denotes the number of isolated
-cycles of order `k` contained in `Γ_{n,N}`, then the distribution of `γ*_k` tends to the Poisson
-distribution with mean value `μ = (2c e^{-2c})^k / 2k`. -/
+/-- **Theorem 3b** (`thm:3b`). If `N(n) ~ cn` with `c > 0`, and `γ*_k` denotes the number of
+isolated cycles of order `k` contained in `Γ_{n,N}`, then the distribution of `γ*_k` tends to the
+Poisson distribution with mean value `μ = (2c e^{-2c})^k / 2k`. -/
 theorem theorem3b (hk : 3 ≤ k) (hc : 0 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (j : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => isolatedCycleCount k G = j) atTop
