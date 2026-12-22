@@ -26,8 +26,13 @@ theorem theorem5c (hc : 0 < c) (hc' : c < 1 / 2)
   sorry
 
 /-- A connected graph has as many edges as points if and only if it contains exactly one cycle. -/
-theorem connected_edges_eq_iff {k : ℕ} {G : SimpleGraph (Fin k)} (hG : G.Connected) :
-    G.edgeSet.ncard = k ↔ allCycles G = 1 := by
+theorem connected_edges_eq_iff {V : Type*} [Finite V] {G : SimpleGraph V} (hG : G.Connected) :
+    G.edgeSet.ncard = Nat.card V ↔ allCycles G = 1 := by
+  sorry
+
+/-- The components with as many edges as points are those that contain exactly one cycle. -/
+theorem edgesOf_eq_iff {n : ℕ} {G : SimpleGraph (Fin n)} (C : G.ConnectedComponent) :
+    edgesOf C = C.supp.ncard ↔ allCycles (G.induce C.supp) = 1 := by
   sorry
 
 /-- **Theorem 5d** (`thm:5d`), (5.9). If `N(n) ~ cn` with `c > 0`, `c ≠ 1/2`, then the mean number
@@ -47,7 +52,8 @@ theorem summable_unicyclicSeries (hc : 0 < c) (hc' : c ≠ 1 / 2) :
 
 /-- **Theorem 5d** (`thm:5d:critical`), (5.10). For `N = n/2 + o(n^{2/3})` the mean number of those
 points which belong to components containing exactly one cycle is asymptotically
-`(6^{1/3} Γ(1/3) / 12) n^{2/3}`. -/
+`(6^{1/3} Γ(1/3) / 12) n^{2/3}`. The paper prints `Γ(1/3) / 12`, without the factor `6^{1/3}`, and
+assumes only `N ~ n/2`. -/
 theorem theorem5d_critical
     (hN : (fun n => (N n : ℝ) - n / 2) =o[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) :
     (fun n => mean n (N n) fun G => (unicyclicPoints G : ℝ)) ~[atTop] fun n : ℕ =>
@@ -73,6 +79,15 @@ theorem mean_complexPoints_isBigO (hc : 0 < c) (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     (fun n => mean n (N n) fun G => (complexPoints √(Real.log n) G : ℝ)) =O[atTop] fun n : ℕ =>
       (n : ℝ) ^ (Real.log 2 / 2 - 1) := by
+  sorry
+
+/-- **Theorem 5e** (`thm:5e:large`), a step of its proof, by Theorem 4c. If `N(n) ~ cn` with
+`0 < c < 1/2`, the probability that a component with more than `√(log n)` points is not a tree tends
+to `0`. -/
+theorem tendsto_prob_large_not_isTree (hc : 0 < c) (hc' : c < 1 / 2)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    Tendsto (fun n => prob n (N n) fun G => ∃ C : G.ConnectedComponent,
+      √(Real.log n) < C.supp.ncard ∧ ¬ (G.induce C.supp).IsTree) atTop (𝓝 0) := by
   sorry
 
 /-- **Theorem 5e** (`thm:5e`). For `N(n) ~ cn` with `0 < c < 1/2` all components of `Γ_{n,N(n)}`

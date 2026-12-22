@@ -59,15 +59,30 @@ theorem equation1_1_bigO {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : Is
 theorem equation1_2 {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : IsBalancedClass l B)
     {N : ℕ → ℕ} (hN : Admissible N) (hlim : Tendsto N atTop atTop) :
     (fun n => mean n (N n) fun G => (copies B G : ℝ)) ~[atTop] fun n =>
-      (labelledCount B : ℝ) / k.factorial * ((2 * N n : ℝ) ^ l * (n : ℝ) ^ k / (n : ℝ) ^ (2 * l)) := by
+      (labelledCount B : ℝ) / k.factorial *
+        ((2 * N n : ℝ) ^ l * (n : ℝ) ^ k / (n : ℝ) ^ (2 * l)) := by
   sorry
 
-/-- **(1.3)** (`eq:1.3`). The second moment of the number of subgraphs from the class: the main
-term counts the pairs without a common edge. -/
-theorem equation1_3 {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : IsBalancedClass l B) :
+/-- **(1.3)** (`eq:1.3:edges`). The second moment of the number of subgraphs from the class, for
+`k - 1` edges or more: the main term counts the pairs without a common edge. The main term that the
+paper prints counts the pairs without a common point, which is too small for trees when `N` is
+large (`equation1_3` has it for `l ≥ k`). -/
+theorem equation1_3_edges {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : IsBalancedClass l B) :
     ∃ C : ℝ, ∀ n N : ℕ, 0 < n → 2 * l ≤ N → N ≤ n.choose 2 →
       |mean n N (fun G => (copies B G : ℝ) ^ 2) - (mean n N (fun G => (copies B G : ℝ)) +
         disjointPairs B n *
+          (((n.choose 2 - 2 * l).choose (N - 2 * l) : ℝ) / (n.choose 2).choose N))| ≤
+        C * (((N : ℝ) ^ l * (n : ℝ) ^ k / (n : ℝ) ^ (2 * l)) ^ 2 *
+          ∑ r ∈ Icc 1 l, ((n : ℝ) ^ (2 - (k : ℝ) / l) / N) ^ r) := by
+  sorry
+
+/-- **(1.3)** (`eq:1.3`). The second moment of the number of subgraphs from the class, when they
+have at least as many edges as points, with the main term of the paper, which counts the pairs
+without a common point. -/
+theorem equation1_3 {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hl : k ≤ l)
+    (hB : IsBalancedClass l B) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n → 2 * l ≤ N → N ≤ n.choose 2 →
+      |mean n N (fun G => (copies B G : ℝ) ^ 2) - (mean n N (fun G => (copies B G : ℝ)) +
+        n.descFactorial (2 * k) * (labelledCount B : ℝ) ^ 2 / (k.factorial : ℝ) ^ 2 *
           (((n.choose 2 - 2 * l).choose (N - 2 * l) : ℝ) / (n.choose 2).choose N))| ≤
         C * (((N : ℝ) ^ l * (n : ℝ) ^ k / (n : ℝ) ^ (2 * l)) ^ 2 *
           ∑ r ∈ Icc 1 l, ((n : ℝ) ^ (2 - (k : ℝ) / l) / N) ^ r) := by

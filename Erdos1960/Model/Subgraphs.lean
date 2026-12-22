@@ -80,7 +80,8 @@ theorem ncard_subgraphs_within (P : ∀ {V : Type}, SimpleGraph V → Prop)
     constructor
     · rintro ⟨⟨A, H⟩, rfl⟩
       have hA := mem_powersetCard.1 A.2
-      exact ⟨by simpa [f, ofLabelled] using hA.1, by simp [f, ofLabelled, hA.2], hP (ofLabelledIso (e A) H.1) H.2⟩
+      exact ⟨by simpa [f, ofLabelled] using hA.1, by simp [f, ofLabelled, hA.2],
+        hP (ofLabelledIso (e A) H.1) H.2⟩
     · rintro ⟨hB, hc, hS⟩
       let A : {A : Finset (Fin n) // A ∈ B.powersetCard k} :=
         ⟨S.verts.toFinset, mem_powersetCard.2

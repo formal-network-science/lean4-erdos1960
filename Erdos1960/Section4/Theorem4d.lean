@@ -22,6 +22,12 @@ theorem theorem4c (hc : 0 < c) (hc' : c < 1 / 2)
     Tendsto (fun n => prob n (N n) fun G => (n : ℝ) - ω n ≤ treePoints G) atTop (𝓝 1) := by
   sorry
 
+/-- **Section 4** (`thm:4d:series`). The series `∑ (k^k / k!) (2c e^{-2c})^k` converges for
+`c ≠ 1/2`. -/
+theorem summable_pow_div_factorial (hc : 0 < c) (hc' : c ≠ 1 / 2) :
+    Summable fun k : ℕ => (k : ℝ) ^ k / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k := by
+  sorry
+
 /-- **Section 4** (`thm:4d:variance`). `D²(V_{n,N(n)}) = O(n)` when `N(n) / n` tends to
 `c > 1/2`. -/
 theorem variance_treePoints_isBigO (hc : 1 / 2 < c)

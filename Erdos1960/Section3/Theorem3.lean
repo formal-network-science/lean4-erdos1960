@@ -1,6 +1,7 @@
 module
 
 public import Erdos1960.Introduction.Thresholds
+public import Erdos1960.Section1.Theorem1
 public import Erdos1960.Section2.Lemma1
 public import Erdos1960.Section3.Moments
 
@@ -77,6 +78,16 @@ theorem theorem3c (hk : 3 ≤ k) (hc : 0 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (j : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => componentCount k k G = j) atTop
       (𝓝 (unicyclicParameter k c ^ j * Real.exp (-unicyclicParameter k c) / j.factorial)) := by
+  sorry
+
+/-- **Section 3** (`s3:similar`). Similar results hold for other types of subgraphs, for example the
+complete subgraphs of order `k`: if `N(n) ~ c n^{2(1 - 1/(k-1))}` with `c > 0`, the distribution of
+their number tends to the Poisson distribution with mean value `(2c)^{binom(k, 2)} / k!`. -/
+theorem tendsto_prob_completeCount (hk : 3 ≤ k) (hc : 0 < c)
+    (hN : Tendsto (fun n => N n / (n : ℝ) ^ (2 * (1 - 1 / (k - 1 : ℝ)))) atTop (𝓝 c)) (j : ℕ) :
+    Tendsto (fun n => prob n (N n) fun G => copies {(⊤ : SimpleGraph (Fin k))} G = j) atTop
+      (𝓝 (((2 * c) ^ k.choose 2 / k.factorial) ^ j *
+        Real.exp (-((2 * c) ^ k.choose 2 / k.factorial)) / j.factorial)) := by
   sorry
 
 end Erdos1960

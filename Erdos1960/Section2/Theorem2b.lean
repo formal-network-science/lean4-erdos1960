@@ -37,21 +37,28 @@ theorem condition_iff_one (N : ℕ → ℕ) :
     Condition2_20 1 N ↔ Tendsto (fun n => treeMean 1 n (N n)) atTop atTop := by
   sorry
 
-/-- **Section 2** (`s2:equiv:mean`). `M(τ_k) ~ M_{n,N}` when `M_{n,N(n)}` tends to infinity with
-`N(n)`. -/
-theorem mean_treeCount_isEquivalent (hk : 1 ≤ k) {N : ℕ → ℕ} (hN : Admissible N)
-    (hN' : Tendsto N atTop atTop) (h : Tendsto (fun n => treeMean k n (N n)) atTop atTop) :
+/-- **Section 2** (`s2:equiv:mean`). `M(τ_k) ~ M_{n,N}`, when `N(n)` tends to infinity and is of
+smaller order than `n^{3/2}`, as it is whenever `M_{n,N(n)}` tends to infinity. -/
+theorem mean_treeCount_isEquivalent (hk : 1 ≤ k) {N : ℕ → ℕ} (hN : Tendsto N atTop atTop)
+    (h : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) :
     (fun n => mean n (N n) fun G => (treeCount k G : ℝ)) ~[atTop] fun n => treeMean k n (N n) := by
   sorry
 
 /-- **(2.26)** (`eq:2.26`). The moments of the number of isolated trees of order `k`, with a bound
-that depends on `k` and on the order `r`. -/
-theorem equation2_26 (hk : 1 ≤ k) {r : ℕ} (hr : 1 ≤ r) : ∃ C : ℝ, ∀ n N : ℕ, 0 < N →
-    N ≤ n.choose 2 → error 1 n N ≤ 1 →
+that depends only on `k`. -/
+theorem equation2_26 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ r n N : ℕ, 1 ≤ r → 0 < N → N ≤ n.choose 2 →
+    error r n N ≤ 1 →
       |mean n N (fun G => (treeCount k G : ℝ) ^ r) -
         ∑ j ∈ Finset.Icc 1 r, (Nat.stirlingSecond r j : ℝ) * treeMean k n N ^ j| ≤
-        C * error 1 n N *
+        C * error r n N *
           ∑ j ∈ Finset.Icc 1 r, (Nat.stirlingSecond r j : ℝ) * treeMean k n N ^ j := by
+  sorry
+
+/-- **Section 2** (`s2:poisson-normal`). The Poisson distribution approaches the normal distribution
+when its mean value `λ` tends to infinity. -/
+theorem tendsto_poisson_normal (x : ℝ) :
+    Tendsto (fun a : ℝ => ∑' k : ℕ, if ((k : ℝ) - a) / √a < x then
+      a ^ k * Real.exp (-a) / k.factorial else 0) atTop (𝓝 (Phi x)) := by
   sorry
 
 /-- **(2.30)** (`eq:2.30`). The moments of the Poisson distribution, appropriately normalized, tend
@@ -70,12 +77,27 @@ theorem tendsto_variance_treeCount (hk : 1 ≤ k) {c : ℝ} (hc : 0 < c) {N : �
       (𝓝 (m k (2 * c) * varianceRatio k (2 * c))) := by
   sorry
 
+/-- **(2.29)** (`eq:2.29`). The moments of the normalized number of isolated trees of order `k` tend
+to those of the normal distribution. The paper prints the normalization `√M_{n,N}` and the moments
+of the Poisson distribution with a relative error `O(r² N / n²)`, which is false when `N` is of the
+order of magnitude `n`. -/
+theorem equation2_29 (hk : 1 ≤ k) {N : ℕ → ℕ}
+    (h19 : (3 ≤ k ∧ Condition2_19 k N) ∨
+      (k ≤ 2 ∧ Tendsto (fun n : ℕ => (N n : ℝ) / √n) atTop atTop))
+    (h20 : Condition2_20 k N) (r : ℕ) :
+    Tendsto (fun n => mean n (N n) fun G => (((treeCount k G : ℝ) - treeMean k n (N n)) /
+      √(varianceRatio k (2 * N n / n) * treeMean k n (N n))) ^ r) atTop
+      (𝓝 (1 / √(2 * Real.pi) * ∫ x : ℝ, x ^ r * Real.exp (-x ^ 2 / 2))) := by
+  sorry
+
 /-- **Theorem 2b** (`thm:2b`). If (2.19) and (2.20) hold, then the number `τ_k` of isolated trees of
 order `k` in `Γ_{n,N(n)}` is asymptotically normal, with the mean value `M_{n,N}` of (2.22) and the
-variance `s_k(2N/n)² M_{n,N}`. For `k = 1` and `k = 2` the condition (2.19) is replaced by the
-condition that `N(n) / n` stays above a positive number. -/
+variance `s_k(2N/n)² M_{n,N}`. The paper normalizes by `√M_{n,N}`, without the factor `s_k`. For
+`k = 1` and `k = 2` the condition (2.19) is replaced by `N(n) / √n → ∞`: at `N(n) ~ c√n` the limit
+is not normal. -/
 theorem theorem2b (hk : 1 ≤ k) {N : ℕ → ℕ}
-    (h19 : (3 ≤ k ∧ Condition2_19 k N) ∨ ∃ a : ℝ, 0 < a ∧ ∀ᶠ n in atTop, a ≤ (N n : ℝ) / n)
+    (h19 : (3 ≤ k ∧ Condition2_19 k N) ∨
+      (k ≤ 2 ∧ Tendsto (fun n : ℕ => (N n : ℝ) / √n) atTop atTop))
     (h20 : Condition2_20 k N) (x : ℝ) :
     Tendsto (fun n => prob n (N n) fun G => ((treeCount k G : ℝ) - treeMean k n (N n)) /
       √(varianceRatio k (2 * N n / n) * treeMean k n (N n)) < x) atTop (𝓝 (Phi x)) := by

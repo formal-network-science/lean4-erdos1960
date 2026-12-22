@@ -37,6 +37,16 @@ theorem degree_count_law_of_large_numbers (hc : 0 < c)
       (2 * c) ^ r * Real.exp (-(2 * c)) / r.factorial| < η) atTop (𝓝 1) := by
   sorry
 
+/-- **Section 10** (`thm:10:tail:rate`). The probability that the degree of a point is outside the
+interval between `(2N/n)(1 - ε)` and `(2N/n)(1 + ε)` is at most `2 e^{-2ε²N/3n}`, for `0 < ε ≤ 1`.
+With `N = ω n log n` this is `2 n^{-2ε²ω/3}`; the paper has `O(n^{-ε²ω})`, which is false. -/
+theorem prob_deg_outside_le {n N : ℕ} (hn : 0 < n) (h : N ≤ n.choose 2) {ε : ℝ} (hε : 0 < ε)
+    (hε' : ε ≤ 1) (v : Fin n) :
+    prob n N (fun G =>
+      ¬ (2 * N / n * (1 - ε) ≤ (deg G v : ℝ) ∧ (deg G v : ℝ) ≤ 2 * N / n * (1 + ε))) ≤
+        2 * Real.exp (-(2 * ε ^ 2 * N / (3 * n))) := by
+  sorry
+
 /-- **Section 10** (`thm:10:tail`). If `N(n) / (n log n)` tends to infinity, the probability that
 the degree of a point is outside the interval between `(2N(n)/n)(1 - ε)` and `(2N(n)/n)(1 + ε)` is
 `o(1/n)`, for any `ε > 0`. -/
@@ -48,9 +58,18 @@ theorem prob_deg_outside (hN : Admissible N)
         η / n := by
   sorry
 
+/-- **Theorem 10** (`thm:10:all`), a step of its proof. The probability that the degrees of all `n`
+points are between `(2N(n)/n)(1 - ε)` and `(2N(n)/n)(1 + ε)` tends to `1`. -/
+theorem tendsto_prob_deg_all (hN : Admissible N)
+    (h : Tendsto (fun n : ℕ => N n / (n * Real.log n)) atTop atTop) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n => prob n (N n) fun G => ∀ v : Fin n,
+      2 * N n / n * (1 - ε) ≤ (deg G v : ℝ) ∧ (deg G v : ℝ) ≤ 2 * N n / n * (1 + ε)) atTop
+      (𝓝 1) := by
+  sorry
+
 /-- **Theorem 10** (`thm:10`), (10.2). If `N(n) / (n log n)` tends to infinity, then for any `ε > 0`
-the quotient of the greatest and of the least degree of the points of `Γ_{n,N(n)}` differs from `1`
-by less than `ε`, with probability tending to `1`. -/
+the least degree of the points of `Γ_{n,N(n)}` is positive, and its quotient with the greatest one
+differs from `1` by less than `ε`, with probability tending to `1`. -/
 theorem theorem10 (hN : Admissible N)
     (h : Tendsto (fun n : ℕ => N n / (n * Real.log n)) atTop atTop) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n => prob n (N n) fun G => 0 < minDeg G ∧

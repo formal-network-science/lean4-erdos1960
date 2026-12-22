@@ -26,9 +26,18 @@ theorem prob_compl {n N : ℕ} (h : N ≤ n.choose 2) (A : SimpleGraph (Fin n) �
     prob n (n.choose 2 - N) A = prob n N fun G => A Gᶜ := by
   sorry
 
-/-- **Section 10** (`s10:missing-giant`). If `N(n) = binom(n, 2) - cn + o(n)` with `c > 1/2`, the
-complementary graph of `Γ_{n,N(n)}` contains a connected graph of order `~ G(c) n`. -/
-theorem missing_giant (hc : 1 / 2 < c) (hN : Admissible N)
+/-- **Section 10** (`s10:missing-giant`). If `N(n) < binom(n, 2) - cn` with `c > 1/2`, the
+complementary graph of `Γ_{n,N(n)}` contains a connected graph of order at least `~ G(c) n`. -/
+theorem missing_giant (hc : 1 / 2 < c) (h : ∀ᶠ n in atTop, (N n : ℝ) + c * n ≤ n.choose 2) {η : ℝ}
+    (hη : 0 < η) :
+    Tendsto (fun n => prob n (N n) fun G => giant c - η < (greatestComponent Gᶜ : ℝ) / n) atTop
+      (𝓝 1) := by
+  sorry
+
+/-- **Section 10** (`s10:missing-giant:size`). If `N(n) = binom(n, 2) - cn + o(n)` with `c > 1/2`,
+the greatest connected graph contained in the complementary graph of `Γ_{n,N(n)}` is of order
+`~ G(c) n`. -/
+theorem missing_giant_size (hc : 1 / 2 < c)
     (h : Tendsto (fun n => ((n.choose 2 : ℝ) - N n) / n) atTop (𝓝 c)) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n => prob n (N n) fun G => |(greatestComponent Gᶜ : ℝ) / n - giant c| < η) atTop
       (𝓝 1) := by
@@ -36,7 +45,7 @@ theorem missing_giant (hc : 1 / 2 < c) (hN : Admissible N)
 
 /-- **Section 10** (`s10:no-missing-giant`). If `N(n) = binom(n, 2) - cn + o(n)` with `0 < c < 1/2`,
 this missing "giant" disappears. -/
-theorem no_missing_giant (hc : 0 < c) (hc' : c < 1 / 2) (hN : Admissible N)
+theorem no_missing_giant (hc : 0 < c) (hc' : c < 1 / 2)
     (h : Tendsto (fun n => ((n.choose 2 : ℝ) - N n) / n) atTop (𝓝 c)) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n => prob n (N n) fun G => (greatestComponent Gᶜ : ℝ) / n < η) atTop (𝓝 1) := by
   sorry
@@ -49,7 +58,7 @@ theorem isNIndepSet_iff_isContained_compl {n k : ℕ} (G : SimpleGraph (Fin n)) 
 
 /-- **Section 10** (`s10:indep:none`). There are almost surely no `k` independent points in
 `Γ_{n,N(n)}` if `N(n) = binom(n, 2) - o(n^{2(1 - 1/(k-1))})`. -/
-theorem tendsto_prob_indep_zero {k : ℕ} (hk : 3 ≤ k) (hN : Admissible N)
+theorem tendsto_prob_indep_zero {k : ℕ} (hk : 2 ≤ k) (hN : Admissible N)
     (h : (fun n => (n.choose 2 : ℝ) - N n) =o[atTop] fun n : ℕ =>
       (n : ℝ) ^ (2 * (1 - 1 / (k - 1 : ℝ)))) :
     Tendsto (fun n => prob n (N n) fun G => ∃ s, G.IsNIndepSet k s) atTop (𝓝 0) := by
@@ -58,7 +67,7 @@ theorem tendsto_prob_indep_zero {k : ℕ} (hk : 3 ≤ k) (hN : Admissible N)
 /-- **Section 10** (`s10:indep:some`). There are almost surely `k` independent points in
 `Γ_{n,N(n)}` if `N(n) = binom(n, 2) - ω_n n^{2(1 - 1/(k-1))}`, where `ω_n` tends arbitrarily slowly
 to infinity. -/
-theorem tendsto_prob_indep_one {k : ℕ} (hk : 3 ≤ k) (hN : Admissible N)
+theorem tendsto_prob_indep_one {k : ℕ} (hk : 2 ≤ k)
     (h : Tendsto (fun n => ((n.choose 2 : ℝ) - N n) / (n : ℝ) ^ (2 * (1 - 1 / (k - 1 : ℝ)))) atTop
       atTop) :
     Tendsto (fun n => prob n (N n) fun G => ∃ s, G.IsNIndepSet k s) atTop (𝓝 1) := by
@@ -66,7 +75,7 @@ theorem tendsto_prob_indep_one {k : ℕ} (hk : 3 ≤ k) (hN : Admissible N)
 
 /-- **Section 10** (`s10:chrom:forest`). If `N = o(n)`, `N ≥ 1`, almost surely the chromatic number
 of `Γ_{n,N}` is `2`. -/
-theorem tendsto_prob_chromaticNumber_two (hN : Admissible N) (h1 : ∀ᶠ n in atTop, 1 ≤ N n)
+theorem tendsto_prob_chromaticNumber_two (h1 : ∀ᶠ n in atTop, 1 ≤ N n)
     (h : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ)) :
     Tendsto (fun n => prob n (N n) fun G => G.chromaticNumber = 2) atTop (𝓝 1) := by
   sorry

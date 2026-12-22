@@ -59,6 +59,21 @@ theorem equation4_15 {a b : ℝ} (ha : 1 / 2 < a) : ∃ C : ℝ, ∀ n N : ℕ, 
           (2 * N / n * Real.exp (-(2 * N / n))) ^ k| ≤ C := by
   sorry
 
+/-- The rest of the series of `x(c)` after `n` terms is `O(n^{-1/2})`, with a bound that does not
+depend on `c`. -/
+theorem tail_x_le : ∃ C : ℝ, ∀ c : ℝ, 0 ≤ c → ∀ n : ℕ, 0 < n →
+    x c - ∑ k ∈ Icc 1 n, (k : ℝ) ^ (k - 1) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k ≤
+      C / √n := by
+  sorry
+
+/-- **Section 4** (`s4:tail`), a step of the proof of (4.16). For `c` in an interval that
+does not contain `1/2` the rest of the series of `x(c)` after `n` terms is `O(n^{-3/2})`. -/
+theorem tail_x_isBigO {a b : ℝ} (ha : 0 ≤ a) (hab : b < 1 / 2 ∨ 1 / 2 < a) : ∃ C : ℝ, ∀ c : ℝ,
+    a ≤ c → c ≤ b → ∀ n : ℕ, 0 < n →
+      x c - ∑ k ∈ Icc 1 n, (k : ℝ) ^ (k - 1) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k ≤
+        C / (n : ℝ) ^ (3 / 2 : ℝ) := by
+  sorry
+
 /-- **(4.16)** (`eq:4.16`). For `N / n` in an interval above `1/2`,
 `M(V_{n,N}) = (n² / 2N) x(N / n) + O(1)`, with a bound that depends only on the interval. -/
 theorem equation4_16 {a b : ℝ} (ha : 1 / 2 < a) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →

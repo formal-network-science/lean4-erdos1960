@@ -130,7 +130,8 @@ theorem equation2_16 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ r n N : ℕ, 0 < N → N 
       |mean n N (fun G => ((treeCount k G).choose r : ℝ)) -
         ((k : ℝ) ^ (k - 2) / k.factorial) ^ r * ((n : ℝ) ^ (k * r) / r.factorial) *
           (2 * N / (n : ℝ) ^ 2) ^ (r * (k - 1)) * Real.exp (-(2 * N * r * k / n))| ≤
-        C * error r n N * (((k : ℝ) ^ (k - 2) / k.factorial) ^ r * ((n : ℝ) ^ (k * r) / r.factorial) *
+        C * error r n N * (((k : ℝ) ^ (k - 2) / k.factorial) ^ r *
+          ((n : ℝ) ^ (k * r) / r.factorial) *
           (2 * N / (n : ℝ) ^ 2) ^ (r * (k - 1)) * Real.exp (-(2 * N * r * k / n))) := by
   sorry
 

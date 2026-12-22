@@ -74,6 +74,15 @@ theorem theorem8b_nonplanar (hc : 1 / 2 < c)
     Tendsto (fun n => prob n (N n) IsPlanar) atTop (𝓝 0) := by
   sorry
 
+/-- **Section 8** (`s8:planar:above`). If `(N(n) - n/2) / n^{2/3}` tends to infinity, the
+probability that `Γ_{n,N(n)}` is planar tends to `0`. The paper asserts it for `N(n) = n/2 + ω_n √n`
+with `ω_n → ∞`, which is false: for `N = n/2 + O(n^{2/3})` the random graph is a union of trees and
+of components with one cycle with a probability that does not tend to `0`. -/
+theorem tendsto_prob_isPlanar_zero (hN : Admissible N)
+    (h : Tendsto (fun n => ((N n : ℝ) - n / 2) / (n : ℝ) ^ (2 / 3 : ℝ)) atTop atTop) :
+    Tendsto (fun n => prob n (N n) IsPlanar) atTop (𝓝 0) := by
+  sorry
+
 /-- **Section 8** (`s8:positive`). For `N(n) = n/2 + λ√n`, and more generally for
 `N(n) = n/2 + O(n^{2/3})`, the probability of `Γ_{n,N(n)}` not being planar has a positive lower
 limit. -/

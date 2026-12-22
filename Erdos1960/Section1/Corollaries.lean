@@ -64,8 +64,8 @@ theorem corollary4 (hk : 3 ≤ k) :
   sorry
 
 /-- **Corollary 5** (`cor:5`). The threshold function for the property that the random graph
-contains a saturated even subgraph of type `(a, b)` is `n^{2 - (a+b)/ab}`. For `a = b = 1` the
-function is constant. -/
+contains a saturated even subgraph of type `(a, b)`, `a` and `b` not both `1`, is
+`n^{2 - (a+b)/ab}`. For `a = b = 1` the function is constant. -/
 theorem corollary5 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : 3 ≤ a + b) :
     IsThreshold (fun n G => (completeBipartiteGraph (Fin a) (Fin b)).IsContained G)
       fun n => (n : ℝ) ^ (2 - (a + b : ℝ) / (a * b)) := by

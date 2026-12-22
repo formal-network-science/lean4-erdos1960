@@ -11,7 +11,12 @@ converges for `0 ≤ y ≤ 1/e`. -/
 
 @[expose] public section
 
-/-- The function `x ↦ x e^{-x}` maps `[0, 1]` onto `[0, 1/e]`, and is increasing there. -/
+/-- The function `x ↦ x e^{-x}` maps `[0, 1]` onto `[0, 1/e]`. -/
+theorem Real.bijOn_mul_exp_neg :
+    Set.BijOn (fun x : ℝ => x * Real.exp (-x)) (Set.Icc 0 1) (Set.Icc 0 (Real.exp (-1))) := by
+  sorry
+
+/-- The function `x ↦ x e^{-x}` increases on `[0, 1]`. -/
 theorem Real.strictMonoOn_mul_exp_neg :
     StrictMonoOn (fun x : ℝ => x * Real.exp (-x)) (Set.Icc 0 1) := by
   sorry

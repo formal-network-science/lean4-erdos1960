@@ -36,7 +36,8 @@ theorem tendsto_of_isMax (hk : 1 ≤ k) {N : ℕ → ℕ} (hN : ∀ n, N n ≤ n
       mean n (N n) fun G => (treeCount k G : ℝ)) :
     Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 ((1 - 1 / k) / 2)) ∧
       (fun n => mean n (N n) fun G => (treeCount k G : ℝ)) ~[atTop] fun n : ℕ =>
-        n * ((1 - 1 / k) ^ (k - 1) * Real.exp (-(k - 1 : ℝ)) * (k : ℝ) ^ (k - 2) / k.factorial) := by
+        n * ((1 - 1 / k) ^ (k - 1) * Real.exp (-(k - 1 : ℝ)) *
+          (k : ℝ) ^ (k - 2) / k.factorial) := by
   sorry
 
 /-- **Section 2** (`s2:max:large`). For large values of `k` the maximum is asymptotically

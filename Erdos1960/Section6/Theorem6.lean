@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Convex.Function
 /-! # Section 6: the number of components
 
 The mean number of components of `Γ_{n,N}`: `n - N + O(1)` for `N ~ cn` with `c < 1/2`,
-`n - N + O(log n)` for `N = n/2 + O(√n)`, and asymptotically `(n / 2c) (x(c) - x(c)²/2)` for
+`n - N + O(log n)` for `N ≤ n/2 + O(n^{2/3})`, and asymptotically `(n / 2c) (x(c) - x(c)²/2)` for
 `c > 1/2`. -/
 
 @[expose] public section
@@ -22,6 +22,15 @@ variable {c : ℝ} {N : ℕ → ℕ}
 /-- **Section 6** (`eq:6.14:lower`). `ζ_{n,N} ≥ n - N`. -/
 theorem le_components_add {n N : ℕ} {G : SimpleGraph (Fin n)} (hG : G ∈ graphs n N) :
     n ≤ components G + N := by
+  sorry
+
+/-- **Section 6** (`eq:6.5:edge`). A new edge either connects two components, and then lowers their
+number by `1`, or it does not change this number and makes at least one new cycle. -/
+theorem components_sup_edge {n : ℕ} (G : SimpleGraph (Fin n)) {u v : Fin n} (huv : u ≠ v)
+    (h : ¬ G.Adj u v) :
+    (¬ G.Reachable u v ∧ components (G ⊔ SimpleGraph.edge u v) + 1 = components G) ∨
+      (G.Reachable u v ∧ components (G ⊔ SimpleGraph.edge u v) = components G ∧
+        allCycles G < allCycles (G ⊔ SimpleGraph.edge u v)) := by
   sorry
 
 /-- **(6.5)** (`eq:6.5`). `ζ_{n,N} - (n - N) ≤ H_{n,N}`. -/
@@ -46,9 +55,10 @@ theorem theorem6 {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n 
       |mean n N (fun G => (components G : ℝ)) - ((n : ℝ) - N)| ≤ C := by
   sorry
 
-/-- **Theorem 6** (`thm:6:critical`), (6.2). For `N = n/2 + O(√n)` the mean number of components is
-`n - N + O(log n)`. -/
-theorem theorem6_critical (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => √n) :
+/-- **Theorem 6** (`thm:6:critical`), (6.2). For `N ≤ n/2 + O(n^{2/3})` the mean number of
+components is `n - N + O(log n)`. The paper assumes only `N ~ n/2`. -/
+theorem theorem6_critical {a : ℝ}
+    (hN : ∀ᶠ n in atTop, (N n : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ)) :
     (fun n => mean n (N n) (fun G => (components G : ℝ)) - ((n : ℝ) - N n)) =O[atTop]
       fun n : ℕ => Real.log n := by
   sorry
@@ -65,9 +75,16 @@ theorem equation6_9 {n : ℕ} (G : SimpleGraph (Fin n)) {A : ℝ} (hA : 0 < A) :
     ({C : G.ConnectedComponent | A < C.supp.ncard}.ncard : ℝ) ≤ n / A := by
   sorry
 
+/-- **(6.9)** (`eq:6.9:mean`). The mean number of components differs from the mean number of
+components of order at most `A` by `O(n / A)`. -/
+theorem equation6_9_mean (n N : ℕ) {A : ℝ} (hA : 0 < A) :
+    |mean n N (fun G => (components G : ℝ)) - mean n N (fun G =>
+      ({C : G.ConnectedComponent | C.supp.ncard ≤ A}.ncard : ℝ))| ≤ n / A := by
+  sorry
+
 /-- **Section 6** (`eq:6.10:bounded`). The mean number of components of a fixed order `k` which
 contain at least `k` edges is bounded when `N = O(n)`. -/
-theorem mean_components_edges_ge {k : ℕ} (hk : 1 ≤ k) (hN : Admissible N)
+theorem mean_components_edges_ge {k : ℕ} (hk : 1 ≤ k)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => mean n (N n) fun G =>
       (({C : G.ConnectedComponent | C.supp.ncard = k ∧ k ≤ edgesOf C}.ncard : ℕ) : ℝ)) =O[atTop]

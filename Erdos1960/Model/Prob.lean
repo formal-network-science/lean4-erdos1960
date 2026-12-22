@@ -20,6 +20,10 @@ variable {n N : ℕ}
 
 /-! ### Mean values -/
 
+/-- `D²_{n,N}(X)`: the variance of `X` over the graphs with `n` vertices and `N` edges. -/
+noncomputable def variance (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) : ℝ :=
+  mean n N fun G => (X G - mean n N X) ^ 2
+
 theorem mean_congr {X Y : SimpleGraph (Fin n) → ℝ} (h : ∀ G ∈ graphs n N, X G = Y G) :
     mean n N X = mean n N Y := by
   rw [mean, mean, sum_congr rfl h]

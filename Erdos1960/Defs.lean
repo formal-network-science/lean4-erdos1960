@@ -47,10 +47,6 @@ noncomputable def prob (n N : ℕ) (A : SimpleGraph (Fin n) → Prop) : ℝ :=
 noncomputable def mean (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) : ℝ :=
   (∑ G ∈ graphs n N, X G) / #(graphs n N)
 
-/-- `D²_{n,N}(X)`: the variance of `X` over the graphs with `n` vertices and `N` edges. -/
-noncomputable def variance (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) : ℝ :=
-  mean n N fun G => (X G - mean n N X) ^ 2
-
 /-- A number of edges for each number of vertices, at most the number of pairs of vertices from
 some point on, so that `Γ_{n,N(n)}` exists. -/
 def Admissible (N : ℕ → ℕ) : Prop :=
@@ -76,26 +72,6 @@ structure IsThreshold (P : ∀ n, SimpleGraph (Fin n) → Prop) (A : ℕ → ℝ
   /-- `A(n)` tends to `+∞`. -/
   tendsto_atTop : Tendsto A atTop atTop
 
-/-- `(A₁(n), A₂(n))` is a pair of sharp threshold functions of the property `P`: both tend
-monotonically to `+∞`, `A₂(n) / A₁(n)` tends to `0`, and (3) holds. -/
-structure IsSharpThreshold (P : ∀ n, SimpleGraph (Fin n) → Prop) (A₁ A₂ : ℕ → ℝ) : Prop where
-  /-- `A₁(n)` is monotone. -/
-  monotone₁ : Monotone A₁
-  /-- `A₂(n)` is monotone. -/
-  monotone₂ : Monotone A₂
-  /-- `A₁(n)` tends to `+∞`. -/
-  tendsto₁ : Tendsto A₁ atTop atTop
-  /-- `A₂(n)` tends to `+∞`. -/
-  tendsto₂ : Tendsto A₂ atTop atTop
-  /-- `A₂(n)` is of smaller order than `A₁(n)`. -/
-  ratio : Tendsto (fun n => A₂ n / A₁ n) atTop (𝓝 0)
-  /-- Far below `A₁(n)`, on the scale `A₂(n)`, the probability tends to `0`. -/
-  zero : ∀ N : ℕ → ℕ, Admissible N → Tendsto (fun n => (N n - A₁ n) / A₂ n) atTop atBot →
-    Tendsto (fun n => prob n (N n) (P n)) atTop (𝓝 0)
-  /-- Far above `A₁(n)`, on the scale `A₂(n)`, the probability tends to `1`. -/
-  one : ∀ N : ℕ → ℕ, Admissible N → Tendsto (fun n => (N n - A₁ n) / A₂ n) atTop atTop →
-    Tendsto (fun n => prob n (N n) (P n)) atTop (𝓝 1)
-
 /-! ### Graphs -/
 
 /-- A graph is balanced when none of its subgraphs has a larger degree `2N/n` than itself. -/
@@ -116,7 +92,7 @@ vertices. -/
 noncomputable def treeCount {V : Type*} (k : ℕ) (G : SimpleGraph V) : ℕ :=
   {C : G.ConnectedComponent | C.supp.ncard = k ∧ (G.induce C.supp).IsTree}.ncard
 
-/-- `γ_k`: the number of cycles of order `k` contained in `G`. -/
+/-- `γ_k`: the number of cycles of order `k ≥ 3` contained in `G`. -/
 noncomputable def cycleCount {V : Type*} [Finite V] (k : ℕ) (G : SimpleGraph V) : ℕ :=
   {H : G.Subgraph | Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)}.ncard
 
@@ -179,7 +155,8 @@ noncomputable def treePointsFrom {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ
 noncomputable def treeCountFrom {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ :=
   {C : G.ConnectedComponent | r ≤ C.supp.ncard ∧ (G.induce C.supp).IsTree}.ncard
 
-/-- `Δ_{n,N}`: the number of points of the greatest tree which is a component of `G`. -/
+/-- `Δ_{n,N}`: the number of points of the greatest tree which is a component of `G`, and `0` when
+no component is a tree. -/
 noncomputable def greatestTree {V : Type*} (G : SimpleGraph V) : ℕ :=
   sSup {k | 0 < treeCount k G}
 
@@ -221,8 +198,8 @@ def Condition2_31 (k : ℕ) (y : ℝ) (N : ℕ → ℕ) : Prop :=
 
 /-! ### Cycles -/
 
-/-- `γ*_k`: the number of isolated cycles of order `k` in `G`, the components that are cycles with
-`k` points. -/
+/-- `γ*_k`: the number of isolated cycles of order `k ≥ 3` in `G`, the components that are cycles
+with `k` points. -/
 noncomputable def isolatedCycleCount {V : Type*} (k : ℕ) (G : SimpleGraph V) : ℕ :=
   {C : G.ConnectedComponent | C.supp.ncard = k ∧
     Nonempty (SimpleGraph.cycleGraph k ≃g G.induce C.supp)}.ncard
@@ -261,7 +238,8 @@ noncomputable def diagonalCycles {V : Type*} (d : ℕ) (G : SimpleGraph V) : ℕ
   {H : G.Subgraph | (∃ k, 3 ≤ k ∧ Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)) ∧
     (diagonals H).ncard = d}.ncard
 
-/-- **(8.2)** (`eq:8.2`). `ϱ = (1 / (2 · 8^d d!)) ∫ y^{2d-1} e^{λy/2 - y²/2} dy`, over `y ≥ 0`. -/
+/-- **(8.2)** (`eq:8.2`). `ϱ = (1 / (2 · 8^d d!)) ∫ y^{2d-1} e^{λy/2 - y²/2} dy`, over `y ≥ 0`. The
+paper prints `6^d` for `8^d` and `λy/√3` for `λy/2`. -/
 noncomputable def diagonalMean (d : ℕ) (l : ℝ) : ℝ :=
   1 / (2 * 8 ^ d * d.factorial) *
     ∫ y in Set.Ioi (0 : ℝ), y ^ (2 * d - 1) * Real.exp (l * y / 2 - y ^ 2 / 2)

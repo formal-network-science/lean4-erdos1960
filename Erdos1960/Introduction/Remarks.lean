@@ -21,6 +21,23 @@ theorem integral_edges_binomialRandom (n : ℕ) (p : unitInterval) :
     ∫ G, (G.edgeSet.ncard : ℝ) ∂(SimpleGraph.binomialRandom (Fin n) p) = n.choose 2 * p := by
   sorry
 
+open Classical in
+/-- The probability of a property of the random graph `Γ*_{n,N}`: each of the `N` edges is chosen
+among all the `binom(n, 2)` pairs, those chosen before included. Parallel edges are counted once in
+the graph. -/
+noncomputable def probMulti (n N : ℕ) (A : SimpleGraph (Fin n) → Prop) : ℝ :=
+  (Finset.card {f : Fin N → pairs n |
+    A (SimpleGraph.fromEdgeSet (Set.range fun i => (f i : Sym2 (Fin n))))} : ℝ) / n.choose 2 ^ N
+
+/-- **Introduction** (`model2`). The probabilities of the properties of `Γ_{n,N}` and of `Γ*_{n,N}`
+are asymptotically equal, uniformly in the property, if the number `N` of edges is not too large,
+namely `N = o(n)`. -/
+theorem tendsto_prob_sub_probMulti {N : ℕ → ℕ}
+    (hN : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ A : SimpleGraph (Fin n) → Prop,
+      |prob n (N n) A - probMulti n (N n) A| < ε := by
+  sorry
+
 /-- **Introduction** (`avg-degree`). `2N / n` is the average degree of the vertices of a graph with
 `n` vertices and `N` edges. -/
 theorem average_degree {n N : ℕ} {G : SimpleGraph (Fin n)} (hG : G ∈ graphs n N) :

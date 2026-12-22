@@ -17,8 +17,8 @@ open Finset
 
 variable {n N k : ℕ}
 
-/-- The probability that subgraphs without common points, with `v` points and `e` edges together, are
-isolated subgraphs of `Γ_{n,N}`. The binomial coefficient is `0` when `N < e`. -/
+/-- The probability that subgraphs without common points, with `v` points and `e` edges together,
+are isolated subgraphs of `Γ_{n,N}`. The binomial coefficient is `0` when `N < e`. -/
 noncomputable def isoProb (n N v e : ℕ) : ℝ :=
   if e ≤ N then (((n - v).choose 2).choose (N - e) : ℝ) / (n.choose 2).choose N else 0
 

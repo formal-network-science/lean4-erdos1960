@@ -34,7 +34,8 @@ theorem mean_cycleCount (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
       1 / 2 * n.choose k * (k - 1).factorial * edgeProb n N k := by
   sorry
 
-/-- **(3.8)** (`eq:3.8`), the asymptotic value, for a fixed `k` and `N = O(n)`. -/
+/-- **(3.8)** (`eq:3.8`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
+`N = O(n)`. -/
 theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => mean n (N n) fun G => (cycleCount k G : ℝ)) ~[atTop] fun n =>
@@ -47,7 +48,8 @@ theorem mean_isolatedCycleCount (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
       1 / 2 * n.choose k * (k - 1).factorial * isolatedProb n N k := by
   sorry
 
-/-- **(3.9)** (`eq:3.9`), the asymptotic value, for a fixed `k` and `N = O(n)`. -/
+/-- **(3.9)** (`eq:3.9`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
+`N = O(n)`. -/
 theorem equation3_9 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => mean n (N n) fun G => (isolatedCycleCount k G : ℝ)) ~[atTop] fun n =>
@@ -61,7 +63,8 @@ theorem mean_componentCount (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
       n.choose k * theta k * isolatedProb n N k := by
   sorry
 
-/-- **(3.11)** (`eq:3.11`), the asymptotic value, for a fixed `k` and `N = O(n)`. -/
+/-- **(3.11)** (`eq:3.11`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
+`N = O(n)`. -/
 theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) ~[atTop] fun n =>
@@ -77,12 +80,12 @@ theorem equation3_13 {c : ℝ} (hc : 0 < c) :
   sorry
 
 /-- **(3.14)** (`eq:3.14`). For `N ~ n/2` and large values of `k`, `k = o(n^{3/4})`,
-`M(δ_k) ~ e^{-k³/6n²} / 4k`. With `ε = 2N/n - 1`, it is assumed that `ε² k` and `ε k² / n` tend to
-`0`. -/
-theorem equation3_14 {N k : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto k atTop atTop)
+`M(δ_k) ~ e^{-k³/6n²} / 4k`. With `ε = 2N/n - 1`, it is assumed that `ε (ε - k/n) k` tends to `0`,
+which the formula needs; the paper prints `e^{-k³/n²}` and assumes only `N ~ n/2`. -/
+theorem equation3_14 {N k : ℕ → ℕ} (hinf : Tendsto k atTop atTop)
     (hk : (fun n => (k n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 4 : ℝ))
-    (h₁ : Tendsto (fun n => (2 * N n / n - 1 : ℝ) ^ 2 * k n) atTop (𝓝 0))
-    (h₂ : Tendsto (fun n => (2 * N n / n - 1 : ℝ) * (k n : ℝ) ^ 2 / n) atTop (𝓝 0)) :
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2)))
+    (h : Tendsto (fun n => (2 * N n / n - 1 : ℝ) * (2 * N n / n - 1 - k n / n) * k n) atTop (𝓝 0)) :
     (fun n => mean n (N n) fun G => (componentCount (k n) (k n) G : ℝ)) ~[atTop] fun n =>
       Real.exp (-(k n : ℝ) ^ 3 / (6 * (n : ℝ) ^ 2)) / (4 * k n) := by
   sorry

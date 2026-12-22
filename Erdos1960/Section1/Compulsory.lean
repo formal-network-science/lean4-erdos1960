@@ -82,6 +82,14 @@ theorem compulsory_even_le {a : ℕ} (ha : 1 ≤ a) : ∃ C : ℝ, ∀ n : ℕ, 
       C * (n : ℝ) ^ (2 - 1 / (a : ℝ)) := by
   sorry
 
+/-- **Section 1** (`s1:greater`). For every class of Theorem 1 with `k ≥ 3` the compulsory threshold
+is of greater order of magnitude than the threshold of the random graph. -/
+theorem compulsory_greater {k l : ℕ} {B : Set (SimpleGraph (Fin k))} (hk : 3 ≤ k)
+    (hB : IsBalancedClass l B) :
+    Tendsto (fun n : ℕ => (compulsory (ContainsSome B) n : ℝ) / (n : ℝ) ^ (2 - (k : ℝ) / l))
+      atTop atTop := by
+  sorry
+
 /-- **Section 1** (`s1:greater:tree`). For trees of order `k ≥ 3` the compulsory threshold is of
 greater order of magnitude than the threshold of Corollary 1. -/
 theorem compulsory_greater_tree {k : ℕ} (hk : 3 ≤ k) :
@@ -105,9 +113,10 @@ theorem compulsory_greater_even {a : ℕ} (ha : 2 ≤ a) :
         (n : ℝ) ^ (2 - (a + a : ℝ) / (a * a))) atTop atTop := by
   sorry
 
-/-- **Section 1** (`s1:greater:cycle`). For the presence of at least one cycle the two thresholds
-have the same order of magnitude: the compulsory threshold is `n`, and a random graph with `N ~ c n`
-edges, for every `c > 0`, contains a cycle with a probability that does not tend to `0`. -/
+/-- **Section 1** (`s1:greater:cycle`). For the presence of at least one cycle, which is not a class
+of Theorem 1, the two thresholds have the same order of magnitude: the compulsory threshold is `n`,
+and a random graph with `N ~ c n` edges, for every `c > 0`, contains a cycle with a probability that
+does not tend to `0`. -/
 theorem compulsory_cycle_same_order {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     0 < liminf (fun n => prob n (N n) fun G => ¬ G.IsAcyclic) atTop := by

@@ -21,7 +21,9 @@ variable {k : ℕ}
 
 /-- **Theorem 2a** (`thm:2a`). If `N(n) / n^{(k-2)/(k-1)}` tends to `ϱ > 0`, where `k ≥ 3`, and
 `τ_k` denotes the number of isolated trees of order `k` in `Γ_{n,N(n)}`, then the distribution of
-`τ_k` tends to the Poisson distribution with mean value `λ = (2ϱ)^{k-1} k^{k-2} / k!`. -/
+`τ_k` tends to the Poisson distribution with mean value `λ = (2ϱ)^{k-1} k^{k-2} / k!`. The paper
+does not restrict `k`; for `k = 2` the number of edges is a constant and the limit is not a Poisson
+distribution. -/
 theorem theorem2a (hk : 3 ≤ k) {ϱ : ℝ} (hϱ : 0 < ϱ) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => N n / (n : ℝ) ^ ((k - 2 : ℝ) / (k - 1))) atTop (𝓝 ϱ)) (j : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => treeCount k G = j) atTop

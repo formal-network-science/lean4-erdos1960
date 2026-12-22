@@ -39,7 +39,8 @@ theorem tendsto_of_tendsto_tsum_mul_pow {p : ℕ → ℕ → ℝ} {q : ℕ → �
     have h5 : ∑' j, a (j + 1 + s) * x ^ (j + 1) = x * ∑' j, a (j + 1 + s) * x ^ j := by
       rw [← tsum_mul_left]; exact tsum_congr fun j => by ring
     have h6 : ∑' j, a (j + 1 + s) * x ^ j ≤ 1 := by
-      refine (h4.tsum_le_tsum (fun j => mul_le_of_le_one_right (ha _) (pow_le_one₀ hx hx1)) h2).trans
+      refine (h4.tsum_le_tsum
+        (fun j => mul_le_of_le_one_right (ha _) (pow_le_one₀ hx hx1)) h2).trans
         (le_trans ?_ ha1)
       have := (h2.tsum_le_tsum_of_inj (fun j => j + 1 + s) (fun i j hij => by simpa using hij)
         (fun j _ => ha j) (fun j => le_rfl) has)
@@ -121,10 +122,12 @@ theorem tendsto_of_binomialMoments {p : ℕ → ℕ → ℝ} (hp : ∀ n j, 0 �
     (hfin : ∀ n, (Function.support (p n)).Finite) {b : ℕ → ℝ}
     (h : ∀ r, Tendsto (fun n => ∑ᶠ k, (k.choose r : ℝ) * p n k) atTop (𝓝 (b r))) (j : ℕ)
     (hb : Summable fun i => ((i + j).choose j : ℝ) * b (i + j)) :
-    Tendsto (fun n => p n j) atTop (𝓝 (∑' i, (-1 : ℝ) ^ i * ((i + j).choose j : ℝ) * b (i + j))) := by
+    Tendsto (fun n => p n j) atTop
+      (𝓝 (∑' i, (-1 : ℝ) ^ i * ((i + j).choose j : ℝ) * b (i + j))) := by
   -- the partial sums for the laws `p n`, and for the limit
   set S : ℕ → ℕ → ℝ := fun n m =>
-    ∑ i ∈ range (m + 1), (-1 : ℝ) ^ i * ((i + j).choose j : ℝ) * ∑ᶠ k, (k.choose (i + j) : ℝ) * p n k
+    ∑ i ∈ range (m + 1),
+      (-1 : ℝ) ^ i * ((i + j).choose j : ℝ) * ∑ᶠ k, (k.choose (i + j) : ℝ) * p n k
   set T : ℕ → ℝ := fun m =>
     ∑ i ∈ range (m + 1), (-1 : ℝ) ^ i * ((i + j).choose j : ℝ) * b (i + j)
   have hST : ∀ m, Tendsto (fun n => S n m) atTop (𝓝 (T m)) := fun m =>

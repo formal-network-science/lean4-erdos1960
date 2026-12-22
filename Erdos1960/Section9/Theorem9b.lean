@@ -33,10 +33,12 @@ theorem giant_pos_lt_one : (∀ c : ℝ, 1 / 2 < c → 0 < giant c ∧ giant c <
 
 /-- **Section 9** (`s9:almost-all`). If `N(n) ~ cn` with `c > 1/2`, all but `o(n)` points of
 `Γ_{n,N(n)}` belong either to a component which is a tree, of size at most
-`(1/α_n) (log n - (5/2) log log n) + ω_n`, or to a single component. -/
+`(1/α_n) (log n - (5/2) log log n) + ω_n`, or to a single component, whose size divided by `n`
+differs from `G(c)` by less than `η`. -/
 theorem almost_all_points (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c))
     {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C₀ : G.ConnectedComponent,
+      |(C₀.supp.ncard : ℝ) / n - giant c| < η ∧
       ({v : Fin n | G.connectedComponentMk v ≠ C₀ ∧
         ¬ ((G.induce (G.connectedComponentMk v).supp).IsTree ∧
           ((G.connectedComponentMk v).supp.ncard : ℝ) ≤
@@ -61,7 +63,7 @@ theorem greatestComponent_subcritical (hc : 0 < c) (hc' : c < 1 / 2)
   sorry
 
 /-- **Section 9** (`s9:summary:critical`). For `N(n) = n/2 + O(n^{2/3})` the largest component is of
-order `n^{2/3}`. -/
+order `n^{2/3}`. The paper assumes only `N ~ n/2`. -/
 theorem greatestComponent_critical
     (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) {ω : ℕ → ℝ}
     (hω : Tendsto ω atTop atTop) :

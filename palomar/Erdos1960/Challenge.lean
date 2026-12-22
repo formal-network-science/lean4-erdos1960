@@ -30,7 +30,7 @@ stages of the evolution in Theorems 9a and 9c are two graphs of one process, `Or
 the edges are chosen one after another.
 
 Where a statement of the paper is false as printed, its closest correct version is stated, and its
-docstring gives the hypotheses or the constants in which it differs. -/
+docstring says what the paper prints. -/
 
 @[expose] public section
 
@@ -55,10 +55,6 @@ noncomputable def prob (n N : ℕ) (A : SimpleGraph (Fin n) → Prop) : ℝ :=
 /-- `M_{n,N}(X)`: the mean of `X` over the graphs with `n` vertices and `N` edges. -/
 noncomputable def mean (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) : ℝ :=
   (∑ G ∈ graphs n N, X G) / #(graphs n N)
-
-/-- `D²_{n,N}(X)`: the variance of `X` over the graphs with `n` vertices and `N` edges. -/
-noncomputable def variance (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) : ℝ :=
-  mean n N fun G => (X G - mean n N X) ^ 2
 
 /-- A number of edges for each number of vertices, at most the number of pairs of vertices from
 some point on, so that `Γ_{n,N(n)}` exists. -/
@@ -85,26 +81,6 @@ structure IsThreshold (P : ∀ n, SimpleGraph (Fin n) → Prop) (A : ℕ → ℝ
   /-- `A(n)` tends to `+∞`. -/
   tendsto_atTop : Tendsto A atTop atTop
 
-/-- `(A₁(n), A₂(n))` is a pair of sharp threshold functions of the property `P`: both tend
-monotonically to `+∞`, `A₂(n) / A₁(n)` tends to `0`, and (3) holds. -/
-structure IsSharpThreshold (P : ∀ n, SimpleGraph (Fin n) → Prop) (A₁ A₂ : ℕ → ℝ) : Prop where
-  /-- `A₁(n)` is monotone. -/
-  monotone₁ : Monotone A₁
-  /-- `A₂(n)` is monotone. -/
-  monotone₂ : Monotone A₂
-  /-- `A₁(n)` tends to `+∞`. -/
-  tendsto₁ : Tendsto A₁ atTop atTop
-  /-- `A₂(n)` tends to `+∞`. -/
-  tendsto₂ : Tendsto A₂ atTop atTop
-  /-- `A₂(n)` is of smaller order than `A₁(n)`. -/
-  ratio : Tendsto (fun n => A₂ n / A₁ n) atTop (𝓝 0)
-  /-- Far below `A₁(n)`, on the scale `A₂(n)`, the probability tends to `0`. -/
-  zero : ∀ N : ℕ → ℕ, Admissible N → Tendsto (fun n => (N n - A₁ n) / A₂ n) atTop atBot →
-    Tendsto (fun n => prob n (N n) (P n)) atTop (𝓝 0)
-  /-- Far above `A₁(n)`, on the scale `A₂(n)`, the probability tends to `1`. -/
-  one : ∀ N : ℕ → ℕ, Admissible N → Tendsto (fun n => (N n - A₁ n) / A₂ n) atTop atTop →
-    Tendsto (fun n => prob n (N n) (P n)) atTop (𝓝 1)
-
 /-! ### Graphs -/
 
 /-- A graph is balanced when none of its subgraphs has a larger degree `2N/n` than itself. -/
@@ -125,7 +101,7 @@ vertices. -/
 noncomputable def treeCount {V : Type*} (k : ℕ) (G : SimpleGraph V) : ℕ :=
   {C : G.ConnectedComponent | C.supp.ncard = k ∧ (G.induce C.supp).IsTree}.ncard
 
-/-- `γ_k`: the number of cycles of order `k` contained in `G`. -/
+/-- `γ_k`: the number of cycles of order `k ≥ 3` contained in `G`. -/
 noncomputable def cycleCount {V : Type*} [Finite V] (k : ℕ) (G : SimpleGraph V) : ℕ :=
   {H : G.Subgraph | Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)}.ncard
 
@@ -188,7 +164,8 @@ noncomputable def treePointsFrom {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ
 noncomputable def treeCountFrom {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ :=
   {C : G.ConnectedComponent | r ≤ C.supp.ncard ∧ (G.induce C.supp).IsTree}.ncard
 
-/-- `Δ_{n,N}`: the number of points of the greatest tree which is a component of `G`. -/
+/-- `Δ_{n,N}`: the number of points of the greatest tree which is a component of `G`, and `0` when
+no component is a tree. -/
 noncomputable def greatestTree {V : Type*} (G : SimpleGraph V) : ℕ :=
   sSup {k | 0 < treeCount k G}
 
@@ -230,8 +207,8 @@ def Condition2_31 (k : ℕ) (y : ℝ) (N : ℕ → ℕ) : Prop :=
 
 /-! ### Cycles -/
 
-/-- `γ*_k`: the number of isolated cycles of order `k` in `G`, the components that are cycles with
-`k` points. -/
+/-- `γ*_k`: the number of isolated cycles of order `k ≥ 3` in `G`, the components that are cycles
+with `k` points. -/
 noncomputable def isolatedCycleCount {V : Type*} (k : ℕ) (G : SimpleGraph V) : ℕ :=
   {C : G.ConnectedComponent | C.supp.ncard = k ∧
     Nonempty (SimpleGraph.cycleGraph k ≃g G.induce C.supp)}.ncard
@@ -270,7 +247,8 @@ noncomputable def diagonalCycles {V : Type*} (d : ℕ) (G : SimpleGraph V) : ℕ
   {H : G.Subgraph | (∃ k, 3 ≤ k ∧ Nonempty (SimpleGraph.cycleGraph k ≃g H.coe)) ∧
     (diagonals H).ncard = d}.ncard
 
-/-- **(8.2)** (`eq:8.2`). `ϱ = (1 / (2 · 8^d d!)) ∫ y^{2d-1} e^{λy/2 - y²/2} dy`, over `y ≥ 0`. -/
+/-- **(8.2)** (`eq:8.2`). `ϱ = (1 / (2 · 8^d d!)) ∫ y^{2d-1} e^{λy/2 - y²/2} dy`, over `y ≥ 0`. The
+paper prints `6^d` for `8^d` and `λy/√3` for `λy/2`. -/
 noncomputable def diagonalMean (d : ℕ) (l : ℝ) : ℝ :=
   1 / (2 * 8 ^ d * d.factorial) *
     ∫ y in Set.Ioi (0 : ℝ), y ^ (2 * d - 1) * Real.exp (l * y / 2 - y ^ 2 / 2)
@@ -392,8 +370,8 @@ theorem corollary4 (hk : 3 ≤ k) :
   sorry
 
 /-- **Corollary 5** (`cor:5`). The threshold function for the property that the random graph
-contains a saturated even subgraph of type `(a, b)` is `n^{2 - (a+b)/ab}`. For `a = b = 1` the
-function is constant. -/
+contains a saturated even subgraph of type `(a, b)`, `a` and `b` not both `1`, is
+`n^{2 - (a+b)/ab}`. For `a = b = 1` the function is constant. -/
 theorem corollary5 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : 3 ≤ a + b) :
     IsThreshold (fun n G => (completeBipartiteGraph (Fin a) (Fin b)).IsContained G)
       fun n => (n : ℝ) ^ (2 - (a + b : ℝ) / (a * b)) := by
@@ -409,7 +387,9 @@ theorem treeCount_eq {n : ℕ} (k : ℕ) (G : SimpleGraph (Fin n)) :
 
 /-- **Theorem 2a** (`thm:2a`). If `N(n) / n^{(k-2)/(k-1)}` tends to `ϱ > 0`, where `k ≥ 3`, and
 `τ_k` denotes the number of isolated trees of order `k` in `Γ_{n,N(n)}`, then the distribution of
-`τ_k` tends to the Poisson distribution with mean value `λ = (2ϱ)^{k-1} k^{k-2} / k!`. -/
+`τ_k` tends to the Poisson distribution with mean value `λ = (2ϱ)^{k-1} k^{k-2} / k!`. The paper
+does not restrict `k`; for `k = 2` the number of edges is a constant and the limit is not a Poisson
+distribution. -/
 theorem theorem2a (hk : 3 ≤ k) {ϱ : ℝ} (hϱ : 0 < ϱ) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => N n / (n : ℝ) ^ ((k - 2 : ℝ) / (k - 1))) atTop (𝓝 ϱ)) (j : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => treeCount k G = j) atTop
@@ -418,10 +398,12 @@ theorem theorem2a (hk : 3 ≤ k) {ϱ : ℝ} (hϱ : 0 < ϱ) {N : ℕ → ℕ}
 
 /-- **Theorem 2b** (`thm:2b`). If (2.19) and (2.20) hold, then the number `τ_k` of isolated trees of
 order `k` in `Γ_{n,N(n)}` is asymptotically normal, with the mean value `M_{n,N}` of (2.22) and the
-variance `s_k(2N/n)² M_{n,N}`. For `k = 1` and `k = 2` the condition (2.19) is replaced by the
-condition that `N(n) / n` stays above a positive number. -/
+variance `s_k(2N/n)² M_{n,N}`. The paper normalizes by `√M_{n,N}`, without the factor `s_k`. For
+`k = 1` and `k = 2` the condition (2.19) is replaced by `N(n) / √n → ∞`: at `N(n) ~ c√n` the limit
+is not normal. -/
 theorem theorem2b (hk : 1 ≤ k) {N : ℕ → ℕ}
-    (h19 : (3 ≤ k ∧ Condition2_19 k N) ∨ ∃ a : ℝ, 0 < a ∧ ∀ᶠ n in atTop, a ≤ (N n : ℝ) / n)
+    (h19 : (3 ≤ k ∧ Condition2_19 k N) ∨
+      (k ≤ 2 ∧ Tendsto (fun n : ℕ => (N n : ℝ) / √n) atTop atTop))
     (h20 : Condition2_20 k N) (x : ℝ) :
     Tendsto (fun n => prob n (N n) fun G => ((treeCount k G : ℝ) - treeMean k n (N n)) /
       √(varianceRatio k (2 * N n / n) * treeMean k n (N n)) < x) atTop (𝓝 (Phi x)) := by
@@ -497,7 +479,7 @@ theorem theorem3c (hk : 3 ≤ k) (hc : 0 < c)
 
 /-- **Theorem 4a** (`thm:4a`). If `N = o(n)`, the graph `Γ_{n,N}` is, with probability tending to
 `1`, the union of disjoint trees. -/
-theorem theorem4a {N : ℕ → ℕ} (hN : Admissible N)
+theorem theorem4a {N : ℕ → ℕ}
     (h : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ)) :
     Tendsto (fun n => prob n (N n) fun G => G.IsAcyclic) atTop (𝓝 1) := by
   sorry
@@ -565,14 +547,15 @@ theorem theorem5a (hc : 0 < c) (hc' : c < 1 / 2)
   sorry
 
 /-- **Theorem 5a** (`thm:5a:critical`), (5.2). For `N = n/2 + O(√n)` the mean number of all cycles
-is asymptotically `(log n) / 4`. -/
+is asymptotically `(log n) / 4`. The paper assumes only `N ~ n/2`. -/
 theorem theorem5a_critical (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => √n) :
     (fun n => mean n (N n) fun G => (allCycles G : ℝ)) ~[atTop] fun n : ℕ =>
       1 / 4 * Real.log n := by
   sorry
 
 /-- **(5.5)** (`eq:5.5`). For `N = n/2 + O(n^{2/3})` the number of all cycles, divided by `log n`,
-tends to `1/6` in probability. -/
+tends to `1/6` in probability. The paper prints `1/4`, the constant of the mean value, and assumes
+only `N ~ n/2`. -/
 theorem equation5_5
     (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) {ε : ℝ}
     (hε : 0 < ε) :
@@ -607,7 +590,8 @@ theorem theorem5d (hc : 0 < c) (hc' : c ≠ 1 / 2)
 
 /-- **Theorem 5d** (`thm:5d:critical`), (5.10). For `N = n/2 + o(n^{2/3})` the mean number of those
 points which belong to components containing exactly one cycle is asymptotically
-`(6^{1/3} Γ(1/3) / 12) n^{2/3}`. -/
+`(6^{1/3} Γ(1/3) / 12) n^{2/3}`. The paper prints `Γ(1/3) / 12`, without the factor `6^{1/3}`, and
+assumes only `N ~ n/2`. -/
 theorem theorem5d_critical
     (hN : (fun n => (N n : ℝ) - n / 2) =o[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) :
     (fun n => mean n (N n) fun G => (unicyclicPoints G : ℝ)) ~[atTop] fun n : ℕ =>
@@ -631,9 +615,10 @@ theorem theorem6 {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n 
       |mean n N (fun G => (components G : ℝ)) - ((n : ℝ) - N)| ≤ C := by
   sorry
 
-/-- **Theorem 6** (`thm:6:critical`), (6.2). For `N = n/2 + O(√n)` the mean number of components is
-`n - N + O(log n)`. -/
-theorem theorem6_critical (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => √n) :
+/-- **Theorem 6** (`thm:6:critical`), (6.2). For `N ≤ n/2 + O(n^{2/3})` the mean number of
+components is `n - N + O(log n)`. The paper assumes only `N ~ n/2`. -/
+theorem theorem6_critical {a : ℝ}
+    (hN : ∀ᶠ n in atTop, (N n : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ)) :
     (fun n => mean n (N n) (fun G => (components G : ℝ)) - ((n : ℝ) - N n)) =O[atTop]
       fun n : ℕ => Real.log n := by
   sorry
@@ -651,7 +636,8 @@ theorem theorem6_supercritical (hc : 1 / 2 < c)
 /-- **Theorem 7a** (`thm:7a:upper`), (7.1). Suppose `N(n) ~ cn` with `c > 0`, `c ≠ 1/2`, and let
 `α_n = α(N(n)/n)`. If `ω_n` tends arbitrarily slowly to infinity, then the probability that the
 greatest tree which is a component of `Γ_{n,N(n)}` has at least
-`(1/α_n) (log n - (5/2) log log n) + ω_n` points tends to `0`. -/
+`(1/α_n) (log n - (5/2) log log n) + ω_n` points tends to `0`. The paper has `α(c)` in the place of
+`α_n`. -/
 theorem theorem7a_upper (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G =>
@@ -659,7 +645,8 @@ theorem theorem7a_upper (hc : 0 < c) (hc' : c ≠ 1 / 2)
   sorry
 
 /-- **Theorem 7a** (`thm:7a:lower`), (7.2). With the same assumptions, the probability that the
-greatest tree has at least `(1/α_n) (log n - (5/2) log log n) - ω_n` points tends to `1`. -/
+greatest tree has at least `(1/α_n) (log n - (5/2) log log n) - ω_n` points tends to `1`. The paper
+has `α(c)` in the place of `α_n`. -/
 theorem theorem7a_lower (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G =>
@@ -668,7 +655,8 @@ theorem theorem7a_lower (hc : 0 < c) (hc' : c ≠ 1 / 2)
 
 /-- **Theorem 7b** (`thm:7b`). If `N(n) ~ cn` with `c > 0`, `c ≠ 1/2`, then the number of isolated
 trees of order `h = (1/α_n) (log n - (5/2) log log n) + l_n`, where `l_n` is bounded, has for large
-`n` approximately a Poisson distribution with mean value `λ = α^{5/2} e^{-α l_n} / (2c √(2π))`. -/
+`n` approximately a Poisson distribution with mean value `λ = α^{5/2} e^{-α l_n} / (2c √(2π))`. The
+paper has `α(c)` in the place of `α_n = α(N(n)/n)` in `h`. -/
 theorem theorem7b (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {h : ℕ → ℕ} {l : ℕ → ℝ}
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)
@@ -681,7 +669,8 @@ theorem theorem7b (hc : 0 < c) (hc' : c ≠ 1 / 2)
 
 /-- **Theorem 7b** (`thm:7b:from`). The number of isolated trees of order at least `h` has for large
 `n` approximately a Poisson distribution with mean value
-`μ = α^{5/2} e^{-α l_n} / (2c √(2π) (1 - e^{-α}))`. -/
+`μ = α^{5/2} e^{-α l_n} / (2c √(2π) (1 - e^{-α}))`. The paper has `α(c)` in the place of
+`α_n = α(N(n)/n)` in `h`. -/
 theorem theorem7b_from (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {h : ℕ → ℕ} {l : ℕ → ℝ}
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)
@@ -695,7 +684,8 @@ theorem theorem7b_from (hc : 0 < c) (hc' : c ≠ 1 / 2)
 
 /-- **Corollary** of Theorem 7b (`cor:7b`). The probability that `Γ_{n,N(n)}` does not contain an
 isolated tree of order at least `h` is for large `n` approximately
-`exp(-α^{5/2} e^{-α l_n} / (2c √(2π) (1 - e^{-α})))`. -/
+`exp(-α^{5/2} e^{-α l_n} / (2c √(2π) (1 - e^{-α})))`. The paper has `α(c)` in the place of
+`α_n = α(N(n)/n)` in `h`. -/
 theorem corollary7b (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {h : ℕ → ℕ} {l : ℕ → ℝ}
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)
@@ -715,7 +705,8 @@ theorem theorem7c_upper (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 
   sorry
 
 /-- **Theorem 7c** (`thm:7c:lower`), (7.12). If `N = n/2 + O(n^{2/3})`, then for any sequence `ω_n`
-tending to infinity the probability of `Δ_{n,N} ≥ n^{2/3} / ω_n` tends to `1`. -/
+tending to infinity the probability of `Δ_{n,N} ≥ n^{2/3} / ω_n` tends to `1`. The paper assumes
+only `N ~ n/2`. -/
 theorem theorem7c_lower
     (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) {ω : ℕ → ℝ}
     (hω : Tendsto ω atTop atTop) :
@@ -726,11 +717,20 @@ theorem theorem7c_lower
 /-- **Theorem 7d** (`thm:7d`). Let `τ(μ)` denote the number of isolated trees of order at least
 `μ n^{2/3}` contained in `Γ_{n,N(n)}`, where `μ > 0` and `N(n) = n/2 + o(n^{2/3})`. The distribution
 of `τ(μ)` tends to the law with the binomial moments
-`(1/r!) ∫ ∏ (x_i^{-5/2} / √(2π)) exp(-(x_1 + … + x_r)³ / 6)`. -/
+`(1/r!) ∫ ∏ (x_i^{-5/2} / √(2π)) exp(-(x_1 + … + x_r)³ / 6)`. The paper assumes only `N ~ n/2`, and
+asserts a Poisson distribution, which this law is not. -/
 theorem theorem7d {μ : ℝ} (hμ : 0 < μ)
     (hN : (fun n => (N n : ℝ) - n / 2) =o[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) (j : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => treeCountFrom ⌈μ * (n : ℝ) ^ (2 / 3 : ℝ)⌉₊ G = j) atTop
       (𝓝 (criticalLaw μ j)) := by
+  sorry
+
+/-- **(7.16)** (`eq:7.16`). The limit of the mean value of the number of isolated trees of order at
+least `μ n^{2/3}` is `(1 / 3√(12π)) ∫ e^{-x} x^{-3/2} dx`, over `x ≥ μ³/6`. The paper prints it
+without the factor `1/3`. -/
+theorem criticalMoment_one {μ : ℝ} (hμ : 0 < μ) :
+    criticalMoment 1 μ = 1 / (3 * √(12 * Real.pi)) *
+      ∫ y in Set.Ici (μ ^ 3 / 6), Real.exp (-y) / y ^ (3 / 2 : ℝ) := by
   sorry
 
 /-- **Theorem 7d** (`thm:7d:not-poisson`). The limit distribution of `τ(μ)` is not a Poisson
@@ -748,7 +748,8 @@ theorem not_isPlanar_completeBipartiteGraph :
   sorry
 
 /-- **Theorem 8a** (`thm:8a:mean`), (8.5). If `N(n) = (n + λ√n)/2 + o(√n)`, then the mean number of
-cycles with exactly `d ≥ 1` diagonals tends to `ϱ`. -/
+cycles with exactly `d ≥ 1` diagonals tends to `ϱ`. The constants of `ϱ` differ from those that the
+paper prints (`diagonalMean`). -/
 theorem theorem8a_mean {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
     (hN : Tendsto (fun n => ((N n : ℝ) - n / 2) / √n) atTop (𝓝 (l / 2))) :
     Tendsto (fun n => mean n (N n) fun G => (diagonalCycles d G : ℝ)) atTop
@@ -757,10 +758,21 @@ theorem theorem8a_mean {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
 
 /-- **Theorem 8a** (`thm:8a`), and the second half of the remark that follows it
 (`s8:remark:below`). If `N ≤ n/2 + O(n^{2/3})`, then with probability tending to `1` no cycle
-contained in `Γ_{n,N(n)}` has a diagonal. -/
+contained in `Γ_{n,N(n)}` has a diagonal. The paper asserts, for `N(n) = (n + λ√n)/2 + o(√n)`, that
+the number of cycles with exactly `d` diagonals has in the limit the Poisson distribution with mean
+value `ϱ`, which is false: the mean value comes from rare events. -/
 theorem theorem8a {a : ℝ}
     (hN : ∀ᶠ n in atTop, (N n : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ)) :
     Tendsto (fun n => prob n (N n) fun G => ∃ d, 1 ≤ d ∧ 0 < diagonalCycles d G) atTop (𝓝 0) := by
+  sorry
+
+/-- **Theorem 8a** (`thm:8a:not-poisson`). For `N(n) = (n + λ√n)/2 + o(√n)` the number of cycles
+with exactly `d ≥ 1` diagonals does not have in the limit a Poisson distribution with a positive
+mean value. -/
+theorem theorem8a_not_poisson {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
+    (hN : Tendsto (fun n => ((N n : ℝ) - n / 2) / √n) atTop (𝓝 (l / 2))) {ϱ : ℝ} (hϱ : 0 < ϱ) :
+    ¬ ∀ j : ℕ, Tendsto (fun n => prob n (N n) fun G => diagonalCycles d G = j) atTop
+      (𝓝 (ϱ ^ j * Real.exp (-ϱ) / j.factorial)) := by
   sorry
 
 /-- **Theorem 8b** (`thm:8b:planar`), first part. If `N(n) ~ cn` with `0 < c < 1/2`, the probability
@@ -774,6 +786,15 @@ theorem theorem8b_planar (hc : 0 < c) (hc' : c < 1 / 2)
 that the graph `Γ_{n,N(n)}` is planar tends to `0`. -/
 theorem theorem8b_nonplanar (hc : 1 / 2 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    Tendsto (fun n => prob n (N n) IsPlanar) atTop (𝓝 0) := by
+  sorry
+
+/-- **Section 8** (`s8:planar:above`). If `(N(n) - n/2) / n^{2/3}` tends to infinity, the
+probability that `Γ_{n,N(n)}` is planar tends to `0`. The paper asserts it for `N(n) = n/2 + ω_n √n`
+with `ω_n → ∞`, which is false: for `N = n/2 + O(n^{2/3})` the random graph is a union of trees and
+of components with one cycle with a probability that does not tend to `0`. -/
+theorem tendsto_prob_isPlanar_zero (hN : Admissible N)
+    (h : Tendsto (fun n => ((N n : ℝ) - n / 2) / (n : ℝ) ^ (2 / 3 : ℝ)) atTop atTop) :
     Tendsto (fun n => prob n (N n) IsPlanar) atTop (𝓝 0) := by
   sorry
 
@@ -817,8 +838,8 @@ theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N�
 /-! ### Section 10. Remarks and some unsolved problems -/
 
 /-- **Theorem 10** (`thm:10`), (10.2). If `N(n) / (n log n)` tends to infinity, then for any `ε > 0`
-the quotient of the greatest and of the least degree of the points of `Γ_{n,N(n)}` differs from `1`
-by less than `ε`, with probability tending to `1`. -/
+the least degree of the points of `Γ_{n,N(n)}` is positive, and its quotient with the greatest one
+differs from `1` by less than `ε`, with probability tending to `1`. -/
 theorem theorem10 (hN : Admissible N)
     (h : Tendsto (fun n : ℕ => N n / (n * Real.log n)) atTop atTop) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n => prob n (N n) fun G => 0 < minDeg G ∧

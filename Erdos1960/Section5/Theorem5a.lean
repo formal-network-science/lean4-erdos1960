@@ -45,9 +45,9 @@ theorem tendsto_mean_allCycles_atTop (hN : Tendsto (fun n => (N n : ℝ) / n) at
     Tendsto (fun n => mean n (N n) fun G => (allCycles G : ℝ)) atTop atTop := by
   sorry
 
-/-- **(5.4)** (`eq:5.4`). `M(γ_k) ~ e^{-3k²/2n} / 2k` for `k = o(n^{2/3})`, when `(2N/n - 1) k`
-tends to `0`. -/
-theorem equation5_4 {k : ℕ → ℕ} (hN : Admissible N) (h3 : ∀ᶠ n in atTop, 3 ≤ k n)
+/-- **(5.4)** (`eq:5.4`). `M(γ_k) ~ e^{-3k²/2n} / 2k` for `N ~ n/2` and `k = o(n^{2/3})`, when
+`(2N/n - 1) k` tends to `0`, which the formula needs. The paper assumes only `N ~ n/2`. -/
+theorem equation5_4 {k : ℕ → ℕ} (h3 : ∀ᶠ n in atTop, 3 ≤ k n)
     (hk : (fun n => (k n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ))
     (h : Tendsto (fun n => (2 * N n / n - 1 : ℝ) * k n) atTop (𝓝 0))
     (h0 : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
@@ -62,7 +62,7 @@ theorem sum_exp_isEquivalent :
   sorry
 
 /-- **Theorem 5a** (`thm:5a:critical`), (5.2). For `N = n/2 + O(√n)` the mean number of all cycles
-is asymptotically `(log n) / 4`. -/
+is asymptotically `(log n) / 4`. The paper assumes only `N ~ n/2`. -/
 theorem theorem5a_critical (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => √n) :
     (fun n => mean n (N n) fun G => (allCycles G : ℝ)) ~[atTop] fun n : ℕ =>
       1 / 4 * Real.log n := by
