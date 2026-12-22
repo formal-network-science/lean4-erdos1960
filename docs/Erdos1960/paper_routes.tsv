@@ -270,7 +270,8 @@ s10:indep:clique	claim	0
 s10:indep:none	claim	1	s10:compl,s10:indep:clique,thm:1
 s10:indep:some	claim	1	s10:compl,s10:indep:clique,thm:1
 thm:10:exact	claim	0	
-thm:10:poisson	theorem	1	thm:10:exact
+thm:10:asymptotic	claim	1	thm:10:exact
+thm:10:poisson	theorem	1	thm:10:asymptotic
 s10:degree-count	claim	1	thm:10:poisson
 thm:10:tail:rate	claim	1	
 thm:10:tail	claim	1	thm:10:tail:rate
