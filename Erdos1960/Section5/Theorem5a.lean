@@ -196,7 +196,7 @@ theorem theorem5a (hc : 0 < c) (hc' : c < 1 / 2)
   filter_upwards [admissible_of_tendsto_div hN, eventually_ge_atTop 2] with n h2 h3
   rw [mean_allCycles_eq]
   exact (sum_Icc_three_eq_tsum (f := fun k => mean n (N n) fun G => (cycleCount k G : ℝ))
-    fun k hk => mean_cycleCount_eq_zero (by omega) h2 hk).symm
+    fun k hk => mean_cycleCount_eq_zero (by omega) hk).symm
 
 /-- A sum of terms that are not negative tends to infinity if the terms have limits whose sum
 diverges. -/

@@ -709,7 +709,7 @@ theorem abs_pairMean_sub_le_far {c δ : ℝ} (hc : 0 < c) (hδ : 0 < δ) {n N j 
 theorem abs_pairMean_sub_le_near {a β C₁ : ℝ} (ha : 0 < a) (hβ : 0 < β)
     (hC₁ : C₁ = 4 + 2 / a + 4 + 4 / a ^ 2 + (8 + 8 * β) + (2 + 11 * β + 128 * β ^ 2) +
       2 * (2 + 11 * (2 * β) + 128 * (2 * β) ^ 2)) {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k)
-    (hNM : N ≤ n.choose 2) (haN : a * n ≤ N) (hNb : (N : ℝ) ≤ β * n) (h1 : 2 * (j : ℝ) ≤ n)
+    (haN : a * n ≤ N) (hNb : (N : ℝ) ≤ β * n) (h1 : 2 * (j : ℝ) ≤ n)
     (h2 : 4 * (k : ℝ) ≤ n) (h3 : 2 * (j : ℝ) ≤ a * n) (h4 : 4 * (k : ℝ) ≤ a * n)
     (h5 : 128 * β ≤ n) (hjk : (j : ℝ) * k ≤ n) :
     |pairMean n N j k - mean n N (fun G => (treeCount j G : ℝ)) *
@@ -800,7 +800,7 @@ theorem abs_pairMean_sub_le {a : ℝ} (ha : 0 < a) (b : ℝ) : ∃ C : ℝ, 0 < 
     have hka : 4 * (k : ℝ) ≤ a * n := by
       have : δ * n ≤ a / 4 * n := by gcongr; rw [hδ]; exact min_le_right _ _
       linarith
-    exact (abs_pairMean_sub_le_near ha hβ0 hC₁ hj hk hNM haN hNβ hjn hk4 hja hka (by linarith)
+    exact (abs_pairMean_sub_le_near ha hβ0 hC₁ hj hk haN hNβ hjn hk4 hja hka (by linarith)
       hjk).trans (hmono _ (by linarith))
   · have hjJ : j ≤ ⌈1 / δ⌉₊ := by
       have : (j : ℝ) ≤ 1 / δ := by

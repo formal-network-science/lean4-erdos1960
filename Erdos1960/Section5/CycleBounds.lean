@@ -62,7 +62,7 @@ theorem mean_cycleCount_le_two (hk : 3 ≤ k) (hn : 2 ≤ n) (h : N ≤ n.choose
     _ = _ := by ring
 
 /-- There are no cycles with more points than the graph. -/
-theorem mean_cycleCount_eq_zero (hk : 3 ≤ k) (h : N ≤ n.choose 2) (hkn : n < k) :
+theorem mean_cycleCount_eq_zero (hk : 3 ≤ k) (hkn : n < k) :
     mean n N (fun G => (cycleCount k G : ℝ)) = 0 := by
   rw [mean_cycleCount_eq hk, Nat.descFactorial_of_lt hkn]; simp
 
@@ -101,7 +101,7 @@ theorem mean_cycleCount_le_exp (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N k : �
   have hn0 : (0 : ℝ) < n := by linarith
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   rcases lt_or_ge n k with hkn | hkn
-  · rw [mean_cycleCount_eq_zero hk h hkn]; positivity
+  · rw [mean_cycleCount_eq_zero hk hkn]; positivity
   have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
   -- the falling factorial
   have h1 : (n.descFactorial k : ℝ) ≤ (n : ℝ) ^ k * Real.exp (-(k * (k - 1) / (2 * n))) := by

@@ -52,7 +52,7 @@ theorem tendsto_sum_mul_mean_cycleCount (hc : 0 < c) (hc' : c < 1 / 2)
   refine tendsto_sum_of_dominated (g := fun k : ℕ => (2 * c) ^ k / 2) (bound := fun k => ϱ ^ k)
     ?_ (summable_geometric_of_lt_one hϱ0.le hϱ1) (fun k hk => ?_) ?_
   · filter_upwards [admissible_of_tendsto_div hN, eventually_ge_atTop 2] with n h1 h2 k hk
-    rw [mean_cycleCount_eq_zero (by omega) h1 hk, mul_zero]
+    rw [mean_cycleCount_eq_zero (by omega) hk, mul_zero]
   · have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
     have h1 := (tendsto_mean_cycleCount hc hN hk).const_mul (k : ℝ)
     rwa [show (k : ℝ) * ((2 * c) ^ k / (2 * k)) = (2 * c) ^ k / 2 by field_simp] at h1
@@ -465,7 +465,7 @@ private theorem tendsto_sqrt_log : Tendsto (fun n : ℕ => √(Real.log n)) atTo
 /-- **Theorem 5e** (`thm:5e:large`), a step of its proof, by Theorem 4c. If `N(n) ~ cn` with
 `0 < c < 1/2`, the probability that a component with more than `√(log n)` points is not a tree tends
 to `0`. -/
-theorem tendsto_prob_large_not_isTree (hc : 0 < c) (hc' : c < 1 / 2)
+theorem tendsto_prob_large_not_isTree (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C : G.ConnectedComponent,
       √(Real.log n) < C.supp.ncard ∧ ¬ (G.induce C.supp).IsTree) atTop (𝓝 0) :=
@@ -486,7 +486,7 @@ theorem theorem5e (hc : 0 < c) (hc' : c < 1 / 2)
     refine ((tendsto_rpow_neg_atTop h2).comp tendsto_natCast_atTop_atTop).congr fun n => ?_
     rw [Function.comp_apply, neg_sub]
   -- the larger components, and those with exactly `√(log n)` points
-  have h2 := (tendsto_prob_large_not_isTree hc hc' hN).add
+  have h2 := (tendsto_prob_large_not_isTree hc' hN).add
     (tendsto_prob_not_isTree hc' hN (tendsto_atTop_add_const_right _ (-1) tendsto_sqrt_log))
   have h3 : Tendsto (fun n => prob n (N n) fun G => ¬ ∀ C : G.ConnectedComponent,
       (G.induce C.supp).IsTree ∨ edgesOf C = C.supp.ncard) atTop (𝓝 0) := by

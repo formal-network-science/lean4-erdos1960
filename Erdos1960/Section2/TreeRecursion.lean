@@ -88,7 +88,7 @@ theorem mean_choose_treeCount_succ (hk : 1 ≤ k) (hN : k - 1 ≤ N) (j : ℕ) :
 
 /-- `M(τ f(τ)) = M(τ) M'(f(τ + 1))`: when a tree is isolated, the rest of the random graph is a
 random graph on the other points. -/
-theorem mean_treeCount_mul (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hN : k - 1 ≤ N) (f : ℕ → ℝ) :
+theorem mean_treeCount_mul (hk : 1 ≤ k) (hN : k - 1 ≤ N) (f : ℕ → ℝ) :
     mean n N (fun G => (treeCount k G : ℝ) * f (treeCount k G)) =
       mean n N (fun G => (treeCount k G : ℝ)) *
         mean (n - k) (N - (k - 1)) fun G => f (treeCount k G + 1) := by
@@ -135,8 +135,8 @@ theorem treeCentralMoment_succ (hk : 1 ≤ k) (r : ℕ) {j : ℕ}
     treeCentralMoment k n N (r + 1) j = treeMu k n N j * (∑ i ∈ range (r + 1),
       (r.choose i : ℝ) * (1 + treeMu k n N (j + 1) - treeMu k n N j) ^ (r - i) *
         treeCentralMoment k n N i (j + 1) - treeCentralMoment k n N r j) := by
-  have h1 := mean_treeCount_mul hk h (by rw [mul_add, mul_one] at hN; omega)
-    fun x => ((x : ℝ) - treeMu k n N j) ^ r
+  have h1 := mean_treeCount_mul (n := n - k * j) (N := N - (k - 1) * j) hk
+    (by rw [mul_add, mul_one] at hN; omega) fun x => ((x : ℝ) - treeMu k n N j) ^ r
   have hn' : n - k * j - k = n - k * (j + 1) := by rw [Nat.sub_sub, Nat.mul_succ]
   have hN' : N - (k - 1) * j - (k - 1) = N - (k - 1) * (j + 1) := by
     rw [Nat.sub_sub, Nat.mul_succ]
