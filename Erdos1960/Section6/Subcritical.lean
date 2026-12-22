@@ -1,8 +1,8 @@
 module
 
-public import Erdos1960.External.Renyi1959Trees.Series
 public import Erdos1960.Section2.Bounds
 public import Erdos1960.Section4.Theorem4b
+public import Erdos1960.Section6.TreeSeries
 public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-! # Section 6: the mean number of isolated trees for `N / n ≤ b < 1/2`
@@ -192,51 +192,26 @@ private theorem summable_weights {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y < 1) :
   push_cast
   ring
 
-/-- The numbers `M_{n,N}` of (2.22), for `t = 2N/n`, are the terms of the series of (6.6). -/
-private theorem treeMean_succ_eq_term (hN : 0 < N) (hn : 0 < n) (k : ℕ) :
-    treeMean (k + 1) n N = (n : ℝ) / (2 * N / n) * (((k + 1 : ℕ) : ℝ) ^ (k + 1 - 2) /
-      (k + 1).factorial * (2 * N / n * Real.exp (-(2 * N / n))) ^ (k + 1)) := by
+/-- `∑ k M_{n,N}(k) = n`, by the series of `x(c)`, for `N ≤ n/2`. -/
+private theorem hasSum_mul_treeMean_half (hN : 0 < N) (hn : 0 < n) (h2 : (N : ℝ) / n ≤ 1 / 2) :
+    HasSum (fun k : ℕ => ((k + 1 : ℕ) : ℝ) * treeMean (k + 1) n N) n := by
+  have h1 := hasSum_mul_treeMean hn hN
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have ht0 : (0 : ℝ) < 2 * N / n := by positivity
-  rw [treeMean, m, Nat.add_sub_cancel]
-  set t : ℝ := 2 * N / n
-  rw [mul_pow, ← Real.exp_natCast_mul, mul_neg, pow_succ t k]
+  rw [x_eq_two_mul (by positivity) h2] at h1
+  convert h1 using 1
   field_simp
 
-/-- `∑ k M_{n,N}(k) = n`, by the series of the tree function, for `N ≤ n/2`. -/
-private theorem hasSum_mul_treeMean (hN : 0 < N) (hn : 0 < n) (h2 : 2 * (N : ℝ) / n ≤ 1) :
-    HasSum (fun k : ℕ => ((k + 1 : ℕ) : ℝ) * treeMean (k + 1) n N) n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  set t : ℝ := 2 * N / n with ht
-  have ht0 : 0 < t := by positivity
-  have h1 := (Real.hasSum_treeFunction ht0.le h2).mul_left ((n : ℝ) / t)
-  rw [div_mul_cancel₀ _ ht0.ne'] at h1
-  refine h1.congr_fun ?_
-  intro k
-  rw [treeMean_succ_eq_term hN hn]
-  have h3 : ((k + 1 : ℕ) : ℝ) * ((k + 1 : ℕ) : ℝ) ^ (k + 1 - 2) = ((k + 1 : ℕ) : ℝ) ^ k := by
-    rcases k with _ | k
-    · simp
-    · rw [← pow_succ']
-      congr 1
-  linear_combination (n : ℝ) / t * (1 / (k + 1).factorial * (t * Real.exp (-t)) ^ (k + 1)) * h3
-
-/-- **(6.6)** for `2N/n`: `∑ M_{n,N}(k) = n - N`, for `N ≤ n/2`. -/
-private theorem hasSum_treeMean (hN : 0 < N) (hn : 0 < n) (h2 : 2 * (N : ℝ) / n ≤ 1) :
+/-- **(6.6)** for `x = 2N/n`: `∑ M_{n,N}(k) = (n²/2N) (2N/n - (2N/n)²/2) = n - N`, for `N ≤ n/2`.
+-/
+private theorem hasSum_treeMean_half (hN : 0 < N) (hn : 0 < n) (h2 : (N : ℝ) / n ≤ 1 / 2) :
     HasSum (fun k : ℕ => treeMean (k + 1) n N) ((n : ℝ) - N) := by
+  have h1 := hasSum_treeMean hn hN
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  set t : ℝ := 2 * N / n with ht
-  have ht0 : 0 < t := by positivity
-  have h1 := (External.Renyi1959Trees.hasSum_treeSeries ht0.le h2).mul_left ((n : ℝ) / t)
-  have h3 : (n : ℝ) / t * (t - t ^ 2 / 2) = n - N := by
-    rw [ht]
-    field_simp
-  rw [h3] at h1
-  refine h1.congr_fun fun k => ?_
-  rw [treeMean_succ_eq_term hN hn]
+  rw [mul_div_assoc, treeSeries_two_mul (by positivity), x_eq_two_mul (by positivity) h2] at h1
+  convert h1 using 1
+  field_simp
 
 /-- The rest of a series with sum `a` over the numbers `k` with `(k + 1)² > N` is at most `Q` when
 its terms are bounded there by the terms of a series with sum `Q`. -/
@@ -302,11 +277,9 @@ theorem abs_sum_mean_treeCount_sub_le {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, 
     simp only [hP, treeMean, m]
     positivity
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have h2N' : 2 * (N : ℝ) / n ≤ 1 := by
-    rw [div_le_one hn']
-    exact_mod_cast h2N
-  have hsum1 : HasSum (fun k => ((k + 1 : ℕ) : ℝ) * P k) n := hasSum_mul_treeMean hN hn h2N'
-  have hsum2 : HasSum P ((n : ℝ) - N) := hasSum_treeMean hN hn h2N'
+  have h2N' : (N : ℝ) / n ≤ 1 / 2 := hNb.trans hb.le
+  have hsum1 : HasSum (fun k => ((k + 1 : ℕ) : ℝ) * P k) n := hasSum_mul_treeMean_half hN hn h2N'
+  have hsum2 : HasSum P ((n : ℝ) - N) := hasSum_treeMean_half hN hn h2N'
   have hq1 : ∀ k, 1 ≤ k → ((k + 1 : ℕ) : ℝ) * (((k + 1 : ℕ) : ℝ) ^ 2 / n +
       ((k + 1 : ℕ) : ℝ) ^ 2 / N) * P k ≤ q k := fun k hk => mul_treeMean_le hb hN hNb hn hk
   -- the orders `k` with `k² ≤ N`

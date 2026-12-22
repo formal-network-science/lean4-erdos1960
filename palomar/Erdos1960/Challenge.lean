@@ -615,10 +615,16 @@ theorem theorem6 {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n 
       |mean n N (fun G => (components G : ℝ)) - ((n : ℝ) - N)| ≤ C := by
   sorry
 
-/-- **Theorem 6** (`thm:6:critical`), (6.2). For `N ≤ n/2 + O(n^{2/3})` the mean number of
-components is `n - N + O(log n)`. The paper assumes only `N ~ n/2`. -/
+/-- **Theorem 6** (`thm:6:critical`), (6.2). For `N ≤ n/2 + O(n^{2/3} (log n)^{1/3})` the mean
+number of components is `n - N + O(log n)`.
+
+The paper assumes only `N ~ n/2`. Then (6.2) is false (the library proves this as
+`Erdos1960.theorem6_critical_fails`): the limit in (6.3) is greater than `1 - c` for `c > 1/2`, so
+that the difference is of the order `n` for `N ~ cn`, and it is not `O(log n)` if `N / n` tends to
+`1/2` from above slowly enough. For `N = n/2 + s` the formula (6.3) gives about `(16/3) s³/n²` when
+`s/n` is small, and this is `O(log n)` only for `s = O(n^{2/3} (log n)^{1/3})`. -/
 theorem theorem6_critical {a : ℝ}
-    (hN : ∀ᶠ n in atTop, (N n : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ)) :
+    (hN : ∀ᶠ n in atTop, (N n : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ) * Real.log n ^ (1 / 3 : ℝ)) :
     (fun n => mean n (N n) (fun G => (components G : ℝ)) - ((n : ℝ) - N n)) =O[atTop]
       fun n : ℕ => Real.log n := by
   sorry
@@ -685,7 +691,8 @@ theorem theorem7b_from (hc : 0 < c) (hc' : c ≠ 1 / 2)
 /-- **Corollary** of Theorem 7b (`cor:7b`). The probability that `Γ_{n,N(n)}` does not contain an
 isolated tree of order at least `h` is for large `n` approximately
 `exp(-α^{5/2} e^{-α l_n} / (2c √(2π) (1 - e^{-α})))`. The paper has `α(c)` in the place of
-`α_n = α(N(n)/n)` in `h`. -/
+`α_n = α(N(n)/n)` in `h`, and does not repeat the condition of Theorem 7b that `h` is an integer,
+which is needed: for a fixed number `l` in the place of `l_n` the probability oscillates. -/
 theorem corollary7b (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {h : ℕ → ℕ} {l : ℕ → ℝ}
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)
@@ -825,8 +832,9 @@ theorem theorem9b (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTo
 /-- **Theorem 9c** (`thm:9c`). If `N₁(n) ~ cn` with `c > 0` and `N₂(n) ~ (c + t) n` with `t > 0`,
 the probability that an isolated tree of order `k` which is present in `Γ_{n,N₁(n)}` still remains
 an isolated tree in `Γ_{n,N₂(n)}` tends to `e^{-2kt}`. Thus the life-time of the tree, divided by
-`n`, has in the limit the exponential distribution with mean value `1/2k`, independently of `c`, the
-age of the tree. -/
+`n`, has in the limit the exponential distribution with mean value `1/2k`. The limit does not depend
+on `c`. The probability depends neither on the age of the tree nor on the rest of the graph (the
+library proves this as `Erdos1960.probNew_isIsolated`). -/
 theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N₂ : ℕ → ℕ}
     (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 c))
     (h₂ : Tendsto (fun n => (N₂ n : ℝ) / n) atTop (𝓝 (c + t))) {ε : ℝ} (hε : 0 < ε) :

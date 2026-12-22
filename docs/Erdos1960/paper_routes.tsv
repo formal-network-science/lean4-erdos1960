@@ -177,17 +177,25 @@ thm:5e:mean	claim	0
 thm:5e:large	claim	1	thm:4c
 thm:5e	theorem	1	thm:5e:mean,thm:5e:large
 # Section 6 (pp. 44-47).
-eq:6.5:edge	claim	0	
+eq:6.5:new-cycle	claim	0	
+eq:6.5:edge	claim	1	eq:6.5:new-cycle
 eq:6.5	equation	1	eq:6.5:edge
+eq:6.5:mean	claim	1	eq:6.5
+eq:6.5:process	claim	0	
 fn:2	claim	0	
 fn:2:number	claim	1	fn:2
-thm:6	theorem	1	eq:6.5,thm:5a
-thm:6:critical	theorem	1	eq:6.5,thm:5a:critical
+thm:6	theorem	1	eq:6.5:mean,thm:5a
+thm:6:critical	theorem	1	eq:6.5:mean,thm:5a:critical
+thm:6:critical:fails	claim	0	
 eq:6.6	equation	0	
-eq:6.8	equation	1	eq:2.18,eq:6.6
-eq:6.9	equation	0	
+eq:6.7	equation	0	
+eq:6.8:trees	claim	1	eq:2.18,eq:6.6
+eq:6.8	equation	1	eq:6.8:trees
+eq:6.8:second-proof	claim	1	eq:6.8
+eq:6.9:count	claim	0	
+eq:6.9	equation	1	eq:6.9:count
 eq:6.9:mean	equation	1	eq:6.9
-eq:6.10:bounded	claim	1	
+eq:6.10:bounded	claim	1	thm:1
 eq:6.10	equation	1	eq:6.9:mean,eq:6.10:bounded
 eq:6.11	equation	1	eq:6.10,eq:2.18
 thm:6:supercritical	theorem	1	eq:6.11,eq:6.6

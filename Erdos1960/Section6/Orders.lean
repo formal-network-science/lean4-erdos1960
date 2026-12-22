@@ -1,6 +1,7 @@
 module
 
 public import Erdos1960.Model.Prob
+public import Erdos1960.Section2.TreeTuples
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Data.Sym.Card
@@ -9,7 +10,9 @@ public import Mathlib.Data.Sym.Card
 
 A component of order `k` is a tree or contains at least `k` edges. The components of order greater
 than `A` are at most `n / A`, and the mean number of the components of a fixed order `k` that
-contain at least `k` edges is at most `C (N/n)^k`. So most of the components are trees. -/
+contain at least `k` edges is at most `C (N/n)^k`. So most of the components are trees. The
+components that are not trees are at most as many as the points that do not belong to isolated
+trees. -/
 
 @[expose] public section
 
@@ -94,35 +97,74 @@ theorem sum_treeCount_le_components (s : Finset ℕ) (G : SimpleGraph (Fin n)) :
   exact sum_ite_le_one s (fun k => C.supp.ncard = k ∧ (G.induce C.supp).IsTree)
     fun i j hi hj => hi.1.symm.trans hj.1
 
-/-- A component of order at most `A` is a tree or contains at least as many edges as points; the
-other components are at most `n / A`. -/
-theorem components_le_add {A : ℕ} (hA : 0 < A) (G : SimpleGraph (Fin n)) :
-    (components G : ℝ) ≤ ∑ k ∈ Icc 1 A, (treeCount k G : ℝ) + ∑ k ∈ Icc 1 A, (denseCount k G : ℝ) +
-      n / A := by
+/-- A component of order at most `A` is a tree or contains at least as many edges as points. -/
+theorem ncard_order_le_add (A : ℕ) (G : SimpleGraph (Fin n)) :
+    {C : G.ConnectedComponent | (C.supp.ncard : ℝ) ≤ A}.ncard ≤
+      ∑ k ∈ Icc 1 A, treeCount k G + ∑ k ∈ Icc 1 A, denseCount k G := by
   classical
   have := Fintype.ofFinite G.ConnectedComponent
-  have hA' : (0 : ℝ) < A := by exact_mod_cast hA
+  simp only [treeCount, denseCount, ncard_setOf_eq_sum_ite]
+  rw [sum_comm, sum_comm (s := Icc 1 A), ← sum_add_distrib]
+  refine sum_le_sum fun C _ => ?_
+  split_ifs with h
+  · have h4 : C.supp.ncard ∈ Icc 1 A := mem_Icc.2 ⟨one_le_ncard_supp C, by exact_mod_cast h⟩
+    rcases isTree_or_ncard_supp_le_edgesOf C with h5 | h5
+    · have := one_le_sum_ite h4 (fun k => C.supp.ncard = k ∧ (G.induce C.supp).IsTree) ⟨rfl, h5⟩
+      omega
+    · have := one_le_sum_ite h4 (fun k => C.supp.ncard = k ∧ k ≤ edgesOf C) ⟨rfl, h5⟩
+      omega
+  · exact Nat.zero_le _
+
+/-- The isolated trees of the orders between `A` and `B` are components of order greater than `A`.
+-/
+theorem sum_Ioc_treeCount_le (A B : ℕ) (G : SimpleGraph (Fin n)) :
+    ∑ k ∈ Ioc A B, treeCount k G ≤ {C : G.ConnectedComponent | (A : ℝ) < C.supp.ncard}.ncard := by
+  classical
+  have := Fintype.ofFinite G.ConnectedComponent
+  simp only [treeCount, ncard_setOf_eq_sum_ite]
+  rw [sum_comm]
+  refine sum_le_sum fun C _ => ?_
+  by_cases h : (A : ℝ) < C.supp.ncard
+  · rw [ite_eq_left h]
+    exact sum_ite_le_one _ (fun k => C.supp.ncard = k ∧ (G.induce C.supp).IsTree)
+      fun i j hi hj => hi.1.symm.trans hj.1
+  · refine (sum_eq_zero fun k hk => ite_eq_right fun hC => h ?_).le.trans (Nat.zero_le _)
+    rw [hC.1]
+    exact_mod_cast (mem_Ioc.1 hk).1
+
+/-- A component that is not a tree contains at least one of the points that do not belong to
+isolated trees: `ζ - ∑ τ_k ≤ n - V`. -/
+theorem components_add_treePoints_le (G : SimpleGraph (Fin n)) :
+    components G + treePoints G ≤ n + ∑ k ∈ Icc 1 n, treeCount k G := by
+  classical
+  have := Fintype.ofFinite G.ConnectedComponent
   have h1 : components G = ∑ _C : G.ConnectedComponent, 1 := by
     rw [components, Nat.card_eq_fintype_card, Fintype.card_eq_sum_ones]
-  have h2 := (le_div_iff₀ hA').2 (ncard_large_mul_le G A)
-  refine le_trans ?_ (add_le_add_right h2 _)
-  have h3 : components G ≤ ∑ k ∈ Icc 1 A, treeCount k G + ∑ k ∈ Icc 1 A, denseCount k G +
-      {C : G.ConnectedComponent | (A : ℝ) < C.supp.ncard}.ncard := by
-    rw [h1]
-    simp only [treeCount, denseCount, ncard_setOf_eq_sum_ite]
-    rw [sum_comm, sum_comm (s := Icc 1 A), ← sum_add_distrib, ← sum_add_distrib]
+  have h2 : ∑ C : G.ConnectedComponent, C.supp.ncard = n := by
+    have := G.sum_connectedComponent_ncard_supp
+    rwa [Nat.card_fin] at this
+  have h3 : ∑ C : G.ConnectedComponent, (if (G.induce C.supp).IsTree then 1 else 0) ≤
+      ∑ k ∈ Icc 1 n, treeCount k G := by
+    simp only [treeCount, ncard_setOf_eq_sum_ite]
+    rw [sum_comm]
     refine sum_le_sum fun C _ => ?_
-    by_cases h : (A : ℝ) < C.supp.ncard
-    · rw [ite_eq_left h]
-      omega
-    · have h4 : C.supp.ncard ∈ Icc 1 A :=
-        mem_Icc.2 ⟨one_le_ncard_supp C, by exact_mod_cast not_lt.1 h⟩
-      rcases isTree_or_ncard_supp_le_edgesOf C with h5 | h5
-      · have := one_le_sum_ite h4 (fun k => C.supp.ncard = k ∧ (G.induce C.supp).IsTree) ⟨rfl, h5⟩
-        omega
-      · have := one_le_sum_ite h4 (fun k => C.supp.ncard = k ∧ k ≤ edgesOf C) ⟨rfl, h5⟩
-        omega
-  exact_mod_cast h3
+    split_ifs with h
+    · refine one_le_sum_ite (mem_Icc.2 ⟨one_le_ncard_supp C, ?_⟩)
+        (fun k => C.supp.ncard = k ∧ (G.induce C.supp).IsTree) ⟨rfl, h⟩
+      exact (single_le_sum (f := fun C : G.ConnectedComponent => C.supp.ncard)
+        (fun _ _ => Nat.zero_le _) (mem_univ C)).trans h2.le
+    · exact Nat.zero_le _
+  have h4 : treePoints G =
+      ∑ C : G.ConnectedComponent, if (G.induce C.supp).IsTree then C.supp.ncard else 0 := by
+    rw [← sum_filter]
+    exact (sum_ncard_supp G fun C => (G.induce C.supp).IsTree).symm
+  have h5 : components G + treePoints G ≤ ∑ C : G.ConnectedComponent, C.supp.ncard +
+      ∑ C : G.ConnectedComponent, if (G.induce C.supp).IsTree then 1 else 0 := by
+    rw [h1, h4, ← sum_add_distrib, ← sum_add_distrib]
+    refine sum_le_sum fun C _ => ?_
+    have := one_le_ncard_supp C
+    split_ifs <;> omega
+  omega
 
 /-! ### The components that contain at least as many edges as points -/
 
