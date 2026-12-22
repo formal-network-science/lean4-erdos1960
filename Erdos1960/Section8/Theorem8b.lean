@@ -1,12 +1,11 @@
 module
 
 public import Erdos1960.Section5.Theorem5d
+public import Erdos1960.Section8.CrossingLimit
 public import Erdos1960.Section8.Drawing
 public import Erdos1960.Section8.Gadgets
 public import Erdos1960.Section8.Theorem8a
 public import Erdos1960.Section8.Window
-public import Mathlib.Analysis.SpecialFunctions.Choose
-public import Mathlib.Data.Nat.Choose.Cast
 
 /-! # Section 8: planarity
 
@@ -186,85 +185,6 @@ theorem not_isPlanar_completeBipartiteGraph :
     fin_cases a <;> fin_cases b <;> simp +decide
   all_goals simp +decide
 
-/-- **Section 8** (`s8:triples`). The number of triples of diagonals of a cycle of order `k` which
-have the mentioned property is `binom(k, 6)`. -/
-theorem ncard_crossing_triples (k : ℕ) :
-    {D : Finset (Sym2 (Fin k)) | ∃ i : Fin 6 → Fin k, StrictMono i ∧
-      D = {s(i 0, i 3), s(i 1, i 4), s(i 2, i 5)}}.ncard = k.choose 6 := by
-  classical
-  -- The six end points, in increasing order, are the only ones that give the triple.
-  let F : (Fin 6 ↪o Fin k) → Finset (Sym2 (Fin k)) :=
-    fun i => {s(i 0, i 3), s(i 1, i 4), s(i 2, i 5)}
-  have hF : ∀ i v, (∃ e ∈ F i, v ∈ e) ↔ v ∈ Set.range i := by
-    intro i v
-    constructor
-    · rintro ⟨e, he, hv⟩
-      simp only [F, Finset.mem_insert, Finset.mem_singleton] at he
-      rcases he with rfl | rfl | rfl <;> rcases Sym2.mem_iff.1 hv with rfl | rfl <;>
-        exact Set.mem_range_self _
-    · rintro ⟨j, rfl⟩
-      simp only [F, Finset.mem_insert, Finset.mem_singleton, exists_eq_or_imp, exists_eq_left,
-        Sym2.mem_iff]
-      fin_cases j <;> simp
-  have hinj : Function.Injective F := by
-    intro i j hij
-    refine OrderEmbedding.range_inj_of_wellFoundedLT.1 (Set.ext fun v => ?_)
-    rw [← hF, ← hF, hij]
-  have hset : {D : Finset (Sym2 (Fin k)) | ∃ i : Fin 6 → Fin k, StrictMono i ∧
-      D = {s(i 0, i 3), s(i 1, i 4), s(i 2, i 5)}} = Set.range F := by
-    ext D
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨OrderEmbedding.ofStrictMono i hi, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨i, i.strictMono, rfl⟩
-  rw [hset, ← Set.image_univ, Set.ncard_image_of_injective _ hinj, Set.ncard_univ]
-  have hbij : Function.Bijective fun i : Fin 6 ↪o Fin k =>
-      (⟨Finset.univ.map i.toEmbedding, by simp⟩ : {s : Finset (Fin k) // s.card = 6}) := by
-    constructor
-    · intro i j hij
-      refine OrderEmbedding.range_inj_of_wellFoundedLT.1 ?_
-      have := congrArg (fun s : Finset (Fin k) => (s : Set (Fin k))) (congrArg Subtype.val hij)
-      simpa using this
-    · rintro ⟨s, hs⟩
-      exact ⟨s.orderEmbOfFin hs, Subtype.ext (Finset.map_orderEmbOfFin_univ s hs)⟩
-  rw [Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_eq_fintype_card, Fintype.card_finset_len,
-    Fintype.card_fin]
-
-/-- **Section 8** (`s8:triples:ratio`). For large values of `k` approximately one out of `15`
-choices of the `3` diagonals has the mentioned property. -/
-theorem tendsto_crossing_ratio :
-    Tendsto (fun k : ℕ => (k.choose 6 : ℝ) / (k * (k - 3) / 2).choose 3) atTop (𝓝 (1 / 15)) := by
-  have hdiag : Tendsto (fun k : ℕ => k * (k - 3) / 2) atTop atTop := by
-    refine tendsto_atTop_mono' _ ?_ (tendsto_sub_atTop_nat 3)
-    filter_upwards [eventually_ge_atTop 3] with k hk
-    rw [Nat.le_div_iff_mul_le two_pos, mul_comm]
-    exact Nat.mul_le_mul_right _ (by omega)
-  have h1 := isEquivalent_choose 6
-  have h2 := (isEquivalent_choose 3).comp_tendsto hdiag
-  have h3 := h1.div h2
-  refine h3.symm.tendsto_nhds ?_
-  have h4 : Tendsto (fun k : ℕ => 1 / 15 * ((k : ℝ) / (k + (-3))) ^ 3) atTop (𝓝 (1 / 15)) := by
-    have := ((tendsto_natCast_div_add_atTop (-3 : ℝ)).pow 3).const_mul (1 / 15)
-    rwa [one_pow, mul_one] at this
-  refine h4.congr' ?_
-  filter_upwards [eventually_gt_atTop 3] with k hk
-  have hk' : (3 : ℝ) < k := by exact_mod_cast hk
-  have heven : 2 ∣ k * (k - 3) := by
-    rcases Nat.even_or_odd k with h | h
-    · exact h.two_dvd.mul_right _
-    · exact (Nat.Odd.sub_odd h (by decide)).two_dvd.mul_left _
-  have hcast : ((k * (k - 3) / 2 : ℕ) : ℝ) = k * (k - 3) / 2 := by
-    rw [Nat.cast_div heven two_ne_zero, Nat.cast_mul, Nat.cast_sub hk.le]
-    norm_num
-  have h5 : (k : ℝ) - 3 ≠ 0 := by linarith
-  have h6 : (k : ℝ) ≠ 0 := by linarith
-  simp only [Pi.div_apply, Function.comp_apply, hcast, Nat.factorial]
-  rw [← sub_eq_add_neg]
-  push_cast
-  field_simp
-  norm_num
-
 /-- **Theorem 8b** (`thm:8b:planar`), first part. If `N(n) ~ cn` with `0 < c < 1/2`, the probability
 that the graph `Γ_{n,N(n)}` is planar tends to `1`, by Theorem 5e. -/
 theorem theorem8b_planar (hc : 0 < c) (hc' : c < 1 / 2)
@@ -273,18 +193,70 @@ theorem theorem8b_planar (hc : 0 < c) (hc' : c < 1 / 2)
   tendsto_of_tendsto_of_tendsto_of_le_of_le (theorem5e hc hc' hN) tendsto_const_nhds
     (fun _ => prob_mono fun _ _ h => isPlanar_of_components h) fun _ => prob_le_one _
 
+/-- If one of the counted cycles with three crossing diagonals is contained in `G`, then `G`
+contains a cycle with three such diagonals. -/
+theorem hasCrossingDiagonals_of_shapeCount {n k g : ℕ} [NeZero k] (hk : 6 ≤ k)
+    {G : SimpleGraph (Fin n)}
+    (h : CrossingCount.shapeCount (CrossingCount.longTriples k g) G ≠ 0) :
+    HasCrossingDiagonals G := by
+  obtain ⟨f, D, hD, hG⟩ := CrossingCount.exists_of_shapeCount_ne_zero h
+  obtain ⟨i, hi, rfl⟩ := CrossingCount.mem_longTriples.1 hD
+  have hadj : ∀ j : Fin k, G.Adj (f j) (f (j + 1)) := fun j =>
+    hG (Finset.mem_coe.2 (CrossingCount.mem_shapeEdges.2 (Or.inl ⟨j, rfl⟩)))
+  have hdiag : ∀ l : Fin 3, G.Adj (f (i (Fin.castAdd 3 l))) (f (i (Fin.natAdd 3 l))) := fun l =>
+    hG (Finset.mem_coe.2 (CrossingCount.mem_shapeEdges.2 (Or.inr ⟨l, rfl⟩)))
+  -- two neighbours in the cycle are consecutive points
+  have hsucc : ∀ a b : Fin k, ((a - b : Fin k) : ℕ) = 1 → a = b + 1 := by
+    intro a b hab
+    have h1 : a - b = 1 := Fin.ext (by rw [hab, Fin.val_one', Nat.mod_eq_of_lt (by omega)])
+    rw [← h1, add_comm, sub_add_cancel]
+  refine ⟨k, ⟨f, ?_⟩, i, hk, f.injective, hi.strictMono, hdiag 0, hdiag 1, hdiag 2⟩
+  intro a b hab
+  rcases SimpleGraph.cycleGraph_adj'.1 hab with h1 | h1
+  · rw [hsucc a b h1]; exact (hadj b).symm
+  · rw [hsucc b a h1]; exact hadj a
+
 /-- **Theorem 8b** (`thm:8b:crossing`), the main step of the second part. If `N(n) ~ cn` with
 `c > 1/2`, the random graph contains, with probability tending to `1`, a cycle with three diagonals
 such that each of them dissects the cycle into two paths which both contain an endpoint of each of
 the two others.
 
-Departure from the paper: the paper derives from Theorem 8a that, already for
-`N(n) = n/2 + ω_n √n` with `ω_n → ∞`, there are cycles with `3` diagonals, and from the proportion
-`1/15` of the triples of diagonals which have the property that some of these cycles have it. The
-limit law (8.1) of Theorem 8a is false, and for `N(n) = n/2 + O(n^{2/3})` the probability that some
-cycle has a diagonal tends to `0`. Here a cycle whose three diagonals have the property is
-constructed in the graph with `N(n) ~ cn` edges: see `tendsto_prob_crossing_cycle`. -/
+As in the paper, the cycles with `3` diagonals are counted: the mean number of the cycles of order
+`k` with three chosen diagonals tends to infinity, about one out of `15` choices of the `3`
+diagonals has the mentioned property (`tendsto_crossing_ratio`), and therefore the mean number of
+the cycles with this property tends to infinity (`CrossingCount.tendsto_mean_div_mean`). The
+probability that there is none tends to `0` by the inequality of Chebyshev, because the second
+moment of their number is asymptotically the square of the mean.
+
+Departure from the paper: the paper derives from the limit law (8.1) of Theorem 8a that there are
+cycles with `3` diagonals already for `N(n) = n/2 + ω_n √n` with `ω_n → ∞`. The law (8.1) is false:
+its mean value comes from rare events, graphs with many cycles with diagonals, and the probability
+that some cycle has a diagonal tends to `0` for `N(n) = n/2 + O(n^{2/3})` (`theorem8a`). Hence the
+count is made here for `N(n) ~ cn`, for the cycles of an order `k ~ log⁴ n`, and for those crossing
+triples whose end points cut the cycle into arcs of at least `log² n` edges, which are still about
+one out of `15` of all triples (`CrossingCount.tendsto_card_longTriples_div`). When two of these
+cycles, with their diagonals, have common edges, then either a whole arc is common, which is rare
+because the arcs are long, or the common edges form a graph without cycles
+(`CrossingCount.pow_card_inter_le`). If short arcs were allowed, the second moment would be of a
+larger order than the square of the mean. -/
 theorem tendsto_prob_hasCrossingDiagonals (hc : 1 / 2 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    Tendsto (fun n => prob n (N n) HasCrossingDiagonals) atTop (𝓝 1) := by
+  have h1 := (CrossingCount.tendsto_prob_shapeCount_eq_zero hc hN).const_sub 1
+  rw [sub_zero] at h1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h1 tendsto_const_nhds ?_
+    (Eventually.of_forall fun _ => prob_le_one _)
+  filter_upwards [admissible_of_tendsto_div hN,
+    CrossingCount.tendsto_arcLength.eventually_ge_atTop 6] with n hn hg
+  rw [← prob_not hn]
+  exact prob_mono fun G _ hG => hasCrossingDiagonals_of_shapeCount
+    (hg.trans (CrossingCount.arcLength_le_cycleOrder n)) hG
+
+/-- Another proof that the random graph with `N(n) ~ cn` edges, `c > 1/2`, contains a cycle with
+three crossing diagonals: at a number of edges just below `n/2` there are many isolated trees, and
+the later edges join parts of them to a cycle that has three crossing diagonals and no others
+(`tendsto_prob_crossing_cycle`). -/
+theorem tendsto_prob_hasCrossingDiagonals_of_joined_trees (hc : 1 / 2 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) HasCrossingDiagonals) atTop (𝓝 1) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
@@ -336,21 +308,61 @@ theorem theorem8b_nonplanar (hc : 1 / 2 < c)
 
 /-- **Section 8** (`s8:planar:above`). If `(N(n) - n/2) / n^{2/3}` tends to infinity, the
 probability that `Γ_{n,N(n)}` is planar tends to `0`. The paper asserts it for `N(n) = n/2 + ω_n √n`
-with `ω_n → ∞`, which is false: for `N = n/2 + O(n^{2/3})` the random graph is a union of trees and
-of components with one cycle with a probability that does not tend to `0`. -/
+with `ω_n → ∞`. This is false: it is known (S. Janson, D. E. Knuth, T. Łuczak and B. Pittel, "The
+birth of the giant component", 1993; not proved here) that for `N(n) = n/2 + O(n^{2/3})` the graph
+consists of trees and of components with exactly one cycle with a probability that does not tend to
+`0`, and such a graph is planar (`isPlanar_of_components`).
+
+Departure from the paper: the paper finds a cycle with three crossing diagonals for these numbers of
+edges. But for `N(n) - n/2 = o(n^{3/4})` no cycle has a diagonal, with probability tending to `1`
+(T. Łuczak, "Cycles in a random graph near the critical point", Random Structures and Algorithms 2,
+1991, Theorem 5; it is not proved here in this range, and `theorem8a` proves it for
+`N(n) ≤ n/2 + O(n^{2/3})`). In place of the cycle there are here six disjoint connected groups of
+points, three and three, such that each of the first three is joined by an edge to each of the
+others (`IsJoined`); a graph with six such groups is not planar. -/
 theorem tendsto_prob_isPlanar_zero (hN : Admissible N)
     (h : Tendsto (fun n => ((N n : ℝ) - n / 2) / (n : ℝ) ^ (2 / 3 : ℝ)) atTop atTop) :
     Tendsto (fun n => prob n (N n) IsPlanar) atTop (𝓝 0) :=
   tendsto_prob_isPlanar_of hN (fun _ _ ⟨_, _, h⟩ => h.not_isPlanar) (tendsto_prob_isJoined hN h)
 
-/-- **Section 8** (`s8:positive`). For `N(n) = n/2 + λ√n`, and more generally for
-`N(n) = n/2 + O(n^{2/3})`, the probability of `Γ_{n,N(n)}` not being planar has a positive lower
-limit. -/
-theorem liminf_prob_not_isPlanar_pos
-    (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) :
+/-- **Section 8** (`s8:positive`). If `N(n) ≥ n/2 - a n^{2/3}` for all large `n`, with some real
+`a`, then the probability of `Γ_{n,N(n)}` not being planar has a positive lower limit. The paper
+asserts it for `N(n) = n/2 + λ√n` with any real `λ`, and gives no proof.
+
+With `⌈n/2 - a n^{2/3}⌉` edges the graph contains, with a probability that has a positive lower
+limit, six disjoint connected groups of points, three and three, such that each of the first three
+is joined by an edge to each of the others: they are isolated trees with a number of points of the
+order `n^{2/3}`, which the last edges join (`liminf_prob_isJoined_pos`). Such a graph is not planar,
+and more edges do not make it planar. -/
+theorem liminf_prob_not_isPlanar_pos {a : ℝ} (hN : Admissible N)
+    (ha : ∀ᶠ n : ℕ in atTop, (n : ℝ) / 2 - a * (n : ℝ) ^ (2 / 3 : ℝ) ≤ N n) :
     0 < liminf (fun n => prob n (N n) fun G => ¬ IsPlanar G) atTop := by
-  refine (liminf_prob_isJoined_pos hN).trans_le (liminf_le_liminf
-    (Eventually.of_forall fun n => prob_mono fun G _ ⟨_, _, h⟩ => h.not_isPlanar) ?_ ?_)
+  -- the least number of edges
+  set N' : ℕ → ℕ := fun n => ⌈(n : ℝ) / 2 - a * (n : ℝ) ^ (2 / 3 : ℝ)⌉₊ with hN'
+  have h1 : (fun n => (N' n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ) := by
+    have h13 : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 / 3 : ℝ)) atTop atTop :=
+      (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+    refine IsBigO.of_bound (|a| + 1) ?_
+    filter_upwards [h13.eventually_ge_atTop (2 * |a|), eventually_ge_atTop 1] with n h2 h3
+    have h3 : (1 : ℝ) ≤ n := by exact_mod_cast h3
+    have h4 : (n : ℝ) = (n : ℝ) ^ (1 / 3 : ℝ) * (n : ℝ) ^ (2 / 3 : ℝ) := by
+      rw [← Real.rpow_add (by linarith)]; norm_num
+    have h5 : (1 : ℝ) ≤ (n : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow h3 (by norm_num)
+    have h6 : 2 * |a| * (n : ℝ) ^ (2 / 3 : ℝ) ≤ n := by
+      conv_rhs => rw [h4]
+      gcongr
+    have h7 : |a * (n : ℝ) ^ (2 / 3 : ℝ)| = |a| * (n : ℝ) ^ (2 / 3 : ℝ) := by
+      rw [abs_mul, abs_of_nonneg (by linarith : (0 : ℝ) ≤ (n : ℝ) ^ (2 / 3 : ℝ))]
+    have h8 := abs_le.1 h7.le
+    have h9 := Nat.le_ceil ((n : ℝ) / 2 - a * (n : ℝ) ^ (2 / 3 : ℝ))
+    have h10 := Nat.ceil_lt_add_one (a := (n : ℝ) / 2 - a * (n : ℝ) ^ (2 / 3 : ℝ))
+      (by linarith [h8.2])
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by linarith), abs_le]
+    constructor <;> simp only [hN'] <;> linarith [h8.1, h8.2]
+  refine (liminf_prob_isJoined_pos h1).trans_le (liminf_le_liminf ?_ ?_ ?_)
+  · filter_upwards [hN, ha] with n h2 h3
+    exact (prob_mono fun G _ ⟨_, _, h⟩ => h.not_isPlanar).trans
+      (prob_mono_edges (Nat.ceil_le.2 h3) h2 fun G H hGH hG hH => hG (hH.mono hGH))
   · exact isBoundedUnder_of ⟨0, fun n => prob_nonneg _⟩
   · exact (isBoundedUnder_of ⟨1, fun n => prob_le_one _⟩).isCoboundedUnder_ge
 
