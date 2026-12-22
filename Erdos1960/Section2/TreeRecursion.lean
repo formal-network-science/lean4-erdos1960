@@ -131,7 +131,7 @@ noncomputable def treeCentralMoment (k n N r j : ℕ) : ℝ :=
 
 /-- The recursion of the central moments of the number of isolated trees. -/
 theorem treeCentralMoment_succ (hk : 1 ≤ k) (r : ℕ) {j : ℕ}
-    (h : N - (k - 1) * j ≤ (n - k * j).choose 2) (hN : (k - 1) * (j + 1) ≤ N) :
+    (hN : (k - 1) * (j + 1) ≤ N) :
     treeCentralMoment k n N (r + 1) j = treeMu k n N j * (∑ i ∈ range (r + 1),
       (r.choose i : ℝ) * (1 + treeMu k n N (j + 1) - treeMu k n N j) ^ (r - i) *
         treeCentralMoment k n N i (j + 1) - treeCentralMoment k n N r j) := by

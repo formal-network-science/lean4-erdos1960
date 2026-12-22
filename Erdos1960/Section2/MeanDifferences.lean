@@ -433,6 +433,6 @@ theorem TreeRegime.tendsto_treeCentralMoment (H : TreeRegime k N l) (hN : ∀ᶠ
     exact treeCentralMoment_zero ((Nat.sub_le _ _).trans hn.2.2)
   · intro r j
     filter_upwards [H.eventually_le_choose j, H.eventually_le_choose (j + 1)] with n hn hn'
-    exact treeCentralMoment_succ H.pos r ((Nat.sub_le _ _).trans hn.2.2) hn'.2.1
+    exact treeCentralMoment_succ H.pos r hn'.2.1
 
 end Erdos1960
