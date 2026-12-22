@@ -1,6 +1,8 @@
 module
 
 public import Erdos1960.Section5.Cycles
+public import Erdos1960.Section8.Gadgets
+public import Erdos1960.Section8.Window
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
