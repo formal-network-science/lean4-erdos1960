@@ -97,7 +97,7 @@ eq:2.28:moment	equation	1	eq:2.27
 eq:2.29	equation	1	eq:2.26,eq:2.28:moment
 eq:2.30	equation	0	
 thm:2b:variance	claim	0	
-thm:2b	theorem	1	s2:equiv,s2:equiv:mean,eq:2.29,eq:2.30
+thm:2b	theorem	1	s2:equiv,eq:2.29,eq:2.30
 thm:2b:sparse	theorem	1	thm:2b
 thm:2b:dense	theorem	1	thm:2b
 thm:2b:linear	theorem	1	thm:2b

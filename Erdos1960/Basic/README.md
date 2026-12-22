@@ -13,6 +13,7 @@ them, so that they can be contributed to Mathlib. They import only Mathlib and o
 | [`LabelledTrees`](LabelledTrees.lean) | Cayley's formula, and the trees with two points at a given distance |
 | [`TreeFunction`](TreeFunction.lean) | the inverse of `x e^{-x}` as the sum of the series `∑ k^{k-1} y^k / k!` |
 | [`UnicyclicGraphs`](UnicyclicGraphs.lean) | the number of the connected graphs with as many edges as points |
+| [`BalancedGraphs`](BalancedGraphs.lean) | connected balanced graphs with any given numbers of points and of edges |
 | [`GraphModel`](GraphModel.lean) | models of a graph (minors) and its subdivisions |
 | [`Contraction`](Contraction.lean) | contraction of an edge; the number of edges that forces a complete graph with three or four points as a minor |
 | [`OnePage`](OnePage.lean) | graphs that can be drawn on one side of a line without crossings |
