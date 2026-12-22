@@ -58,8 +58,8 @@ theorem _root_.SimpleGraph.containsTopologicalComplete_four {V : Type*} [Finite 
 /-- **Dirac** (`Dirac`). If `N ≥ 2n - 2`, where `n ≥ 2`, then every graph with `n` points and `N`
 edges contains a topological complete graph of order `4`.
 
-The proof is not the one of Dirac. By induction on the number of points, such a graph has four
-disjoint connected sets of points, any two of them joined by an edge: an edge whose end points have
+The argument is not taken from Dirac's paper. By induction on the number of points, such a graph has
+four disjoint connected sets of points, any two of them joined by an edge: an edge whose end points have
 at most one common neighbour is contracted, and if there is no such edge, the neighbours of a point
 `x` contain three such sets, to which `{x}` is added. In each of the four sets, three paths from one
 point lead to the ends of the three edges that leave the set; together they form the topological
