@@ -791,14 +791,14 @@ were surveyed from their public descriptions.
 
 ### Open directions
 
-- **Cycles with `d` diagonals above `n/2`.** When `(N - n/2)⁴/n³ → a`, the proof of Łuczak (1991, Theorem 5)
-  finds the diagonals among the edges of the kernel (the core with its points of degree `2` suppressed) that
-  have no inner point. There is none with a probability that tends to `e^{-32a}`, and each is a diagonal of
-  some cycle with a probability that tends to `1`. The expected statement for `d ≥ 1` is that a cycle with exactly `d` diagonals exists with a probability that
-  tends to that of a Poisson variable with mean `32a` being at least `d`. The number of these cycles should
-  have no limit law, since it is `0` or large: in simulated random cubic graphs the number of cycles that have a
-  given edge as a diagonal grows exponentially. Above this scale the cycles exist for every `d`
-  ([`tendsto_prob_diagonalCycles`](../../Erdos1960/Section8/Theorem8a.lean#L423)).
+- **The numbers of diagonals of the cycles above `n/2`.** When `(N - n/2)⁴/n³ → a`, the proof of Łuczak (1991,
+  Theorem 5) finds the diagonals among the edges of the kernel (the core with its points of degree `2`
+  suppressed) that have no inner point. There is none with a probability that tends to `e^{-32a}`. With the
+  theorem of R. W. Robinson and N. C. Wormald, *Hamilton cycles containing randomly selected edges in random
+  regular graphs*, Random Structures Algorithms 19 (2001), 128-147 ([doi](https://doi.org/10.1002/rsa.1024),
+  Theorem 3(i)), a cycle with exactly `d ≥ 1` diagonals should exist with a probability that tends to that of a
+  Poisson variable with mean `32a` being at least `d`. How the cycles are divided by their numbers of diagonals
+  was not found in the literature. Above this scale the cycles exist for every `d` ([`tendsto_prob_diagonalCycles`](../../Erdos1960/Section8/Theorem8a.lean#L423)).
 - **A rate in Theorem 2b.** The recursion for the central moments is exact for each `n`. Combined with
   bounds of the finite differences of the mean numbers it should give the order of the error in the
   uniform model. For independent edges and fixed `k ≥ 2`, Barbour (1982, Theorem 3) has the order
