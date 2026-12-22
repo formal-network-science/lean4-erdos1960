@@ -1,6 +1,6 @@
 module
 
-public import Erdos1960.External.Jordan1950.Stirling
+public import Erdos1960.External.Jordan1939.Stirling
 public import Erdos1960.Section2.Maximum
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic

@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.Topology.UnitInterval
 
 /-! # The definitions of the Challenge
@@ -125,6 +126,14 @@ noncomputable def treePoints {V : Type*} (G : SimpleGraph V) : ℕ :=
 /-- `ϱ_{n,N}`: the number of vertices of the greatest component of `G`. -/
 noncomputable def greatestComponent {V : Type*} (G : SimpleGraph V) : ℕ :=
   ⨆ C : G.ConnectedComponent, C.supp.ncard
+
+/-- `G` is planar: it can be drawn on the plane, with a point for every vertex and a simple arc for
+every edge, so that no two of its edges intersect except in a common endpoint. -/
+def IsPlanar {V : Type*} (G : SimpleGraph V) : Prop :=
+  ∃ (p : V → ℂ) (a : G.edgeSet → C(unitInterval, ℂ)), Function.Injective p ∧
+    (∀ e, Function.Injective (a e)) ∧ (∀ e, s(a e 0, a e 1) = (e : Sym2 V).map p) ∧
+    (∀ e t v, a e t = p v → t = 0 ∨ t = 1) ∧
+    ∀ e f, e ≠ f → ∀ s t, a e s = a f t → (s = 0 ∨ s = 1) ∧ (t = 0 ∨ t = 1)
 
 /-- `x(c)`, as the sum of the series (4.5). -/
 noncomputable def x (c : ℝ) : ℝ :=

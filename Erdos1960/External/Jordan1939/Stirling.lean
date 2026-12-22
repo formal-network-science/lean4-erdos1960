@@ -9,13 +9,13 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-! # Stirling numbers of the second kind
 
-Ch. Jordan, *Calculus of finite differences*, second edition, Chelsea, New York, 1950: the formulas
+Ch. Jordan, *Calculus of finite differences*, Budapest, 1939 (the paper's [16]): the formulas
 for the Stirling numbers of the second kind that the paper takes from pages 168, 176 and 202, and
 the moments of the Poisson law, which they give. -/
 
 @[expose] public section
 
-namespace External.Jordan1950
+namespace External.Jordan1939
 
 open Finset Nat
 
@@ -53,4 +53,4 @@ theorem hasSum_poisson_moment {r : ℕ} (hr : 1 ≤ r) (a : ℝ) :
       (∑ j ∈ Icc 1 r, (stirlingSecond r j : ℝ) * a ^ j) := by
   sorry
 
-end External.Jordan1950
+end External.Jordan1939

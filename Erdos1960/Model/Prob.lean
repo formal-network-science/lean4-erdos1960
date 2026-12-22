@@ -223,6 +223,18 @@ theorem prob_subset_eq_zero {S : Finset (Sym2 (Fin n))} (hN : N < #S) :
   rw [Set.ncard_coe_finset, mem_graphs.1 hG] at this
   omega
 
+/-- The probability `binom(binom(n, 2) - m, N - m) / binom(binom(n, 2), N)` that `Γ_{n,N}` contains
+`m` given edges. The binomial coefficient is `0` when `N < m`. -/
+noncomputable def edgeProb (n N m : ℕ) : ℝ :=
+  if m ≤ N then ((n.choose 2 - m).choose (N - m) : ℝ) / (n.choose 2).choose N else 0
+
+theorem prob_subset_eq_edgeProb {S : Finset (Sym2 (Fin n))} (hS : S ⊆ pairs n) :
+    prob n N (fun G => (S : Set (Sym2 (Fin n))) ⊆ G.edgeSet) = edgeProb n N #S := by
+  unfold edgeProb
+  split_ifs with h
+  · exact prob_subset hS h
+  · exact prob_subset_eq_zero (not_le.1 h)
+
 /-- `binom(M - m, N - m) / binom(M, N) ≤ (N / M) ^ m`. -/
 theorem choose_sub_div_choose_le {M N : ℕ} (hNM : N ≤ M) {m : ℕ} (hm : m ≤ N) :
     ((M - m).choose (N - m) : ℝ) / M.choose N ≤ ((N : ℝ) / M) ^ m := by
@@ -250,11 +262,16 @@ theorem choose_sub_div_choose_le {M N : ℕ} (hNM : N ≤ M) {m : ℕ} (hm : m �
           mul_le_mul hfrac (ih hm'.le) (by positivity) (by positivity)
       _ = ((N : ℝ) / M) ^ (m + 1) := by ring
 
+theorem edgeProb_le (h : N ≤ n.choose 2) (m : ℕ) :
+    edgeProb n N m ≤ ((N : ℝ) / n.choose 2) ^ m := by
+  unfold edgeProb
+  split_ifs with hm
+  · exact choose_sub_div_choose_le h hm
+  · positivity
+
 /-- `Γ_{n,N}` contains `m` given edges with probability at most `(N / binom(n, 2)) ^ m`. -/
 theorem prob_subset_le {S : Finset (Sym2 (Fin n))} (hS : S ⊆ pairs n) (h : N ≤ n.choose 2) :
     prob n N (fun G => (S : Set (Sym2 (Fin n))) ⊆ G.edgeSet) ≤ ((N : ℝ) / n.choose 2) ^ #S := by
-  rcases le_or_gt #S N with hN | hN
-  · rw [prob_subset hS hN]; exact choose_sub_div_choose_le h hN
-  · rw [prob_subset_eq_zero hN]; positivity
+  rw [prob_subset_eq_edgeProb hS]; exact edgeProb_le h _
 
 end Erdos1960
