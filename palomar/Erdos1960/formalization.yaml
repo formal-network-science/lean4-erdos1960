@@ -1,0 +1,524 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdos and Renyi 1960: the evolution of random graphs"
+  description: >-
+    A Lean 4 formalization of Paul Erdos and Alfred Renyi, "On the evolution of random graphs" (Publ.
+    Math. Inst. Hung. Acad. Sci. 5, 17-61, 1960), the paper that describes how the structure of a random
+    graph with n points and N edges changes as N grows.
+
+
+    Proved: the thresholds of balanced subgraphs; the limit distributions of the numbers of isolated
+    trees, cycles and components with one cycle; the probability of connectedness; the numbers of points
+    in trees and on cycles and the number of components below, at and above N = n/2; the size of the
+    greatest tree; planarity below n/2 and its loss above; the giant component; and the degrees of the
+    points.
+
+
+    Several statements of the paper are false as printed, among them the normalization in Theorem 2b,
+    the Poisson limit of the number of cycles with diagonals (Theorem 8a) and that of the number of large
+    trees at N = n/2 (Theorem 7d). Each is proved in its closest correct form. The results from the
+    literature that the proofs use are proved too.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.PR", "math.CO"]
+  msc2020: ["05C80", "60C05", "60F05", "05C05", "05C10", "05C30", "05C38", "05C40"]
+
+sources:
+  - title: "On the evolution of random graphs"
+    authors:
+      - "Paul Erdos"
+      - "Alfred Renyi"
+    id: "https://static.renyi.hu/~p_erdos/1960-10.pdf"
+    type: "article"
+    location: "Publications of the Mathematical Institute of the Hungarian Academy of Sciences 5, 17-61 (1960)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "A theorem on trees"
+    authors:
+      - "Arthur Cayley"
+    type: "article"
+    location: "Quarterly Journal of Pure and Applied Mathematics 23, 376-378 (1889)"
+    relationship: "background"
+    note: >-
+      The number of trees on k labelled points, proved by another argument: the forests with given roots
+      are counted by induction.
+  - title: "Some remarks on the theory of trees"
+    authors:
+      - "Alfred Renyi"
+    type: "article"
+    location: "Publications of the Mathematical Institute of the Hungarian Academy of Sciences 4, 73-85 (1959)"
+    relationship: "background"
+    note: >-
+      The series (6.6), proved by another argument: expansion in powers of x and analytic continuation.
+  - title: "On connected graphs, I"
+    authors:
+      - "Alfred Renyi"
+    type: "article"
+    location: "Publications of the Mathematical Institute of the Hungarian Academy of Sciences 4, 385-387 (1959)"
+    relationship: "background"
+    note: >-
+      The number of connected graphs with k points and k edges and its asymptotic value, (3.10) and
+      (3.12), proved by counting in two ways the pairs of such a graph and an oriented edge of its cycle,
+      and by the normal approximation of the Poisson distribution.
+  - title: "On a problem of K. Zarankiewicz"
+    authors:
+      - "Tamas Kovari"
+      - "Vera T. Sos"
+      - "Paul Turan"
+    type: "article"
+    location: "Colloquium Mathematicum 3, 50-57 (1954)"
+    relationship: "background"
+    note: "The number of edges that forces a saturated even subgraph, proved by counting stars."
+  - title: "Theorie des graphes et ses applications"
+    authors:
+      - "Claude Berge"
+    type: "book"
+    location: "Dunod, Paris (1958)"
+    relationship: "background"
+    note: "The greatest number of independent cycles, proved by adding the edges one after another."
+  - title: "In abstrakten Graphen vorhandene vollstandige 4-Graphen und ihre Unterteilungen"
+    authors:
+      - "G. A. Dirac"
+    type: "article"
+    location: "Mathematische Nachrichten 22, 61-85 (1960)"
+    relationship: "background"
+    note: >-
+      A graph with n points and 2n - 2 edges contains a subdivision of the complete graph with four
+      points, which the paper quotes as unpublished; proved by another argument, the contraction of
+      edges.
+  - title: "Calculus of finite differences"
+    authors:
+      - "Charles Jordan"
+    type: "book"
+    location: "Budapest (1939)"
+    relationship: "background"
+    note: "The Stirling numbers of the second kind and the moments of the Poisson distribution."
+  - title: "Poisson convergence and random graphs"
+    authors:
+      - "A. D. Barbour"
+    id: "doi:10.1017/S0305004100059995"
+    type: "article"
+    location: "Mathematical Proceedings of the Cambridge Philosophical Society 92, 349-359 (1982)"
+    relationship: "background"
+    note: >-
+      Points out the error in Theorem 2b. Not used in the proofs.
+  - title: "Cycles in a random graph near the critical point"
+    authors:
+      - "Tomasz Luczak"
+    id: "doi:10.1002/rsa.3240020405"
+    type: "article"
+    location: "Random Structures and Algorithms 2, 421-439 (1991)"
+    relationship: "background"
+    note: >-
+      Finds the range in which cycles with diagonals appear, and reports the error in Theorem 8a. Not
+      used in the proofs.
+
+related_formalizations:
+  - id: "https://www.isa-afp.org/entries/Random_Graph_Subgraph_Threshold.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL, L. Hupel (2014): the threshold for containing a given subgraph in the model with
+      independent edges, the counterpart of Theorem 1. Not consulted.
+  - id: "https://github.com/jtraverso/random-graph-thresholds"
+    relationship: "independent"
+    note: >-
+      Lean 4 (2026): the threshold of connectedness in the model with independent edges, by its README.
+      Not consulted.
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is stated and proved: the introduction, Theorems 1 to 10 with
+    their corollaries, lemmas and numbered equations, and the remarks of the text; the claims that are
+    false as printed in the closest correct form. The results from the literature that the proofs use
+    are proved, with no assumption. Not formalized: the open problems, the comparisons with other models
+    and with real networks that have no precise statement, and the citations that only give context (the
+    report's Section 9).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.354, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper): a main session
+        that wrote the inventory and the statements and coordinated sub-agents (32 in all, at most
+        15 at once): independent reviewers of the statements, provers working in parallel by
+        sections, a literature search, and independent reviewers of the proofs and of the findings.
+      cost:
+        wall_time: "3.0 h elapsed, 10.8 h of work of the sub-agents"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill, in
+        the collection's conventions: every cited result proved, the closest correct version of each
+        claim that is false as printed, fidelity to the paper before anything else.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper and the conventions; Claude Code, with Claude Opus 5.6, wrote the
+    formalization and the documents, with independent agent reviews of the statements, the proofs, the
+    findings and the literature. No person has reviewed the proofs. See docs/Erdos1960/CREDITS.md in the
+    repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Statements that are false as printed are proved in their closest correct form; the E-numbers are
+    those of docs/Erdos1960/REPORT.md, Section 3, which has the counterexamples. Theorem 2b has the true
+    variance of the number of isolated trees in the place of its mean (E8), and is proved as printed
+    for N = o(n), k >= 3, and for N/n tending to infinity. Theorem 2a assumes k >= 3 (E6). Theorem 8a: the
+    mean number of cycles with d >= 1 diagonals tends to a limit with corrected constants, and with
+    probability tending to 1 there is no such cycle, so that the printed Poisson limit is false (E17).
+    Theorem 7d: the limit law is given by its binomial moments and is not a Poisson distribution, and
+    (7.16) has the factor 1/3 (E16). (5.5) has the limit 1/6 for 1/4 (E11), and (5.10) the
+    factor 6^(1/3) (E12). Theorems 7a, 7b and the Corollary have alpha at N(n)/n in the place of alpha(c),
+    and in the Corollary the order h is an integer (E13, E15). Results stated for N ~ n/2 have the range of N in
+    which they hold (E10), and nonplanarity above n/2 is proved when (N - n/2)/n^(2/3) tends to infinity
+    (E18). Other corrected formulas and claims in running text, which are not in the Challenge, are
+    listed in the report, Section 6.
+
+
+    Readings: trees of order k are components that are trees from Section 2 on, and subgraphs in Section 1;
+    "omega_n tends arbitrarily slowly to infinity" is read as "for every sequence that tends to infinity";
+    "almost surely" means with probability tending to 1; a graph is planar when it can be drawn in the
+    plane with simple arcs that meet only in common ends. N(n) is at most the number of pairs for large n.
+
+
+    Departures from the paper's proofs, each where its argument is wrong or has a gap that its own lines do
+    not close (report, Section 7, with the reasons). Section 1: in (1.3) the pairs with common points and no
+    common edge are counted; the number of edges that forces a tree has its exact value. Section 2: for
+    trees of order k as subgraphs, an edge between two points of the tree is treated; (2.17) has a bound for
+    large r, and the greatest mean number of trees a bound for all N; in Theorem 2b the errors of the single
+    moments are kept in the expansion of the power, and for k <= 2 and N = o(n) a recursion for the central
+    moments is used. Section 3: in Theorem 3a, Lemma 1 is applied for each order of the moments. Section 4:
+    (4.15) and (4.18) use a form of (2.18) that is uniform in the order, and Theorem 4d bounds the
+    covariances. Section 5: the points outside trees at n/2 are counted by components with one cycle; (5.5)
+    and Theorem 5b treat the long cycles separately; Theorem 5c bounds the pairs of cycles that meet in the
+    mean. Section 6: in (6.2) the edges after n/2 are added one by one; (6.8) uses the uniform form of
+    (2.18), and (6.13) at c = 1/2 comes from (6.11). Section 7: (7.5) and (7.7) use uniform forms of (2.18),
+    (7.10) the least integer order, (7.14) a bound for all orders, Theorem 7d each binomial moment. Section
+    8: subgraphs with more edges than points are found above n/2 by cycles with one diagonal, and at n/2 by
+    groups of points joined by later edges; (8.4) has the corrected exponent; Theorem 8a is a first moment
+    for the cycles of bounded length; the remark after it joins parts of trees to a cycle; Theorem 8b is a
+    second moment for cycles with three crossing diagonals; nonplanarity near n/2 uses six groups of points
+    joined by later edges. Section 9: (9.14) comes from (9.15a); the points above n/2 are counted by (4.22)
+    and Theorem 4b, the greatest component at n/2 is bounded by the squares of the sizes, and the last
+    components by their mean numbers. Section 10: the tail in Theorem 10 uses generating functions; the
+    chromatic number near the complete graph excludes the case of equality; topological complete graphs
+    of order 4 come from Theorem 5e and from cycles with two crossing diagonals.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agents, first round: the statements and the Challenge against the scans of the paper"
+    - "Claude Opus 5.6 sub-agents, second round: the proofs against the paper's arguments, by sections"
+    - "Claude Opus 5.6 sub-agents, third round: the proofs rewritten or added after the second round"
+    - "Claude Opus 5.6 sub-agent: the list of errors, recomputed from exact formulas and simulations"
+    - "Claude Opus 5.6 sub-agent: the report against the scans of the paper"
+    - "Claude Opus 5.6 sub-agent: the report's account of the literature against the sources"
+  notes: >-
+    Independent agents checked the statements against the scans of the paper before they were proved,
+    compared the proofs with the paper's arguments, and checked the findings of the report. No person
+    has reviewed the work.
+
+alignment:
+  namespace: "Erdos1960Challenge"
+  statements:
+    - source: "p. 20"
+      lean: "Erdos1960Challenge.process"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "after N steps of the evolution the graph is uniform on the graphs with N edges"
+    - source: "Theorem 1, p. 23"
+      lean: "Erdos1960Challenge.theorem1"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the threshold n^(2-k/l) of a class of balanced graphs"
+    - source: "Corollary 1, p. 25"
+      lean: "Erdos1960Challenge.corollary1"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "trees of order k"
+    - source: "Corollary 2, p. 25"
+      lean: "Erdos1960Challenge.corollary2"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "connected subgraphs with k points and k edges"
+    - source: "Corollary 3, p. 25"
+      lean: "Erdos1960Challenge.corollary3"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "cycles of order k"
+    - source: "Corollary 4, p. 25"
+      lean: "Erdos1960Challenge.corollary4"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "complete subgraphs of order k"
+    - source: "Corollary 5, p. 25"
+      lean: "Erdos1960Challenge.corollary5"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "saturated even subgraphs of type (a, b)"
+    - source: "p. 27"
+      lean: "Erdos1960Challenge.treeCount_eq"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "compared theorem: the isolated trees are the components that are trees"
+    - source: "Theorem 2a, p. 27"
+      lean: "Erdos1960Challenge.theorem2a"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "isolated trees of order k at their threshold: Poisson limit, for k >= 3 (E6)"
+    - source: "Theorem 2b, p. 30"
+      lean: "Erdos1960Challenge.theorem2b"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the number of isolated trees is asymptotically normal, with its true variance (E8)"
+    - source: "Theorem 2b, p. 30"
+      lean: "Erdos1960Challenge.theorem2b_sparse"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "with the normalization as printed, for N = o(n) and k >= 3"
+    - source: "Theorem 2b, p. 30"
+      lean: "Erdos1960Challenge.theorem2b_dense"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "with the normalization as printed, for N/n tending to infinity"
+    - source: "Theorem 2c, p. 33"
+      lean: "Erdos1960Challenge.theorem2c"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "isolated trees of order k when they disappear: Poisson limit"
+    - source: "(6), p. 19"
+      lean: "Erdos1960Challenge.equation6"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the probability of connectedness at N = (n log n)/2 + yn"
+    - source: "Theorem 3a, p. 34"
+      lean: "Erdos1960Challenge.theorem3a"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "cycles of order k: Poisson limit"
+    - source: "Theorem 3b, p. 35"
+      lean: "Erdos1960Challenge.theorem3b"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "isolated cycles of order k: Poisson limit"
+    - source: "Theorem 3c, p. 35"
+      lean: "Erdos1960Challenge.theorem3c"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "components with k points and k edges: Poisson limit"
+    - source: "Theorem 4a, p. 36"
+      lean: "Erdos1960Challenge.theorem4a"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "for N = o(n) the graph is a union of disjoint trees"
+    - source: "(4.4), p. 37"
+      lean: "Erdos1960Challenge.x_eq_root"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "compared theorem: x(c) is the root of the equation that defines it"
+    - source: "Theorem 4b, p. 37"
+      lean: "Erdos1960Challenge.theorem4b"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the mean number of points in isolated trees"
+    - source: "Theorem 4c, p. 40"
+      lean: "Erdos1960Challenge.theorem4c"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "below n/2 all but a few points are in isolated trees"
+    - source: "Theorem 4d, p. 40"
+      lean: "Erdos1960Challenge.theorem4d"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "above n/2, the number of points in isolated trees"
+    - source: "Theorem 4e, p. 41"
+      lean: "Erdos1960Challenge.theorem4e_points"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "points in isolated trees of order at least r at n/2"
+    - source: "Theorem 4e, p. 41"
+      lean: "Erdos1960Challenge.theorem4e_trees"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "isolated trees of order at least r at n/2"
+    - source: "Theorem 5a, p. 42"
+      lean: "Erdos1960Challenge.theorem5a"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the mean number of cycles below n/2"
+    - source: "Theorem 5a, p. 42"
+      lean: "Erdos1960Challenge.theorem5a_critical"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the mean number of cycles at n/2, for N = n/2 + O(sqrt n) (E10)"
+    - source: "(5.5), p. 42"
+      lean: "Erdos1960Challenge.equation5_5"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the number of cycles divided by log n tends to 1/6, not 1/4 (E11)"
+    - source: "Theorem 5b, p. 42"
+      lean: "Erdos1960Challenge.theorem5b"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the probability that there is a cycle"
+    - source: "Theorem 5c, p. 42"
+      lean: "Erdos1960Challenge.theorem5c"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the mean number of points on cycles"
+    - source: "Theorem 5d, p. 43"
+      lean: "Erdos1960Challenge.theorem5d"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the mean number of points in components with one cycle"
+    - source: "Theorem 5d, p. 43"
+      lean: "Erdos1960Challenge.theorem5d_critical"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the same at n/2, with the factor 6^(1/3) and N = n/2 + o(n^(2/3)) (E12)"
+    - source: "Theorem 5e, p. 44"
+      lean: "Erdos1960Challenge.theorem5e"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "below n/2 every component is a tree or has one cycle"
+    - source: "Theorem 6, p. 44"
+      lean: "Erdos1960Challenge.theorem6"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the mean number of components below n/2"
+    - source: "Theorem 6, p. 44"
+      lean: "Erdos1960Challenge.theorem6_critical"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the same at n/2, for N <= n/2 + O(n^(2/3) (log n)^(1/3)) (E10)"
+    - source: "Theorem 6, p. 44"
+      lean: "Erdos1960Challenge.theorem6_supercritical"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the same above n/2"
+    - source: "Theorem 7a, p. 47"
+      lean: "Erdos1960Challenge.theorem7a_upper"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the greatest isolated tree, upper bound, with alpha at N(n)/n (E13)"
+    - source: "Theorem 7a, p. 47"
+      lean: "Erdos1960Challenge.theorem7a_lower"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the greatest isolated tree, lower bound, with alpha at N(n)/n (E13)"
+    - source: "Theorem 7b, p. 47"
+      lean: "Erdos1960Challenge.theorem7b"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "isolated trees of order h: Poisson limit, with alpha at N(n)/n (E13)"
+    - source: "Theorem 7b, p. 47"
+      lean: "Erdos1960Challenge.theorem7b_from"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "isolated trees of order at least h, with alpha at N(n)/n (E13)"
+    - source: "Corollary, p. 47"
+      lean: "Erdos1960Challenge.corollary7b"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the probability that there is no such tree, with alpha at N(n)/n (E13)"
+    - source: "Theorem 7c, p. 49"
+      lean: "Erdos1960Challenge.theorem7c_upper"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the greatest isolated tree at n/2, upper bound"
+    - source: "Theorem 7c, p. 49"
+      lean: "Erdos1960Challenge.theorem7c_lower"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the same, lower bound, for N = n/2 + O(n^(2/3)) (E10)"
+    - source: "Theorem 7d, p. 50"
+      lean: "Erdos1960Challenge.theorem7d"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "isolated trees of order at least mu n^(2/3) at n/2: the limit law, by its binomial moments (E16)"
+    - source: "(7.16), p. 50"
+      lean: "Erdos1960Challenge.criticalMoment_one"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the mean value of the limit law, with the factor 1/3 (E16)"
+    - source: "Theorem 7d, p. 50"
+      lean: "Erdos1960Challenge.criticalLaw_not_poisson"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the limit law is not a Poisson distribution (E16)"
+    - source: "p. 52"
+      lean: "Erdos1960Challenge.not_isPlanar_completeBipartiteGraph"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "compared theorem: the saturated even graph of type (3, 3) is not planar"
+    - source: "Theorem 8a, p. 51"
+      lean: "Erdos1960Challenge.theorem8a_mean"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the mean number of cycles with d diagonals, with corrected constants (E17)"
+    - source: "Theorem 8a, p. 51"
+      lean: "Erdos1960Challenge.theorem8a"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "with probability tending to 1 no cycle has a diagonal up to n/2 + O(n^(2/3)) (E17)"
+    - source: "Theorem 8a, p. 51"
+      lean: "Erdos1960Challenge.theorem8a_not_poisson"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "the printed Poisson limit is false (E17)"
+    - source: "Theorem 8b, p. 51"
+      lean: "Erdos1960Challenge.theorem8b_planar"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "planar below n/2"
+    - source: "Theorem 8b, p. 51"
+      lean: "Erdos1960Challenge.theorem8b_nonplanar"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "not planar above n/2"
+    - source: "p. 52"
+      lean: "Erdos1960Challenge.tendsto_prob_isPlanar_zero"
+      module: "Erdos1960.Challenge"
+      status: "proved, corrected"
+      note: "not planar when (N - n/2)/n^(2/3) tends to infinity (E18)"
+    - source: "Theorem 9a, p. 53"
+      lean: "Erdos1960Challenge.theorem9a"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the points of large components join in one component"
+    - source: "Theorem 9b, p. 56"
+      lean: "Erdos1960Challenge.theorem9b"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the size of the giant component"
+    - source: "Theorem 9c, p. 57"
+      lean: "Erdos1960Challenge.theorem9c"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the survival of isolated trees"
+    - source: "Theorem 10, p. 58"
+      lean: "Erdos1960Challenge.theorem10"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the least and the greatest degree for N of greater order than n log n"
+    - source: "(10.3), p. 59"
+      lean: "Erdos1960Challenge.theorem10_poisson"
+      module: "Erdos1960.Challenge"
+      status: "proved"
+      note: "the degree of a point for N ~ cn: Poisson limit"
+
+acknowledgements: >-
+  Mathlib (simple graphs, measure theory, characteristic functions and Levy's continuity theorem). The
+  package ContinuumTheory (https://github.com/vltanh/lean4-continuum-theory), for the Jordan curve
+  theorem and the cross-cuts of the plane.
