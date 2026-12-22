@@ -12,7 +12,7 @@ points and `k` edges (`External.Renyi1959Connected.theta`):
 
 **Use in the paper**: the number of components with one cycle, in Sections 3 and 5.
 
-**Argument**: the pairs of such a graph and an oriented edge of its cycle are counted in two ways. When
+**Argument**, not taken from the sources: the pairs of such a graph and an oriented edge of its cycle are counted in two ways. When
 the edge is removed there remains a tree with two points at a given distance, and these trees are
 counted by the labelled forests with given roots. The asymptotic value follows by the normal
 approximation of the Poisson distribution and Stirling's formula.

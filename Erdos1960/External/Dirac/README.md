@@ -9,7 +9,7 @@ abstrakten Graphen vorhandene vollständige 4-Graphen und ihre Unterteilungen*, 
   edges contains a topological complete graph of order `4`.
 - **Use in the paper**: Section 10, the compulsory number of edges for this property.
 - **Argument**, not taken from the source: by induction, an edge whose ends have at most one common neighbour is
-  contracted; when there is none, the neighbours of a point contain a cycle. This gives four connected
-  groups of points, joined in pairs, and in them a subdivision of the complete graph
+  contracted; when there is none, the neighbours of a point contain three connected groups that are
+  joined in pairs. With the point itself this gives four connected groups of points, joined in pairs, and in them a subdivision of the complete graph
   ([`Contraction.lean`](../../Basic/Contraction.lean),
   [`GraphModel.lean`](../../Basic/GraphModel.lean)).
