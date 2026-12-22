@@ -123,17 +123,6 @@ theorem theorem5c (hc : 0 < c) (hc' : c < 1 / 2)
     refine mean_mono fun G _ => ?_
     exact_mod_cast cyclePoints_le G
 
-/-- A connected graph has as many edges as points if and only if it contains exactly one cycle. -/
-theorem connected_edges_eq_iff {V : Type*} [Finite V] {G : SimpleGraph V} (hG : G.Connected) :
-    G.edgeSet.ncard = Nat.card V ↔ allCycles G = 1 :=
-  ncard_edgeSet_eq_card_iff hG
-
-/-- The components with as many edges as points are those that contain exactly one cycle. -/
-theorem edgesOf_eq_iff {n : ℕ} {G : SimpleGraph (Fin n)} (C : G.ConnectedComponent) :
-    edgesOf C = C.supp.ncard ↔ allCycles (G.induce C.supp) = 1 := by
-  have h1 : (G.induce C.supp).Connected := C.connected_toSimpleGraph
-  rw [← connected_edges_eq_iff h1, Nat.card_coe_set_eq, edgesOf]
-
 /-- **Theorem 5d** (`thm:5d`), (5.9). If `N(n) ~ cn` with `c > 0`, `c ≠ 1/2`, then the mean number
 of those points which belong to components containing exactly one cycle tends to
 `(1/2) ∑_{k ≥ 3} (2c e^{-2c})^k (1 + k/1! + k²/2! + … + k^{k-3} / (k-3)!)`.

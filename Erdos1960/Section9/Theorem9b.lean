@@ -30,17 +30,6 @@ theorem Section9.exists_ncard_eq_greatestComponent {n : ℕ} (hn : 1 ≤ n) (G :
   have : Nonempty G.ConnectedComponent := ⟨G.connectedComponentMk ⟨0, hn⟩⟩
   exact exists_eq_ciSup_of_finite (f := fun C : G.ConnectedComponent => C.supp.ncard)
 
-/-- An isolated tree has at most as many points as the greatest one. -/
-theorem Section9.ncard_supp_le_greatestTree {n : ℕ} {G : SimpleGraph (Fin n)}
-    {C : G.ConnectedComponent} (hC : (G.induce C.supp).IsTree) : C.supp.ncard ≤ greatestTree G := by
-  refine le_csSup ⟨n, ?_⟩ ?_
-  · rintro k hk
-    obtain ⟨D, hD, -⟩ := Set.nonempty_of_ncard_ne_zero (Nat.pos_iff_ne_zero.1 hk)
-    rw [← hD]
-    have := Set.ncard_le_card D.supp
-    rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  · exact (Set.ncard_pos (Set.toFinite _)).2 ⟨C, rfl, hC⟩
-
 /-- `0 < G(c) < 1` for `c > 1/2`. -/
 private theorem giant_mem_Ioo {c : ℝ} (hc : 1 / 2 < c) : 0 < giant c ∧ giant c < 1 := by
   obtain ⟨h1, h2, -⟩ := (x_eq_root (by linarith) hc.ne').1
@@ -78,7 +67,7 @@ theorem theorem9b (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTo
       (𝓝 1) := by
   classical
   have hc0 : 0 < c := by linarith
-  have hadm := Section9.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hG0 : 0 < giant c := (giant_mem_Ioo hc).1
   -- the upper bound, from (9.5)
   have hup : Tendsto (fun n => prob n (N n) fun G =>
@@ -128,7 +117,7 @@ theorem theorem9b (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTo
     let N₁ : ℕ → ℕ := fun n => ⌊(c - ε) * (n : ℝ)⌋₊
     have hN₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 (c - ε)) :=
       (tendsto_nat_floor_mul_div_atTop hcε0.le).comp tendsto_natCast_atTop_atTop
-    have hadm₁ := Section9.admissible_of_tendsto hN₁
+    have hadm₁ := admissible_of_tendsto_div hN₁
     have h1 := (theorem9a hε hcε.le hδ0 (by linarith) le_rfl hN₁ hN).const_sub 1
     have h2 := (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 (A := A) hcε0 hN₁ hδ0)
     rw [sub_self] at h1
@@ -302,7 +291,7 @@ theorem almost_all_points (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) /
             treeSize (alpha c) n)}.ncard : ℝ) < η * n) atTop (𝓝 1) := by
   classical
   have hc0 : 0 < c := by linarith
-  have hadm := Section9.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hG0 : 0 < giant c := (giant_mem_Ioo hc).1
   have hα : 0 < alpha c := (equation7_3 hc0).2 hc.ne'
   have hlogt : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
@@ -423,7 +412,7 @@ theorem greatestComponent_subcritical (hc : 0 < c) (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n => prob n (N n) fun G =>
       |(greatestComponent G : ℝ) / Real.log n - 1 / alpha c| < η) atTop (𝓝 1) := by
-  have hadm := Section9.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hlogt : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hω : Tendsto (fun n : ℕ => √(Real.log n)) atTop atTop := Real.tendsto_sqrt_atTop.comp hlogt
@@ -491,7 +480,7 @@ theorem greatestComponent_critical
     have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
     field_simp
     ring
-  have hadm := Section9.admissible_of_tendsto hN'
+  have hadm := admissible_of_tendsto_div hN'
   have h1 : Tendsto (fun n => prob n (N n) fun G => ¬ ∃ C : G.ConnectedComponent,
       ω n * (n : ℝ) ^ (2 / 3 : ℝ) < C.supp.ncard) atTop (𝓝 1) := by
     rw [Section9.tendsto_prob_one_iff hadm]
@@ -638,7 +627,7 @@ theorem equation9_19 {α : ℝ} (hα : 0 < α) (hα' : α < 1) (hc : Real.log 4 
     Tendsto (fun n => prob n (N n) fun G => (greatestComponent G : ℝ) ≤ (1 - α) * n) atTop (𝓝 0) ∧
       Tendsto (fun n => prob n (N n) fun G => (1 - α) * n ≤ (greatestComponent G : ℝ)) atTop
         (𝓝 1) := by
-  have hadm := Section9.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have h1 : Tendsto (fun n => prob n (N n) fun G => (greatestComponent G : ℝ) ≤ (1 - α) * n) atTop
       (𝓝 0) := by
     have h2 : Tendsto (fun n : ℕ => (n : ℝ) * (Real.log 2 - (N n : ℝ) / n * (α / 2))) atTop

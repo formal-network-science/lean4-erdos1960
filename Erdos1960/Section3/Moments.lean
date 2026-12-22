@@ -202,14 +202,14 @@ theorem choose_mul_isolatedProb_isEquivalent {N : ℕ → ℕ} (hinf : Tendsto N
 
 /-- **(3.9)** (`eq:3.9`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
 `N = O(n)`. -/
-theorem equation3_9 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
+theorem equation3_9 (hk : 3 ≤ k) {N : ℕ → ℕ} (hinf : Tendsto N atTop atTop)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => mean n (N n) fun G => (isolatedCycleCount k G : ℝ)) ~[atTop] fun n =>
       (2 * N n / n * Real.exp (-(2 * N n / n)) : ℝ) ^ k / (2 * k) := by
   have h1 := (choose_mul_isolatedProb_isEquivalent (k := k) hinf hO).mul
     (IsEquivalent.refl (u := fun _ : ℕ => (1 / 2 * (k - 1).factorial : ℝ)))
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)
-  · filter_upwards [hN] with n hn
+  · refine Eventually.of_forall fun n => ?_
     simp only [Pi.mul_apply]
     rw [mean_isolatedCycleCount hk]
     ring
@@ -245,7 +245,7 @@ theorem mean_componentCount :
 
 /-- **(3.11)** (`eq:3.11`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
 `N = O(n)`. -/
-theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
+theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hinf : Tendsto N atTop atTop)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) ~[atTop] fun n =>
       (2 * N n / n * Real.exp (-(2 * N n / n)) : ℝ) ^ k / (2 * k) *
@@ -253,7 +253,7 @@ theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf 
   have h1 := (choose_mul_isolatedProb_isEquivalent (k := k) hinf hO).mul
     (IsEquivalent.refl (u := fun _ : ℕ => (theta k : ℝ)))
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)
-  · filter_upwards [hN] with n hn
+  · refine Eventually.of_forall fun n => ?_
     simp only [Pi.mul_apply]
     rw [mean_componentCount]
     ring
@@ -268,7 +268,7 @@ theorem tendsto_mean_componentCount {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (hk : 3 ≤ k) :
     Tendsto (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) atTop
       (𝓝 (unicyclicParameter k c)) := by
-  refine (equation3_11 hk (admissible_of_tendsto_div hN) (tendsto_atTop_of_tendsto_div hc hN)
+  refine (equation3_11 hk (tendsto_atTop_of_tendsto_div hc hN)
     (isBigO_of_tendsto_div hN)).symm.tendsto_nhds ?_
   have h3 := tendsto_two_mul_div hN
   rw [unicyclicParameter]
@@ -304,7 +304,7 @@ and `k` edges is asymptotically `((2N/n) e^{1 - 2N/n})^k / 4k`, when `N` tends t
 `N = O(n)`: for every `ε > 0`, and every `k` from some `k₀` on, the quotient of the two numbers
 differs from `1` by at most `ε` for all large `n`. As in (3.11), `k` is fixed while `n` tends to
 infinity. -/
-theorem equation3_13 {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
+theorem equation3_13 {N : ℕ → ℕ} (hinf : Tendsto N atTop atTop)
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) {ε : ℝ} (hε : 0 < ε) :
     ∃ k₀ : ℕ, ∀ k, k₀ ≤ k → ∀ᶠ n in atTop,
       |(mean n (N n) fun G => (componentCount k k G : ℝ)) /
@@ -333,7 +333,7 @@ theorem equation3_13 {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atT
       sum_pos (fun j _ => by positivity) ⟨0, mem_range.2 (by omega)⟩
     have h4 := (isEquivalent_iff_tendsto_one (by
       filter_upwards [h2] with n hn
-      positivity)).1 (equation3_11 hk3 hN hinf hO)
+      positivity)).1 (equation3_11 hk3 hinf hO)
     have h5 := h4.mul_const (R k)
     rw [one_mul] at h5
     refine h5.congr' ?_

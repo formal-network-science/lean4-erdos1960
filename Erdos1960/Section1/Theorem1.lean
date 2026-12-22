@@ -1,6 +1,6 @@
 module
 
-public import Erdos1960.Model.Isolated
+public import Erdos1960.Model.Asymptotic
 public import Mathlib.Analysis.SpecialFunctions.Choose
 public import Mathlib.Data.Nat.Choose.Cast
 
@@ -181,10 +181,6 @@ theorem equation1_1 {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B) {
   rw [← mean_copies hB hN, prob_congr fun G _ => containsSome_iff_copies_pos B G]
   exact prob_pos_le_mean _
 
-/-- The probability that given edges are contained is not negative. -/
-theorem Section1.edgeProb_nonneg (n N m : ℕ) : 0 ≤ edgeProb n N m := by
-  unfold edgeProb; split_ifs <;> positivity
-
 /-- `N / binom(n, 2) ≤ 4 N / n²` for `n ≥ 2`. -/
 theorem Section1.edgeProb_le_pow {n N : ℕ} (hn : 2 ≤ n) (h : N ≤ n.choose 2) (m : ℕ) :
     edgeProb n N m ≤ (4 * (N : ℝ) / (n : ℝ) ^ 2) ^ m := by
@@ -223,39 +219,6 @@ theorem equation1_1_bigO {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : Is
     exact mean_copies_le hk hB hn h
   · rw [prob_congr fun G _ => containsSome_iff_copies_pos B G]
     exact (prob_pos_le_mean _).trans (mean_copies_le hk hB hn h)
-
-/-- The probability that `Γ_{n,N}` contains `m` given edges as a quotient of falling factorials,
-`N (N - 1) ⋯ (N - m + 1) / M (M - 1) ⋯ (M - m + 1)` with `M = binom(n, 2)`. -/
-theorem Section1.edgeProb_eq_descFactorial {n N m : ℕ} (hm : m ≤ N) (h : N ≤ n.choose 2) :
-    edgeProb n N m = (N.descFactorial m : ℝ) / (n.choose 2).descFactorial m := by
-  have h1 : 0 < (n.choose 2).choose N := Nat.choose_pos h
-  have h2 : 0 < (n.choose 2).descFactorial m := Nat.descFactorial_pos.2 (hm.trans h)
-  rw [edgeProb, ite_eq_left hm, div_eq_div_iff (by positivity) (by positivity)]
-  norm_cast
-  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose]
-  have h3 := Nat.choose_mul (n := n.choose 2) (k := N) (s := m) hm
-  calc (n.choose 2 - m).choose (N - m) * (m.factorial * (n.choose 2).choose m)
-      = m.factorial * ((n.choose 2).choose m * (n.choose 2 - m).choose (N - m)) := by ring
-    _ = _ := by rw [← h3]; ring
-
-/-- `P(Γ_{n,N} ∋ e_1, …, e_m) ~ (2N / n²)^m` for a fixed number `m` of edges, when `N → ∞`. -/
-theorem Section1.edgeProb_isEquivalent {N : ℕ → ℕ} (hN : Admissible N)
-    (hlim : Tendsto N atTop atTop) (m : ℕ) :
-    (fun n => edgeProb n (N n) m) ~[atTop] fun n => (2 * N n / (n : ℝ) ^ 2) ^ m := by
-  have hM : Tendsto (fun n : ℕ => n.choose 2) atTop atTop :=
-    tendsto_atTop_mono' _ hN hlim
-  have h1 := (isEquivalent_descFactorial m).comp_tendsto hlim
-  have h2 := (isEquivalent_descFactorial m).comp_tendsto hM
-  have h3 : (fun n : ℕ => ((n.choose 2 : ℕ) : ℝ) ^ m) ~[atTop] fun n =>
-      ((n : ℝ) ^ 2 / (2 : ℕ).factorial) ^ m := (isEquivalent_choose 2).pow m
-  have h4 := h1.div (h2.trans h3)
-  refine (h4.congr_left ?_).congr_right ?_
-  · filter_upwards [hN, hlim.eventually_ge_atTop m] with n h h'
-    simp only [Function.comp, Pi.div_apply]
-    exact (edgeProb_eq_descFactorial h' h).symm
-  · refine Eventually.of_forall fun n => ?_
-    simp only [Function.comp, Pi.div_apply, Nat.factorial_two, Nat.cast_ofNat]
-    rw [← div_pow, div_div_eq_mul_div, mul_comm]
 
 /-- **(1.2)** (`eq:1.2:asymptotic`). The mean number of subgraphs from the class is asymptotically
 `(B_{k,l} / k!) (2N)^l / n^{2l - k}`, when `N` tends to infinity. -/
@@ -712,32 +675,6 @@ theorem equation1_3 {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hl : k ≤ l
   rw [abs_of_nonneg (by positivity)]
   exact h5
 
-/-- `P(Γ_{n,N} ∋ e_1, …, e_{a+b}) ≤ P(Γ_{n,N} ∋ e_1, …, e_a) P(Γ_{n,N} ∋ e_{a+1}, …, e_{a+b})`. -/
-theorem Section1.edgeProb_add_le {n N a b : ℕ} (hab : a + b ≤ N) (h : N ≤ n.choose 2) :
-    edgeProb n N (a + b) ≤ edgeProb n N a * edgeProb n N b := by
-  rw [edgeProb_eq_descFactorial hab h, edgeProb_eq_descFactorial (by omega) h,
-    edgeProb_eq_descFactorial (by omega) h]
-  set M := n.choose 2
-  have h1 : ∀ X : ℕ, (X.descFactorial (a + b) : ℝ) =
-      X.descFactorial a * (X - a).descFactorial b := by
-    intro X
-    have := Nat.descFactorial_mul_descFactorial (n := X) (Nat.le_add_right a b)
-    rw [Nat.add_sub_cancel_left] at this
-    rw [← this]; push_cast; ring
-  rw [h1, h1, mul_div_mul_comm]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  simp only [Nat.descFactorial_eq_prod_range, Nat.cast_prod]
-  rw [← prod_div_distrib, ← prod_div_distrib]
-  refine Finset.prod_le_prod₀ (fun i _ => by positivity) fun i hi => ?_
-  have hi := mem_range.1 hi
-  have hNM : (N : ℝ) ≤ M := by exact_mod_cast h
-  have hiN : (a : ℝ) + i < N := by exact_mod_cast (by omega : a + i < N)
-  have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg _
-  rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega),
-    Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega),
-    div_le_div_iff₀ (by linarith) (by linarith)]
-  nlinarith [mul_nonneg ha0 (sub_nonneg.2 hNM)]
-
 /-- **Section 1** (`eq:1.3:main`). The main term of (1.3) is at most the square of the mean. The
 number of the pairs of subgraphs without a common edge is greater than the number
 `(n! / (k!² (n - 2k)!)) B_{k,l}²` of the pairs without a common point, which the paper has, so that
@@ -752,7 +689,7 @@ theorem disjointPairs_term_le {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedCl
     exact_mod_cast (card_filter_le _ _).trans_eq (card_product _ _)
   have h2 : ((n.choose 2 - 2 * l).choose (N - 2 * l) : ℝ) / (n.choose 2).choose N ≤
       edgeProb n N l * edgeProb n N l := by
-    have := edgeProb_add_le (a := l) (b := l) (by omega) h
+    have := edgeProb_add_le h l l
     rwa [← two_mul, edgeProb, ite_eq_left hN] at this
   rw [mean_copies_eq hB, mul_pow, sq (edgeProb n N l)]
   exact mul_le_mul h1 h2 (by positivity) (by positivity)

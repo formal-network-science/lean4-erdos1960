@@ -374,17 +374,6 @@ theorem probOrder_or_le (A B : Order n → Prop) :
   refine Nat.cast_le.2 (le_trans (card_le_card fun σ hσ => ?_) (card_union_le _ _))
   simpa using hσ
 
-theorem probOrder_exists_le {ι : Type*} (s : Finset ι) (A : ι → Order n → Prop) :
-    probOrder n (fun σ => ∃ i ∈ s, A i σ) ≤ ∑ i ∈ s, probOrder n (A i) := by
-  classical
-  simp only [probOrder]
-  rw [← sum_div]
-  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
-  have : ({σ | ∃ i ∈ s, A i σ} : Finset (Order n)) = s.biUnion fun i => {σ | A i σ} := by
-    ext σ; simp
-  rw [this]
-  exact_mod_cast card_biUnion_le
-
 /-- A property that more edges cannot destroy has a probability that increases with `N`. -/
 theorem prob_mono_edges {N₁ N₂ : ℕ} (h : N₁ ≤ N₂) (h₂ : N₂ ≤ n.choose 2)
     {A : SimpleGraph (Fin n) → Prop} (hA : ∀ G H, G ≤ H → A G → A H) :

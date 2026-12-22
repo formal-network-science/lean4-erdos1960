@@ -24,10 +24,6 @@ theorem alpha_pos {c : ℝ} (hc : 0 < c) (hc' : c ≠ 1 / 2) : 0 < alpha c := by
   have h2 := Real.log_lt_sub_one_of_pos (by positivity : 0 < 2 * c) h1
   rw [alpha]; linarith
 
-theorem alpha_nonneg {c : ℝ} (hc : 0 < c) : 0 ≤ alpha c := by
-  have h2 := Real.log_le_sub_one_of_pos (by positivity : 0 < 2 * c)
-  rw [alpha]; linarith
-
 theorem hasDerivAt_alpha {c : ℝ} (hc : 0 < c) : HasDerivAt alpha (2 - 1 / c) c := by
   have h1 : HasDerivAt (fun x : ℝ => 2 * x) 2 c := by
     simpa using (hasDerivAt_id c).const_mul 2

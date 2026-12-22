@@ -3,6 +3,7 @@ module
 public import Erdos1960.Basic.FallingFactorial
 public import Erdos1960.Model.Isolated
 public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Analysis.SpecialFunctions.Choose
 public import Mathlib.Data.Nat.Choose.Cast
 
 /-! # The size of the probabilities `edgeProb` and `isoProb`
@@ -474,5 +475,47 @@ theorem isoProb_add {v e v' e' : ℕ} (he : e ≤ N)
         exact_mod_cast (Nat.choose_pos h2).ne'
       field_simp
   · rw [ite_eq_right h1, ite_eq_right (by omega : ¬ e' ≤ N - e), mul_zero]
+
+/-! ### Sequences `N(n)` -/
+
+section Sequences
+
+open Filter Asymptotics
+open scoped Topology
+
+variable {N : ℕ → ℕ}
+
+/-- `P(Γ_{n,N} ∋ e_1, …, e_m) ~ (2N / n²)^m` for a fixed number `m` of edges, when `N → ∞`. -/
+theorem edgeProb_isEquivalent (hN : Admissible N)
+    (hlim : Tendsto N atTop atTop) (m : ℕ) :
+    (fun n => edgeProb n (N n) m) ~[atTop] fun n => (2 * N n / (n : ℝ) ^ 2) ^ m := by
+  have hM : Tendsto (fun n : ℕ => n.choose 2) atTop atTop :=
+    tendsto_atTop_mono' _ hN hlim
+  have h1 := (isEquivalent_descFactorial m).comp_tendsto hlim
+  have h2 := (isEquivalent_descFactorial m).comp_tendsto hM
+  have h3 : (fun n : ℕ => ((n.choose 2 : ℕ) : ℝ) ^ m) ~[atTop] fun n =>
+      ((n : ℝ) ^ 2 / (2 : ℕ).factorial) ^ m := (isEquivalent_choose 2).pow m
+  have h4 := h1.div (h2.trans h3)
+  refine (h4.congr_left ?_).congr_right ?_
+  · filter_upwards [hN, hlim.eventually_ge_atTop m] with n h h'
+    simp only [Function.comp, Pi.div_apply]
+    exact (edgeProb_eq_descFactorial h m).symm
+  · refine Eventually.of_forall fun n => ?_
+    simp only [Function.comp, Pi.div_apply, Nat.factorial_two, Nat.cast_ofNat]
+    rw [← div_pow, div_div_eq_mul_div, mul_comm]
+
+/-- `N(n) ~ cn` edges are, from some point on, not more than the number of pairs. -/
+theorem admissible_of_tendsto_div {c : ℝ} (h : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    Admissible N := by
+  have h1 : ∀ᶠ n : ℕ in atTop, 2 * (c + 1) + 1 ≤ (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually_ge_atTop _
+  filter_upwards [h.eventually_le_const (lt_add_one c), h1, eventually_gt_atTop 0] with n h2 h3 h4
+  have hn : (0 : ℝ) < n := by exact_mod_cast h4
+  rw [div_le_iff₀ hn] at h2
+  have h5 : (N n : ℝ) ≤ n.choose 2 := by
+    rw [Nat.cast_choose_two]; nlinarith
+  exact_mod_cast h5
+
+end Sequences
 
 end Erdos1960

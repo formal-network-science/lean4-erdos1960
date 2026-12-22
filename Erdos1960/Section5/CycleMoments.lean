@@ -315,14 +315,6 @@ theorem mean_choose_of_orders (n N : ℕ) (hI : ∀ k ∈ I, 3 ≤ k) (r : ℕ) 
   rfl
 
 open Classical in
-/-- The `r`-th binomial moment of the number of the cycles of order at most `A`, as a sum over the
-sets of `r` cycles. -/
-theorem mean_choose_short (n N A r : ℕ) :
-    mean n N (fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) =
-      ∑ T ∈ (cyclesUpTo n A).powersetCard r, edgeProb n N #(T.biUnion id) :=
-  mean_choose_of_orders n N (fun _ hk => (mem_Icc.1 hk).1) r
-
-open Classical in
 private theorem mean_choose_of_orders_le (h : N ≤ n.choose 2) (hI : ∀ k ∈ I, 3 ≤ k)
     (hA : ∀ k ∈ I, k ≤ A) (r : ℕ) :
     mean n N (fun G => ((∑ k ∈ I, cycleCount k G).choose r : ℝ)) ≤
@@ -380,20 +372,6 @@ section limit
 
 variable {c : ℝ} {N : ℕ → ℕ}
 
-/-- `N(n) ~ cn` is at most `binom(n, 2)` from some point on. -/
-theorem admissible_of_tendsto (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
-    Admissible N := by
-  have h1 : ∀ᶠ n : ℕ in atTop, (N n : ℝ) / n < c + 1 := hN.eventually_lt_const (by linarith)
-  have h2 : ∀ᶠ n : ℕ in atTop, 2 * (c + 1) + 1 ≤ (n : ℝ) :=
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop _
-  filter_upwards [h1, h2, eventually_gt_atTop 0] with n h1 h2 hn
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [div_lt_iff₀ hn0] at h1
-  have h3 : (N n : ℝ) ≤ (n.choose 2 : ℕ) := by
-    rw [Nat.cast_choose_two ℝ]
-    nlinarith
-  exact_mod_cast h3
-
 /-- If `N(n) ~ cn` with `c > 0`, then `N(n)` tends to infinity. -/
 theorem tendsto_atTop_of_tendsto (hc : 0 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) : Tendsto N atTop atTop := by
@@ -447,7 +425,7 @@ theorem tendsto_mean_of_orders (hc : 0 < c)
     refine isBigO_of_div_tendsto_nhds ?_ c hN
     filter_upwards [eventually_gt_atTop 0] with n hn h0
     exact absurd h0 (by exact_mod_cast hn.ne')
-  have h2 := equation3_8 (hI k hk) (admissible_of_tendsto hN)
+  have h2 := equation3_8 (hI k hk) (admissible_of_tendsto_div hN)
     (tendsto_atTop_of_tendsto hc hN)
   refine h2.symm.tendsto_nhds ?_
   refine Tendsto.div_const (Tendsto.pow ?_ k) _
@@ -469,7 +447,7 @@ theorem tendsto_mean_choose_of_orders (hc : 0 < c)
       (𝓝 ((∑ k ∈ I, (2 * c) ^ k / (2 * k)) ^ r / r.factorial)) := by
   classical
   obtain ⟨A, hA⟩ : ∃ A, ∀ k ∈ I, k ≤ A := ⟨I.sup id, fun _ hk => le_sup (f := id) hk⟩
-  have hadm := admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hq := tendsto_div_choose_two hN
   have hnq := tendsto_mul_div_choose_two hN
   have h1 := tendsto_mean_of_orders hc hN hI

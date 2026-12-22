@@ -129,11 +129,6 @@ theorem prob_exists_le {ι : Type*} (s : Finset ι) (A : ι → SimpleGraph (Fin
     simpa [hA] using this
   · exact sum_nonneg fun i _ => by split_ifs <;> norm_num
 
-theorem prob_le_prob_and_add (A B : SimpleGraph (Fin n) → Prop) :
-    prob n N A ≤ prob n N (fun G => A G ∧ B G) + prob n N (fun G => ¬ B G) :=
-  (prob_mono fun G _ hA => by by_cases hB : B G; exacts [Or.inl ⟨hA, hB⟩, Or.inr hB]).trans
-    (prob_or_le _ _)
-
 /-! ### The inequalities of Markov and Chebyshev -/
 
 /-- Markov's inequality. -/
@@ -277,5 +272,80 @@ theorem edgeProb_le (h : N ≤ n.choose 2) (m : ℕ) :
 theorem prob_subset_le {S : Finset (Sym2 (Fin n))} (hS : S ⊆ pairs n) (h : N ≤ n.choose 2) :
     prob n N (fun G => (S : Set (Sym2 (Fin n))) ⊆ G.edgeSet) ≤ ((N : ℝ) / n.choose 2) ^ #S := by
   rw [prob_subset_eq_edgeProb hS]; exact edgeProb_le h _
+
+/-- The probability that given edges are contained is nonnegative. -/
+theorem edgeProb_nonneg (n N m : ℕ) : 0 ≤ edgeProb n N m := by
+  unfold edgeProb; split_ifs <;> positivity
+
+/-- The probability is `1` when no edge is prescribed. -/
+theorem edgeProb_zero (h : N ≤ n.choose 2) : edgeProb n N 0 = 1 := by
+  have : ((n.choose 2).choose N : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
+  simp [edgeProb, this]
+
+/-- One more edge. -/
+theorem edgeProb_succ (h : N ≤ n.choose 2) (m : ℕ) : edgeProb n N (m + 1) =
+    edgeProb n N m * (((N - m : ℕ) : ℝ) / ((n.choose 2 - m : ℕ) : ℝ)) := by
+  rcases Nat.lt_or_ge m N with hm | hm
+  · rw [edgeProb, edgeProb, ite_eq_left (by omega : m + 1 ≤ N), ite_eq_left hm.le]
+    have key : ((n.choose 2 - m : ℕ) : ℝ) *
+        ((n.choose 2 - (m + 1)).choose (N - (m + 1)) : ℝ) =
+        ((N - m : ℕ) : ℝ) * ((n.choose 2 - m).choose (N - m) : ℝ) := by
+      have := Nat.add_one_mul_choose_eq (n.choose 2 - (m + 1)) (N - (m + 1))
+      rw [show n.choose 2 - (m + 1) + 1 = n.choose 2 - m by omega,
+        show N - (m + 1) + 1 = N - m by omega] at this
+      rw [mul_comm ((N - m : ℕ) : ℝ)]
+      exact_mod_cast this
+    have h1 : ((n.choose 2 - m : ℕ) : ℝ) ≠ 0 := by
+      exact_mod_cast (by omega : n.choose 2 - m ≠ 0)
+    have h2 : ((n.choose 2).choose N : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
+    field_simp
+    linarith
+  · rw [edgeProb, ite_eq_right (by omega), Nat.sub_eq_zero_of_le hm]
+    simp
+
+/-- The quotient `(N - m) / (binom(n, 2) - m)` decreases in `m`. -/
+theorem ratio_anti (h : N ≤ n.choose 2) {a b : ℕ} (hab : a ≤ b) :
+    ((N - b : ℕ) : ℝ) / ((n.choose 2 - b : ℕ) : ℝ) ≤
+      ((N - a : ℕ) : ℝ) / ((n.choose 2 - a : ℕ) : ℝ) := by
+  rcases Nat.lt_or_ge b N with hb | hb
+  · have h1 : (0 : ℝ) < ((n.choose 2 - b : ℕ) : ℝ) := by
+      exact_mod_cast (by omega : 0 < n.choose 2 - b)
+    have h2 : (0 : ℝ) < ((n.choose 2 - a : ℕ) : ℝ) := by
+      exact_mod_cast (by omega : 0 < n.choose 2 - a)
+    rw [div_le_div_iff₀ h1 h2, Nat.cast_sub hb.le, Nat.cast_sub (hb.le.trans h),
+      Nat.cast_sub (hab.trans hb.le), Nat.cast_sub ((hab.trans hb.le).trans h)]
+    have h3 : (a : ℝ) ≤ b := by exact_mod_cast hab
+    have h4 : (N : ℝ) ≤ n.choose 2 := by exact_mod_cast h
+    nlinarith
+  · rw [Nat.sub_eq_zero_of_le hb]
+    simp only [Nat.cast_zero, zero_div]
+    positivity
+
+/-- The probability that two disjoint sets of edges are both contained is at most the product of the
+probabilities of the two sets. -/
+theorem edgeProb_add_le (h : N ≤ n.choose 2) (a b : ℕ) :
+    edgeProb n N (a + b) ≤ edgeProb n N a * edgeProb n N b := by
+  induction b with
+  | zero => rw [add_zero, edgeProb_zero h, mul_one]
+  | succ b ih =>
+    rw [← add_assoc, edgeProb_succ h, edgeProb_succ h, ← mul_assoc]
+    exact mul_le_mul ih (ratio_anti h (Nat.le_add_left b a)) (by positivity)
+      (mul_nonneg (edgeProb_nonneg _ _ _) (edgeProb_nonneg _ _ _))
+
+/-- The probability that `Γ_{n,N}` contains `m` given edges as a quotient of falling factorials,
+`N (N - 1) ⋯ (N - m + 1) / M (M - 1) ⋯ (M - m + 1)` with `M = binom(n, 2)`. -/
+theorem edgeProb_eq_descFactorial (h : N ≤ n.choose 2) (m : ℕ) :
+    edgeProb n N m = (N.descFactorial m : ℝ) / (n.choose 2).descFactorial m := by
+  rcases Nat.lt_or_ge N m with hm | hm
+  · rw [edgeProb, ite_eq_right (by omega), Nat.descFactorial_of_lt hm, Nat.cast_zero, zero_div]
+  have h1 : 0 < (n.choose 2).choose N := Nat.choose_pos h
+  have h2 : 0 < (n.choose 2).descFactorial m := Nat.descFactorial_pos.2 (hm.trans h)
+  rw [edgeProb, ite_eq_left hm, div_eq_div_iff (by positivity) (by positivity)]
+  norm_cast
+  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose]
+  have h3 := Nat.choose_mul (n := n.choose 2) (k := N) (s := m) hm
+  calc (n.choose 2 - m).choose (N - m) * (m.factorial * (n.choose 2).choose m)
+      = m.factorial * ((n.choose 2).choose m * (n.choose 2 - m).choose (N - m)) := by ring
+    _ = _ := by rw [← h3]; ring
 
 end Erdos1960

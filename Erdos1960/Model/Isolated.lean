@@ -241,4 +241,22 @@ theorem mean_descFactorial_type (P : ∀ {V : Type}, SimpleGraph V → Prop)
   push_cast at h4
   rw [h4]; ring
 
+/-! ### Cycles -/
+
+/-- Cycles are connected. -/
+theorem connected_cycleGraph {k : ℕ} (hk : 3 ≤ k) : (SimpleGraph.cycleGraph k).Connected := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  exact SimpleGraph.connected_cycleGraph_add_one
+
+/-- A cycle of order `k ≥ 3` has `k` edges. -/
+theorem ncard_edgeSet_cycleGraph {k : ℕ} (hk : 3 ≤ k) :
+    (SimpleGraph.cycleGraph k).edgeSet.ncard = k := by
+  classical
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  have h := (SimpleGraph.cycleGraph (m + 3)).sum_degrees_eq_twice_card_edges
+  simp only [SimpleGraph.cycleGraph_degree_three_le, sum_const, card_univ, Fintype.card_fin,
+    smul_eq_mul] at h
+  rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
+  omega
+
 end Erdos1960

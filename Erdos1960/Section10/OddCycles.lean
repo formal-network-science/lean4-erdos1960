@@ -147,7 +147,7 @@ theorem mean_descFactorial_oddCount_le (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ 
   classical
   obtain ⟨C, hC0, hC⟩ := sum_overlapping_le 2 (2 * m + 1) 2
   refine ⟨C, hC0, fun n N h => ?_⟩
-  have h0 := ShortCycles.edgeProb_nonneg n N
+  have h0 := edgeProb_nonneg n N
   have h1 : mean n N (fun G => ((oddCount m G).descFactorial 2 : ℝ)) =
     ∑ S ∈ injectiveTuples 2 (oddCycles m n), edgeProb n N (unionEdges univ S).ncard :=
     mean_descFactorial_ncard_subgraphs (oddCycles m n) 2
@@ -163,7 +163,7 @@ theorem mean_descFactorial_oddCount_le (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ 
       intro S hS
       obtain ⟨-, h2⟩ := mem_disjointTuples.1 (mem_filter.1 hS).2
       rw [ncard_unionEdges_of_disjoint h2, Fin.sum_univ_two]
-      exact ShortCycles.edgeProb_add_le h _ _
+      exact edgeProb_add_le h _ _
     refine (sum_le_sum h2).trans ?_
     have hinj : Set.InjOn (fun S : Fin 2 → (⊤ : SimpleGraph (Fin n)).Subgraph => (S 0, S 1))
         ((injectiveTuples 2 (oddCycles m n)).filter

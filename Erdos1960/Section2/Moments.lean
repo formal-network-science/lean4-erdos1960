@@ -94,21 +94,6 @@ theorem mean_choose_treeCount_eq_isoProb (hk : 1 ≤ k) (r : ℕ) :
           rw [Nat.descFactorial_eq_factorial_mul_choose]; push_cast; field_simp
     _ = _ := by rw [mean_const_mul, h1]; push_cast; ring
 
-/-- The binomial moments of `τ_k`: the sum over the `r`-tuples of trees, in closed form. -/
-theorem mean_choose_treeCount (hk : 1 ≤ k) (hr : r * (k - 1) ≤ N) :
-    mean n N (fun G => ((treeCount k G).choose r : ℝ)) =
-      ((k : ℝ) ^ (k - 2) / k.factorial) ^ r / r.factorial * n.descFactorial (r * k) *
-        ((((n - r * k).choose 2).choose (N - r * (k - 1)) : ℝ) / (n.choose 2).choose N) := by
-  rw [mean_choose_treeCount_eq_isoProb hk, isoProb, ite_eq_left hr]
-
-/-- When `Γ_{n,N}` has fewer than `r (k - 1)` edges, it does not have `r` isolated trees of order
-`k`. -/
-theorem mean_choose_treeCount_eq_zero (hr : N < r * (k - 1)) :
-    mean n N (fun G => ((treeCount k G).choose r : ℝ)) = 0 := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · simp at hr
-  · rw [mean_choose_treeCount_eq_isoProb hk, isoProb, ite_eq_right (not_le.2 hr), mul_zero]
-
 /-- The order of magnitude `r² (1/N + N²/n³)` of the relative errors of (2.13) to (2.18). The paper
 prints `r² N / n²`, which is too small: for `k ≥ 3` the factor `N (N - 1) ⋯ (N - k + 2) / N^{k-1}`
 of the exact value of (2.13) differs from `1` by a quantity of the order `1/N`, and for `k = 1` the

@@ -178,10 +178,11 @@ theorem probNew_isIsolated {n N₁ s : ℕ} {S : (⊤ : SimpleGraph (Fin n)).Sub
 /-- **Theorem 9c** (`thm:9c:exact`), the product of its proof. The probability that a tree of order
 `k` which is isolated after `N₁` steps is still an isolated tree after `N₂` steps. The paper prints
 the denominators `binom(n, 2) - j`: when the `j`-th edge is chosen, `binom(n, 2) - (j - 1)` pairs
-are left. For `N₂ > binom(n - k, 2) + k - 1` some edge has joined the tree to another point. -/
+are left. For `N₁ > binom(n - k, 2) + k - 1` some edge joins the tree to another point, so that it
+is not isolated after `N₁` steps. -/
 theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁) (h₁₂ : N₁ ≤ N₂)
-    (h₂ : N₂ ≤ (n - k).choose 2 + (k - 1)) {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
-    (hS : S ∈ trees k n) :
+    (h₁ : N₁ ≤ (n - k).choose 2 + (k - 1)) (h₂ : N₂ ≤ n.choose 2)
+    {S : (⊤ : SimpleGraph (Fin n)).Subgraph} (hS : S ∈ trees k n) :
     probOrder n (fun σ => IsIsolated S (σ.graph N₁) ∧ IsIsolated S (σ.graph N₂)) /
         probOrder n (fun σ => IsIsolated S (σ.graph N₁)) =
       ∏ j ∈ Icc (N₁ + 1) N₂, (((n - k).choose 2 : ℝ) - j + k) / ((n.choose 2 : ℝ) - j + 1) := by
@@ -192,8 +193,7 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
     rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
   have hE : S.edgeSet.ncard = k - 1 := ncard_edgeSet_of_mem_trees hS
   obtain ⟨hTc, hET, hETc⟩ := touching_tree hS
-  have h₂' : N₂ ≤ n.choose 2 := by omega
-  have h₁' : N₁ ≤ n.choose 2 := h₁₂.trans h₂'
+  have h₁' : N₁ ≤ n.choose 2 := h₁₂.trans h₂
   set s := N₂ - N₁ with hs
   set a := (n - k).choose 2 + (k - 1) - N₁ with ha
   -- when the tree is isolated after `N₁` steps, the probability that it is isolated after `N₂`
@@ -205,7 +205,7 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
   have h2 : probOrder n (fun σ => IsIsolated S (σ.graph N₁) ∧ IsIsolated S (σ.graph N₂)) =
       (a.choose s : ℝ) / (n.choose 2 - N₁).choose s *
         probOrder n (fun σ => IsIsolated S (σ.graph N₁)) := by
-    rw [probOrder_two_steps h₁₂ h₂' fun G G' => IsIsolated S G ∧ IsIsolated S G',
+    rw [probOrder_two_steps h₁₂ h₂ fun G G' => IsIsolated S G ∧ IsIsolated S G',
       process h₁' (IsIsolated S), prob_eq_mean, ← mean_const_mul]
     refine mean_congr fun G hG => ?_
     by_cases h3 : IsIsolated S G
@@ -219,6 +219,13 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
     have h5 : 0 < (n.choose 2).choose N₁ := Nat.choose_pos h₁'
     positivity
   rw [h2, mul_div_cancel_right₀ _ h3]
+  -- when more steps follow than there are pairs outside the tree, both sides are `0`
+  rcases Nat.lt_or_ge a s with has | has
+  · rw [Nat.choose_eq_zero_of_lt has, Nat.cast_zero, zero_div]
+    symm
+    refine prod_eq_zero (i := (n - k).choose 2 + k) (mem_Icc.2 ⟨by omega, by omega⟩) ?_
+    push_cast
+    ring
   -- the quotient of the binomial coefficients as a product
   have h4 : ∀ b : ℕ, s ≤ b → (b.choose s : ℝ) * s.factorial = ∏ i ∈ range s, ((b : ℝ) - i) :=
     fun b hb => by
@@ -253,7 +260,7 @@ as an isolated tree at the step `a`. If it is still isolated after `N₁` steps,
 `N₁ - a`, the probability that it remains isolated until the step `N₂` is the product of
 `theorem9c_exact`, whatever `a` is. -/
 theorem theorem9c_age (hk : 1 ≤ k) {n a N₁ N₂ : ℕ} (ha : a ≤ N₁) (h₁₂ : N₁ ≤ N₂)
-    (h₂ : N₂ ≤ (n - k).choose 2 + (k - 1)) {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
+    (h₂ : N₂ ≤ n.choose 2) {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
     (hS : S ∈ trees k n) :
     probOrder n (fun σ => (IsIsolated S (σ.graph a) ∧ ∀ b < a, ¬ IsIsolated S (σ.graph b)) ∧
         IsIsolated S (σ.graph N₁) ∧ IsIsolated S (σ.graph N₂)) =
@@ -262,8 +269,6 @@ theorem theorem9c_age (hk : 1 ≤ k) {n a N₁ N₂ : ℕ} (ha : a ≤ N₁) (h�
           IsIsolated S (σ.graph N₁)) := by
   classical
   have hE : S.edgeSet.ncard = k - 1 := ncard_edgeSet_of_mem_trees hS
-  obtain ⟨hTc, -, hETc⟩ := touching_tree hS
-  have h₂' : N₂ ≤ n.choose 2 := by omega
   set p : ℕ → ℝ := fun j => (((n - k).choose 2 : ℝ) - j + k) / ((n.choose 2 : ℝ) - j + 1) with hp
   -- a tree that is isolated at two steps is isolated between them
   have hmid : ∀ (σ : Order n) {b c d : ℕ}, b ≤ c → c ≤ d → IsIsolated S (σ.graph b) →
@@ -285,7 +290,12 @@ theorem theorem9c_age (hk : 1 ≤ k) {n a N₁ N₂ : ℕ} (ha : a ≤ N₁) (h�
         refine h0 ?_
         rw [process (by omega) (IsIsolated S), prob_isIsolated, hS.2, hE, isoProb,
           ite_eq_right h3]
-      rw [← theorem9c_exact hk hkb hbN (hN.trans h₂) hS, div_mul_cancel₀ _ h0]
+      have hbk : b ≤ (n - k).choose 2 + (k - 1) := by
+        by_contra h3
+        refine h0 ?_
+        rw [process (hbN.trans (hN.trans h₂)) (IsIsolated S), prob_isIsolated, hS.2, hE, isoProb,
+          ite_eq_left hkb, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_div]
+      rw [← theorem9c_exact hk hkb hbN hbk (hN.trans h₂) hS, div_mul_cancel₀ _ h0]
   have hJ2 : ∀ b ≤ N₁, J b N₂ = (∏ j ∈ Icc (N₁ + 1) N₂, p j) * J b N₁ := by
     intro b hb
     rw [hJ1 b N₂ (hb.trans h₁₂) le_rfl, hJ1 b N₁ hb h₁₂, ← mul_assoc]
@@ -344,7 +354,7 @@ theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N�
       |probOrder n (fun σ => IsIsolated S (σ.graph (N₁ n)) ∧ IsIsolated S (σ.graph (N₂ n))) /
         probOrder n (fun σ => IsIsolated S (σ.graph (N₁ n))) - Real.exp (-2 * k * t)| < ε := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hadm₂ := Section9.admissible_of_tendsto h₂
+  have hadm₂ := admissible_of_tendsto_div h₂
   have hinv : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (𝓝 0) := tendsto_one_div_atTop_nhds_zero_nat
   -- the number `D` of the pairs that may not be chosen, and its order of magnitude
   let M : ℕ → ℝ := fun n => (n.choose 2 : ℝ)
@@ -484,8 +494,7 @@ theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N�
   have h14 : N₁ n ≤ N₂ n := by
     rw [lt_div_iff₀ hn0, zero_mul, sub_pos] at h10
     exact_mod_cast h10.le
-  have h15 : N₂ n ≤ (n - k).choose 2 + (k - 1) := by
-    refine le_trans ?_ (Nat.le_add_right _ _)
+  have h15 : N₂ n ≤ (n - k).choose 2 := by
     rw [lt_div_iff₀ (by positivity)] at h12
     simp only [M] at h12
     have : (N₂ n : ℝ) ≤ ((n - k).choose 2 : ℕ) := by
@@ -493,7 +502,8 @@ theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N�
       rw [Nat.cast_choose_two] at h12
       nlinarith
     exact_mod_cast this
-  rw [theorem9c_exact hk h9 h14 h15 hS]
+  rw [theorem9c_exact hk h9 h14 ((h14.trans h15).trans (Nat.le_add_right _ _))
+    (h15.trans (Nat.choose_le_choose 2 (Nat.sub_le _ _))) hS]
   exact h7
 
 end Erdos1960

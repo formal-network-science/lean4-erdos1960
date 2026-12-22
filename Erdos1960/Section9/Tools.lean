@@ -1,6 +1,6 @@
 module
 
-public import Erdos1960.Model.Isolated
+public import Erdos1960.Model.Asymptotic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Nat.Choose.Cast
 
@@ -21,19 +21,6 @@ open Filter Topology Finset
 section Limits
 
 variable {N : ℕ → ℕ} {c : ℝ}
-
-/-- When `N(n) / n` has a limit, `N(n)` is for large `n` at most the number of the pairs. -/
-theorem admissible_of_tendsto (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
-    Admissible N := by
-  have h1 : ∀ᶠ n : ℕ in atTop, (N n : ℝ) / n < c + 1 := hN.eventually_lt_const (by linarith)
-  have h2 : ∀ᶠ n : ℕ in atTop, 2 * (c + 1) + 1 ≤ (n : ℝ) :=
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop _
-  filter_upwards [h1, h2, eventually_ge_atTop 1] with n h1 h2 hn
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [div_lt_iff₀ hn'] at h1
-  have : (N n : ℝ) ≤ (n.choose 2 : ℕ) := by
-    rw [Nat.cast_choose_two]; nlinarith
-  exact_mod_cast this
 
 /-- The number of the edges tends to infinity with `n` when `N(n) ~ cn`, `c > 0`. -/
 theorem tendsto_atTop_of_tendsto (hc : 0 < c)
@@ -62,12 +49,6 @@ theorem tendsto_prob_one_mono (hA : Tendsto (fun n => prob n (N n) (A n)) atTop 
     Tendsto (fun n => prob n (N n) (B n)) atTop (𝓝 1) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le' hA tendsto_const_nhds
     (h.mono fun _ h => prob_mono h) (Eventually.of_forall fun _ => prob_le_one _)
-
-theorem tendsto_prob_zero_mono (hB : Tendsto (fun n => prob n (N n) (B n)) atTop (𝓝 0))
-    (h : ∀ᶠ n in atTop, ∀ G ∈ graphs n (N n), A n G → B n G) :
-    Tendsto (fun n => prob n (N n) (A n)) atTop (𝓝 0) :=
-  tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hB
-    (Eventually.of_forall fun _ => prob_nonneg _) (h.mono fun _ h => prob_mono h)
 
 theorem tendsto_prob_one_and (hA : Tendsto (fun n => prob n (N n) (A n)) atTop (𝓝 1))
     (hB : Tendsto (fun n => prob n (N n) (B n)) atTop (𝓝 1)) (hN : Admissible N) :

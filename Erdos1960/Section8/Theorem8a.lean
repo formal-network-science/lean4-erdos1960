@@ -230,13 +230,14 @@ theorem theorem8a_mean {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
   rw [mul_sum]
   rfl
 
-/-- **Theorem 8a** (`thm:8a`), and the second half of the remark that follows it
-(`s8:remark:below`). If `N ≤ n/2 + O(n^{2/3})`, then with probability tending to `1` no cycle
-contained in `Γ_{n,N(n)}` has a diagonal. The paper asserts, for `N(n) = (n + λ√n)/2 + o(√n)`, that
-the number of cycles with exactly `d` diagonals has in the limit the Poisson distribution with mean
-value `ϱ`, which is false for `d ≥ 1`: the mean value comes from rare events. The case `d = 0` of
-the remark is false as well: a cycle of the least order has no diagonal, and for `N ~ n/2` there are
-cycles with probability tending to `1` (Theorem 5b).
+/-- **Theorem 8a** (`thm:8a`), and the second half of the remark that follows it. If
+`N ≤ n/2 + O(n^{2/3})`, then with probability tending to `1` no cycle contained in `Γ_{n,N(n)}` has
+a diagonal. The paper asserts, for `N(n) = (n + λ√n)/2 + o(√n)`, that the number of cycles with
+exactly `d` diagonals has in the limit the Poisson distribution with mean value `ϱ`, which is false
+for `d ≥ 1`: the mean value comes from rare events. The second half of the remark, that there are no
+such cycles for `N(n) = n/2 - ω_n √n`, holds for `d ≥ 1`. For `d = 0` it fails when `N ~ n/2`: a
+cycle of the least order has no diagonal, and there are cycles with probability tending to `1`
+(Theorem 5b).
 
 Departure from the paper: the paper refers to the method of the proof of Theorem 2a, in which all
 the factorial moments converge to those of the Poisson distribution. This is not possible here, as
@@ -406,11 +407,14 @@ theorem theorem8a_not_poisson {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
 `(N(n) - n/2) / n^{3/4}` tends to infinity and `N(n) = O(n)`, the probability that `Γ_{n,N(n)}`
 contains cycles with any prescribed number of diagonals tends to `1`.
 
-The paper asserts it for `N(n) = n/2 + ω_n √n` with `ω_n → ∞`. This is false when `ω_n` is of
-smaller order than `n^{1/4}`: then no cycle has a diagonal, with probability tending to `1`. For
+The paper asserts it for `N(n) = n/2 + ω_n √n` with `ω_n → ∞`. For `d ≥ 1` this is false when `ω_n`
+is of smaller order than `n^{1/4}`: then no cycle has a diagonal, with probability tending to `1`.
+For
 `ω_n = O(n^{1/6})` this is `theorem8a`; the whole range is known from the literature and is not
 proved here (T. Łuczak, "Cycles in a random graph near the critical point", Random Structures and
-Algorithms 2 (1991), Theorem 5).
+Algorithms 2 (1991), Theorem 5). The paper states no upper bound of `N`, but one is needed: a cycle
+of order `k` in the complete graph has `k (k - 3) / 2` diagonals, which is never `1`. Here it is
+`N = O(n)`.
 
 Departure from the paper: the paper derives the remark from Theorem 8a, whose limit distribution is
 false. For `d ≥ 1` it follows here from the presence of cycles with `d` prescribed diagonals and no

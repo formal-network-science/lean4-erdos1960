@@ -277,16 +277,6 @@ private theorem isLittleO_of_linear (hN : Tendsto (fun n => (N n : ℝ) / n) atT
     rw [← Real.rpow_add hn]
     norm_num
 
-/-- For `N(n) ~ cn` the number of edges is at most the number of pairs from some point on. -/
-private theorem admissible_of_linear (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
-    Admissible N := by
-  filter_upwards [hN.eventually_le_const (lt_add_one c), eventually_gt_atTop 0,
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * (c + 1) + 1)] with n h1 hn h2
-  have hn : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [div_le_iff₀ hn] at h1
-  have : (N n : ℝ) ≤ n.choose 2 := by rw [Nat.cast_choose_two]; nlinarith
-  exact_mod_cast this
-
 /-- `N(n) = o(n^{3/2})` is at most the number of pairs from some point on. -/
 private theorem admissible_of_isLittleO
     (hN' : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) :
@@ -506,7 +496,7 @@ theorem degree_count_law_of_large_numbers (hc : 0 < c)
   let q : ℕ → ℝ := fun n => ((n - 1).choose r : ℝ) ^ 2 * isoProb n (N n) 2 (2 * r)
   have hp : Tendsto p atTop (𝓝 π) := by
     refine Metric.tendsto_nhds.2 fun ε hε => ?_
-    filter_upwards [theorem10_poisson hc hN r hε, admissible_of_linear hN,
+    filter_upwards [theorem10_poisson hc hN r hε, admissible_of_tendsto_div hN,
       hN0.eventually_ge_atTop r, eventually_gt_atTop 0] with n h1 h2 h3 h4
     rw [Real.dist_eq]
     simpa only [p, prob_deg_eq_isoProb h3] using h1 ⟨0, h4⟩
@@ -540,7 +530,7 @@ theorem degree_count_law_of_large_numbers (hc : 0 < c)
   have hlow : Tendsto (fun n => 1 - V n) atTop (𝓝 1) := by simpa using hV.const_sub 1
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_
     (Eventually.of_forall fun n => prob_le_one _)
-  filter_upwards [admissible_of_linear hN, hN0.eventually_ge_atTop (2 * r),
+  filter_upwards [admissible_of_tendsto_div hN, hN0.eventually_ge_atTop (2 * r),
     eventually_ge_atTop 2, (Metric.tendsto_nhds.1 hp) (η / 2) (by positivity)]
     with n h1 h2 h3 h4
   have h3 : (2 : ℝ) ≤ n := by exact_mod_cast h3

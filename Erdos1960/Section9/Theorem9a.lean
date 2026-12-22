@@ -443,7 +443,7 @@ private theorem tendsto_prob_componentCount_lt {c : ℝ} (hc : 0 < c) {N : ℕ �
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {k : ℕ} (hk : 1 ≤ k) {g : ℕ → ℝ}
     (hg : Tendsto g atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G => (componentCount k k G : ℝ) < g n) atTop (𝓝 1) := by
-  have hadm := Section9.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   rcases Nat.lt_or_ge k 3 with hk3 | hk3
   · -- a graph with one or two points has less edges than points
     refine tendsto_const_nhds.congr' ?_
@@ -486,7 +486,7 @@ theorem tendsto_prob_small_unicyclicPoints {c : ℝ} (hc : 0 < c) {N : ℕ → �
   have hg : Tendsto (fun n : ℕ => η / (K ^ 2 + 1) * (n : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity)
   refine Section9.tendsto_prob_one_mono (Section9.tendsto_prob_one_forall (Icc 1 K)
-    (Section9.admissible_of_tendsto hN) fun k hk =>
+    (admissible_of_tendsto_div hN) fun k hk =>
       tendsto_prob_componentCount_lt hc hN (mem_Icc.1 hk).1 hg) ?_
   filter_upwards [eventually_ge_atTop 1] with n hn G _ h
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
@@ -549,7 +549,7 @@ theorem mean_small_complexComponents {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     have hb0 : 0 < b := by positivity
     refine IsBigO.of_bound (D * b ^ (k + 1)) ?_
     have h3 : ∀ᶠ n : ℕ in atTop, (N n : ℝ) / n < c + 1 := hN.eventually_lt_const (by linarith)
-    filter_upwards [Section9.admissible_of_tendsto hN, h3, eventually_ge_atTop 2,
+    filter_upwards [admissible_of_tendsto_div hN, h3, eventually_ge_atTop 2,
       (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop b] with n hn h3 hn2 hnb
     have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
     have hn0 : (0 : ℝ) < n := by linarith
@@ -685,7 +685,7 @@ theorem equation9_5_trees {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
           Real.exp (-(2 * k * c))| < η * n) atTop (𝓝 1) := by
   set K := ⌊A⌋₊ with hK
   have hη0 : 0 < η / (K ^ 2 + 1) := by positivity
-  have h1 := Section9.tendsto_prob_one_forall (Icc 1 K) (Section9.admissible_of_tendsto hN)
+  have h1 := Section9.tendsto_prob_one_forall (Icc 1 K) (admissible_of_tendsto_div hN)
     fun k hk => Section9.tendsto_prob_treeCount hc hN (mem_Icc.1 hk).1 hη0
   refine Section9.tendsto_prob_one_mono h1 ?_
   filter_upwards [eventually_ge_atTop 1] with n hn G _ h
@@ -727,7 +727,7 @@ theorem equation9_5 {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {A : ℝ} {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (fun n => prob n (N n) fun G =>
       |((largePoints A G).ncard : ℝ) - n * f A c| < τ * (n * f A c)) atTop (𝓝 1) := by
-  have hadm := Section9.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hf := f_pos (A := A) hc
   -- there is no component of at most `A` points with more than one cycle
   have h1 : Tendsto (fun n => prob n (N n) fun G => {C : G.ConnectedComponent |
@@ -890,8 +890,8 @@ theorem equation9_6 {c ε A τ : ℝ} (hε : 0 < ε) (hc : 0 < c - ε) (hτ : 0 
     refine h1.symm.le.trans (probOrder_mono fun σ _ => le_trans ?_ (Nat.cast_nonneg _))
     have : ε * φ ^ 2 * n * (1 - 3 * τ) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) hτ3
     linarith
-  have hadm₁ := Section9.admissible_of_tendsto h₁
-  have hadm₂ := Section9.admissible_of_tendsto h₂
+  have hadm₁ := admissible_of_tendsto_div h₁
+  have hadm₂ := admissible_of_tendsto_div h₂
   -- the number of the new edges
   have hs : Tendsto (fun n => ((N₂ n : ℝ) - N₁ n) / n) atTop (𝓝 ε) := by
     have := h₂.sub h₁
@@ -1240,8 +1240,8 @@ theorem theorem9a {c ε δ A : ℝ} (hε : 0 < ε) (hc : 1 / 2 ≤ c - ε) (hδ 
   classical
   have hcε : 0 < c - ε := by linarith
   have hA0 : 0 ≤ A := le_trans (by positivity) hA
-  have hadm₁ := Section9.admissible_of_tendsto h₁
-  have hadm₂ := Section9.admissible_of_tendsto h₂
+  have hadm₁ := admissible_of_tendsto_div h₁
+  have hadm₂ := admissible_of_tendsto_div h₂
   have hφ0 := f_pos (A := A) hcε
   have h14 := condition9_14 hε hc hδ hA
   set φ := f A (c - ε) with hφ

@@ -87,22 +87,6 @@ theorem isBalanced_of_connected {H : SimpleGraph (Fin k)} (h : H.Connected)
   have h7 : S.verts.ncard = S'.verts.ncard := rfl
   exact Nat.mul_le_mul_right k (by omega)
 
-/-- A cycle of order `k ≥ 3` has `k` edges. -/
-theorem Section1.ncard_edgeSet_cycleGraph (hk : 3 ≤ k) :
-    (SimpleGraph.cycleGraph k).edgeSet.ncard = k := by
-  classical
-  obtain ⟨n, rfl⟩ : ∃ n, k = n + 3 := ⟨k - 3, by omega⟩
-  have h := (SimpleGraph.cycleGraph (n + 3)).sum_degrees_eq_twice_card_edges
-  simp only [SimpleGraph.cycleGraph_degree_three_le, sum_const, card_univ, Fintype.card_fin,
-    smul_eq_mul] at h
-  rw [Set.ncard_eq_toFinset_card', ← SimpleGraph.edgeFinset]
-  omega
-
-/-- Cycles are connected. -/
-theorem Section1.connected_cycleGraph (hk : 3 ≤ k) : (SimpleGraph.cycleGraph k).Connected := by
-  obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
-  exact SimpleGraph.connected_cycleGraph_add_one
-
 /-- **Section 1** (`s1:balanced-cycle`). Cycles are balanced. -/
 theorem isBalanced_cycleGraph (hk : 3 ≤ k) : IsBalanced (SimpleGraph.cycleGraph k) :=
   isBalanced_of_connected (connected_cycleGraph hk) (ncard_edgeSet_cycleGraph hk)

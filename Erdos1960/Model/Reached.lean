@@ -387,48 +387,6 @@ theorem exp_le_exploreMean (hp : 0 ≤ p) (hp1 : p ≤ 1) {θ s : ℝ} {n : ℕ}
             have := mem_range.1 hj
             omega
 
-/-- The mean value of `T` is at most `a / δ` when an active point has at most `1 - δ` new neighbours
-in the mean. -/
-theorem exploreMean_id_le (hp : 0 ≤ p) (hp1 : p ≤ 1) {δ : ℝ} (hδ : 0 < δ) {n : ℕ}
-    (h : p * n ≤ 1 - δ) {m a : ℕ} (ham : a ≤ m) (hmn : m ≤ n) (c : ℝ) :
-    exploreMean p m a (fun t => t + c) ≤ a / δ + c := by
-  induction m generalizing a c with
-  | zero =>
-    obtain rfl : a = 0 := by omega
-    simp [exploreMean_zero]
-  | succ m ih =>
-    cases a with
-    | zero => simp [exploreMean_zero]
-    | succ a =>
-      have hf : (fun t : ℕ => ((t + 1 : ℕ) : ℝ) + c) = fun t : ℕ => (t : ℝ) + (c + 1) := by
-        funext t; push_cast; ring
-      rw [exploreMean_succ, hf]
-      calc ∑ j ∈ range (m - a + 1), ((m - a).choose j * p ^ j * (1 - p) ^ (m - a - j)) *
-            exploreMean p m (a + j) (fun t => t + (c + 1))
-          ≤ ∑ j ∈ range (m - a + 1), ((m - a).choose j * p ^ j * (1 - p) ^ (m - a - j)) *
-            (((a + j : ℕ) : ℝ) / δ + (c + 1)) := by
-            refine sum_le_sum fun j hj => mul_le_mul_of_nonneg_left ?_ (weight_nonneg hp hp1 _ _)
-            refine ih ?_ (by omega) _
-            have := mem_range.1 hj
-            omega
-        _ = (a / δ + (c + 1)) * ∑ j ∈ range (m - a + 1),
-              ((m - a).choose j * p ^ j * (1 - p) ^ (m - a - j) : ℝ) +
-            1 / δ * ∑ j ∈ range (m - a + 1),
-              ((m - a).choose j * p ^ j * (1 - p) ^ (m - a - j)) * (j : ℝ) := by
-            rw [mul_sum, mul_sum, ← sum_add_distrib]
-            refine sum_congr rfl fun j _ => ?_
-            push_cast; ring
-        _ = (a + (m - a : ℕ) * p + δ) / δ + c := by
-            rw [sum_binomial, sum_mul_binomial]
-            field_simp
-            ring
-        _ ≤ ((a + 1 : ℕ) : ℝ) / δ + c := by
-            have h1 : ((m - a : ℕ) : ℝ) ≤ n := by exact_mod_cast (by omega : m - a ≤ n)
-            have h2 : ((m - a : ℕ) : ℝ) * p ≤ p * n := by nlinarith
-            gcongr
-            push_cast
-            linarith
-
 /-- The quadratic potential: the mean value of `p T (T - 1) / 2 - (p m - 1) T` is at most `a`. -/
 theorem exploreMean_sq_le (hp : 0 ≤ p) (hp1 : p ≤ 1) {m a : ℕ} (ham : a ≤ m) (c : ℝ) :
     exploreMean p m a (fun t => p * (t * (t - 1)) / 2 - (p * m - 1) * t + c) ≤ a + c := by

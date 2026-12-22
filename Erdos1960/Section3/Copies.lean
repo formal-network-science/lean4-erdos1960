@@ -164,9 +164,6 @@ theorem inComplete_injective {V : Type*} {G : SimpleGraph V} :
     (congrArg (fun S : (⊤ : SimpleGraph V).Subgraph => S.verts) h)
     (congrArg (fun S : (⊤ : SimpleGraph V).Subgraph => S.Adj) h)
 
-theorem inComplete_coe {V : Type*} {G : SimpleGraph V} (H : G.Subgraph) :
-    (inComplete H).coe = H.coe := rfl
-
 theorem edgeSet_inComplete {V : Type*} {G : SimpleGraph V} (H : G.Subgraph) :
     (inComplete H).edgeSet = H.edgeSet := by
   ext e
@@ -273,10 +270,6 @@ theorem mean_ncard_type (P : ∀ {V : Type}, SimpleGraph V → Prop)
     have φ := SimpleGraph.Iso.comap e S.coe
     rw [← ncard_edgeSet_coe, ← ncard_edgeSet_eq_of_iso φ, hl (hP φ.symm hS)]
 
-theorem connected_cycleGraph (hk : 3 ≤ k) : (SimpleGraph.cycleGraph k).Connected := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  exact SimpleGraph.connected_cycleGraph_add_one
-
 /-- In a cycle every point has two neighbours. -/
 theorem ncard_neighborSet_cycleGraph (hk : 3 ≤ k) (v : Fin k) :
     ((SimpleGraph.cycleGraph k).neighborSet v).ncard = 2 := by
@@ -284,15 +277,5 @@ theorem ncard_neighborSet_cycleGraph (hk : 3 ≤ k) (v : Fin k) :
   rw [← SimpleGraph.cycleGraph_degree_three_le (v := v), Set.ncard_eq_toFinset_card',
     ← SimpleGraph.card_neighborFinset_eq_degree]
   rfl
-
-/-- A cycle of order `k ≥ 3` has `k` edges. -/
-theorem ncard_edgeSet_cycleGraph (hk : 3 ≤ k) : (SimpleGraph.cycleGraph k).edgeSet.ncard = k := by
-  classical
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
-  have h := (SimpleGraph.cycleGraph (m + 3)).sum_degrees_eq_twice_card_edges
-  simp only [SimpleGraph.cycleGraph_degree_three_le, sum_const, card_univ, Fintype.card_fin,
-    smul_eq_mul] at h
-  rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
-  omega
 
 end Erdos1960

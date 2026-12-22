@@ -88,7 +88,7 @@ theorem equation5_7 (hc : 0 < c) (hc' : c < 1 / 2)
       (𝓝 (√(1 - 2 * c) * Real.exp (c + c ^ 2))) := by
   rw [← exp_neg_limit hc']
   set l := 1 / 2 * Real.log (1 / (1 - 2 * c)) - c - c ^ 2 with hl
-  have hadm := ShortCycles.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hA := tendsto_sum_pow_div hc hc'
   have hA' : Tendsto (fun A : ℕ => Real.exp (-∑ k ∈ Icc 3 A, (2 * c) ^ k / (2 * k : ℝ))) atTop
       (𝓝 (Real.exp (-l))) := (Real.continuous_exp.tendsto _).comp hA.neg
@@ -155,7 +155,7 @@ tends to `0`: it is at most the probability for `N ~ c' n` with `c' < 1/2`, whos
 private theorem tendsto_prob_isAcyclic_zero (hc : 1 / 2 ≤ c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) fun G => G.IsAcyclic) atTop (𝓝 0) := by
-  have hadm := ShortCycles.admissible_of_tendsto hN
+  have hadm := admissible_of_tendsto_div hN
   have hcont : Tendsto (fun x : ℝ => √(1 - 2 * x) * Real.exp (x + x ^ 2)) (𝓝[<] (1 / 2)) (𝓝 0) := by
     have h1 : Continuous fun x : ℝ => √(1 - 2 * x) * Real.exp (x + x ^ 2) := by fun_prop
     have h2 := h1.tendsto (1 / 2)
@@ -197,7 +197,7 @@ theorem theorem5b (hc : 0 < c) (hc' : c ≤ 1 / 2)
       norm_num at this ⊢
       exact this
   refine (h1.const_sub 1).congr' ?_
-  filter_upwards [ShortCycles.admissible_of_tendsto hN] with n hn
+  filter_upwards [admissible_of_tendsto_div hN] with n hn
   exact (prob_not hn _).symm
 
 /-- **Theorem 5b** (`thm:5b:almost-sure`). For `c = 1/2` it is almost sure that `Γ_{n,N(n)}`

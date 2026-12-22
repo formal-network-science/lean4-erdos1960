@@ -54,12 +54,6 @@ theorem descFactorial_isEquivalent (m : ℕ) :
   filter_upwards [eventually_ge_atTop m] with n hn
   rw [Real.cast_descFactorial_eq_exp hn]
 
-theorem tendsto_choose_two : Tendsto (fun n : ℕ => n.choose 2) atTop atTop := by
-  refine tendsto_atTop_mono' _ ?_ (tendsto_sub_atTop_nat 1)
-  filter_upwards [eventually_ge_atTop 2] with n hn
-  rw [Nat.choose_two_right, Nat.le_div_iff_mul_le two_pos, mul_comm]
-  exact Nat.mul_le_mul_right _ hn
-
 /-- `N / binom(n, 2) ~ 2N / n²`. -/
 theorem div_choose_two_isEquivalent (N : ℕ → ℕ) :
     (fun n => (N n : ℝ) / n.choose 2) ~[atTop] fun n : ℕ => 2 * N n / (n : ℝ) ^ 2 := by
@@ -75,15 +69,6 @@ theorem div_choose_two_isEquivalent (N : ℕ → ℕ) :
   have h4 : (n : ℝ) ≠ 0 := by linarith
   rw [Nat.cast_choose_two]
   field_simp
-
-/-- The probability that `Γ_{n,N}` contains `m` given edges, as a quotient of falling
-factorials. -/
-theorem edgeProb_eq_descFactorial {n N : ℕ} (h : N ≤ n.choose 2) (m : ℕ) :
-    edgeProb n N m = (N.descFactorial m : ℝ) / (n.choose 2).descFactorial m := by
-  by_cases hm : m ≤ N
-  · rw [edgeProb_eq hm h, Real.cast_descFactorial_eq_exp hm,
-      Real.cast_descFactorial_eq_exp (hm.trans h), Real.exp_sub, div_pow, mul_div_mul_comm]
-  · rw [edgeProb, ite_eq_right hm, Nat.descFactorial_of_lt (not_le.1 hm), Nat.cast_zero, zero_div]
 
 /-- `a^m (1 - m²/2a) ≤ a (a - 1) ⋯ (a - m + 1)`. -/
 theorem le_descFactorial {a : ℕ} (ha : 0 < a) (m : ℕ) :
@@ -125,20 +110,6 @@ theorem descFactorial_le_mul_pow {a m : ℕ} (ha : 1 ≤ a) (hm : 1 ≤ m) :
   rw [add_sub_cancel_right]
   gcongr
   exact_mod_cast Nat.descFactorial_le_pow a m
-
-/-- The probability that `Γ_{n,N}` contains `m` given edges is asymptotically `(2N / n²)^m`, when
-`N` tends to infinity. -/
-theorem edgeProb_isEquivalent (hN : Admissible N) (hinf : Tendsto N atTop atTop) (m : ℕ) :
-    (fun n => edgeProb n (N n) m) ~[atTop] fun n => (2 * N n / (n : ℝ) ^ 2) ^ m := by
-  have h1 : Tendsto (fun n => Real.exp (logFalling (N n) m - logFalling (n.choose 2 : ℕ) m)) atTop
-      (𝓝 1) := by
-    have := (tendsto_logFalling hinf m).sub (tendsto_logFalling tendsto_choose_two m)
-    rw [sub_zero] at this
-    exact tendsto_exp_one this
-  refine (EventuallyEq.isEquivalent ?_).trans ((isEquivalent_mul_of_tendsto_one
-    (fun n => ((N n : ℝ) / n.choose 2) ^ m) h1).trans ((div_choose_two_isEquivalent N).pow m))
-  filter_upwards [hN, hinf.eventually_ge_atTop m] with n h2 h3
-  exact edgeProb_eq h3 h2
 
 /-- The probability that given subgraphs with `v` points and `e` edges are isolated is
 asymptotically `(2N / n²)^e e^{-2Nv/n}`, when `N` tends to infinity and `N = O(n)`. -/
@@ -231,18 +202,6 @@ theorem isoProb_isEquivalent (hinf : Tendsto N atTop atTop)
     (isEquivalent_mul_of_tendsto_one _ h1)
 
 /-! ### Numbers of edges of the order of magnitude `n` -/
-
-/-- `N(n) ~ cn` edges are, from some point on, not more than the number of pairs. -/
-theorem admissible_of_tendsto_div {c : ℝ} (h : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
-    Admissible N := by
-  have h1 : ∀ᶠ n : ℕ in atTop, 2 * (c + 1) + 1 ≤ (n : ℝ) :=
-    tendsto_natCast_atTop_atTop.eventually_ge_atTop _
-  filter_upwards [h.eventually_le_const (lt_add_one c), h1, eventually_gt_atTop 0] with n h2 h3 h4
-  have hn : (0 : ℝ) < n := by exact_mod_cast h4
-  rw [div_le_iff₀ hn] at h2
-  have h5 : (N n : ℝ) ≤ n.choose 2 := by
-    rw [Nat.cast_choose_two]; nlinarith
-  exact_mod_cast h5
 
 theorem isBigO_of_tendsto_div {c : ℝ} (h : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ) :=

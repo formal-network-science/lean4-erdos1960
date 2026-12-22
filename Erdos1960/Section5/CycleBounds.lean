@@ -23,9 +23,6 @@ theorem mean_cycleCount_eq (hk : 3 ≤ k) :
     mean n N (fun G => (cycleCount k G : ℝ)) = n.descFactorial k / (2 * k) * edgeProb n N k := by
   rw [mean_cycleCount hk, half_choose_mul_factorial (by omega)]
 
-theorem edgeProb_nonneg (n N m : ℕ) : 0 ≤ edgeProb n N m := by
-  unfold edgeProb; split_ifs <;> positivity
-
 /-- `M(γ_k) ≤ (n / (n - 1)) (2N/n)^k / 2k`. -/
 theorem mean_cycleCount_le (hk : 3 ≤ k) (hn : 2 ≤ n) (h : N ≤ n.choose 2) :
     mean n N (fun G => (cycleCount k G : ℝ)) ≤

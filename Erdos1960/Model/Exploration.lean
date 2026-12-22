@@ -109,59 +109,6 @@ private theorem le_one_of_mul_le (hn : 48 ≤ n) (hl1 : l ≤ 1 / 16)
   have hn' : (48 : ℝ) ≤ n := by exact_mod_cast hn
   nlinarith
 
-/-- With independent edges of probability `p ≤ (1 + λ) / n`, at least `x` points are found from one
-point with a probability of at most `6 / √x`, as long as `λ √x ≤ 1/3`. -/
-theorem exploreMean_tail_le (hp : 0 ≤ p) (hn : 48 ≤ n) (hl : 0 ≤ l) (hl1 : l ≤ 1 / 16)
-    (hpn : p * n ≤ 1 + l) {x : ℝ} (hx : 1 ≤ x) (hlx : l * √x ≤ 1 / 3) :
-    exploreMean p n 1 (fun t => if x ≤ t then 1 else 0) ≤ 6 / √x := by
-  have hp1 : p ≤ 1 := le_one_of_mul_le hn hl1 hpn
-  have hx0 : 0 < x := by linarith
-  have hsx : 0 < √x := Real.sqrt_pos.2 hx0
-  have hsq : √x ^ 2 = x := Real.sq_sqrt hx0.le
-  by_cases h32 : x < 32
-  · refine (exploreMean_mono hp hp1 _ _ (g := fun _ => 1) fun t => by split_ifs <;> norm_num).trans
-      ?_
-    rw [exploreMean_const, one_le_div hsx]
-    nlinarith
-  push Not at h32
-  set z := √x with hz
-  have h8 : √8 ^ 2 = 8 := Real.sq_sqrt (by norm_num)
-  have h8' : 0 < √8 := Real.sqrt_pos.2 (by norm_num)
-  have h83 : √8 ≤ 3 := by nlinarith
-  have h82 : 8 / 3 ≤ √8 := by nlinarith
-  set θ := √8 / z with hθ
-  have hθ0 : 0 < θ := by positivity
-  have hθs : θ ^ 2 / 8 = 1 / x := by rw [hθ, div_pow, h8, hsq]; field_simp
-  have hθ1 : θ ≤ 1 / 2 := by
-    rw [hθ, div_le_iff₀ hsx]
-    nlinarith
-  have hlθ : l ≤ θ / 8 := by
-    rw [hθ, div_div, le_div_iff₀ (by positivity)]
-    nlinarith
-  have key := exp_le_exploreMean hp hp1 (exp_le_pow hp hn hl hpn hθ0.le hθ1 hlθ) (m := n) (a := 1)
-    (by omega) (by omega) zero_le_one
-  have h1 : exploreMean p n 1 (fun t => 1 / 2 * (if x ≤ t then 1 else 0) +
-      1 * Real.exp (-(θ ^ 2 / 8 * t))) ≤ 1 := by
-    refine (exploreMean_mono hp hp1 _ _ (g := fun _ => 1) fun t => ?_).trans
-      (exploreMean_const _ _ _ _).le
-    rw [hθs]
-    split_ifs with h
-    · have := one_half_le_one_sub_exp_neg (y := 1 / x * t) (by
-        rw [one_div, inv_mul_eq_div]; exact (one_le_div hx0).2 h)
-      linarith
-    · have : Real.exp (-(1 / x * t)) ≤ 1 := Real.exp_le_one_iff.2 (by
-        have : (0 : ℝ) ≤ 1 / x * t := by positivity
-        linarith)
-      linarith
-  rw [exploreMean_add, exploreMean_const_mul] at h1
-  have h2 := Real.add_one_le_exp (-(θ * (1 : ℕ)))
-  rw [one_mul] at key
-  push_cast at h2 key
-  have h3 : exploreMean p n 1 (fun t => if x ≤ t then 1 else 0) ≤ 2 * θ := by linarith
-  refine h3.trans ?_
-  rw [hθ, mul_div_assoc', div_le_div_iff_of_pos_right hsx]
-  linarith
-
 /-- With independent edges of probability `p = (1 + λ) / n`, the mean number of the points that are
 found from one point is at most `256 λ² n + 1 / (2 λ)`, if `λ` is not small against `n^{-1/3}`. -/
 theorem exploreMean_id_le_critical (hn : 48 ≤ n) (hl : 0 < l) (hl1 : l ≤ 1 / 16)
@@ -336,89 +283,6 @@ private theorem exists_window (a : ℝ) : ∃ c : ℝ, 4 ≤ c ∧ ∃ n₀ : �
     have h4 : c * r ^ 2 = 2 * (|a| * r ^ 2) + 4 * r ^ 2 := by rw [hc]; ring
     nlinarith
 
-open Classical in
-private theorem ncard_eq_sum {n : ℕ} (x : ℝ) (G : SimpleGraph (Fin n)) :
-    ({v : Fin n | x ≤ (G.connectedComponentMk v).supp.ncard}.ncard : ℝ) =
-      ∑ v, if x ≤ ((G.connectedComponentMk v).supp.ncard : ℝ) then (1 : ℝ) else 0 := by
-  rw [sum_boole, Set.ncard_eq_toFinset_card']
-  congr 2
-  ext v
-  simp
-
-/-- For `N ≤ n/2 + O(n^{2/3})` the mean number of points in components of size at least `x` is
-`O(n / √x + n^{2/3})`. -/
-theorem mean_points_large_le (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →
-    (N : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ) → ∀ x : ℝ, 1 ≤ x →
-      mean n N (fun G => ({v : Fin n | x ≤ (G.connectedComponentMk v).supp.ncard}.ncard : ℝ)) ≤
-        C * (n / √x + (n : ℝ) ^ (2 / 3 : ℝ)) := by
-  classical
-  obtain ⟨c, hc, n₀, h⟩ := exists_window a
-  have hc0 : 0 < c := by linarith
-  refine ⟨max n₀ (36 * c), lt_max_of_lt_right (by positivity), fun n N hn hNM hN x hx => ?_⟩
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hx0 : 0 < x := by linarith
-  have hR0 : 0 ≤ (n : ℝ) / √x := by positivity
-  have hR1 : 1 ≤ (n : ℝ) ^ (2 / 3 : ℝ) := Real.one_le_rpow hn1 (by norm_num)
-  have hcard : mean n N (fun G => ({v : Fin n | x ≤ (G.connectedComponentMk v).supp.ncard}.ncard :
-      ℝ)) ≤ n := by
-    refine (mean_mono (Y := fun _ => (n : ℝ)) fun G _ => ?_).trans (mean_const hNM _).le
-    have := Set.ncard_le_ncard (Set.subset_univ
-      {v : Fin n | x ≤ (G.connectedComponentMk v).supp.ncard})
-    rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-    exact_mod_cast this
-  rcases lt_or_ge n n₀ with hlt | hge
-  · refine hcard.trans ?_
-    have h1 : (n : ℝ) ≤ n₀ := by exact_mod_cast hlt.le
-    calc (n : ℝ) ≤ max (n₀ : ℝ) (36 * c) * 1 := by rw [mul_one]; exact h1.trans (le_max_left _ _)
-      _ ≤ _ := by gcongr; linarith
-  obtain ⟨p, l, d, r, hr, hr0, hr3, hl, hp, hp1, hpn, hl0, hl1, h48, hd, hd2, hNd⟩ := h n N hge hN
-  have hr2 : (n : ℝ) ^ (2 / 3 : ℝ) = r ^ 2 := by
-    rw [hr, ← Real.rpow_natCast, ← Real.rpow_mul hn0.le]; norm_num
-  have h1 : mean n N (fun G => ({v : Fin n | x ≤ (G.connectedComponentMk v).supp.ncard}.ncard :
-      ℝ)) ≤ 2 * (n * exploreMean p n 1 fun t => if x ≤ (t : ℝ) then 1 else 0) := by
-    simp only [ncard_eq_sum]
-    refine mean_sum_component_le hn hp hp1 hd hd2 hNd (g := fun t => if x ≤ (t : ℝ) then 1 else 0)
-      (fun t => by split_ifs <;> norm_num) fun s t hst => ?_
-    have hst : (s : ℝ) ≤ t := by exact_mod_cast hst
-    by_cases h1 : x ≤ (s : ℝ)
-    · simp [h1, h1.trans hst]
-    · simp only [h1, ite_false]; split_ifs <;> norm_num
-  have h2 : exploreMean p n 1 (fun t => if x ≤ (t : ℝ) then 1 else 0) ≤ 6 / √x + 18 * l := by
-    by_cases hlx : l * √x ≤ 1 / 3
-    · have := exploreMean_tail_le hp h48 hl0.le hl1 hpn.le hx hlx
-      linarith
-    · push Not at hlx
-      have hy : (1 : ℝ) ≤ (1 / (3 * l)) ^ 2 := by
-        refine one_le_pow₀ ?_
-        rw [one_le_div (by positivity)]; linarith
-      have hsy : √((1 / (3 * l)) ^ 2) = 1 / (3 * l) := Real.sqrt_sq (by positivity)
-      have hxy : (1 / (3 * l)) ^ 2 ≤ x := by
-        rw [← Real.sq_sqrt hx0.le]
-        refine pow_le_pow_left₀ (by positivity) ?_ 2
-        rw [div_le_iff₀ (by positivity)]
-        linarith
-      have h3 := exploreMean_tail_le hp h48 hl0.le hl1 hpn.le hy (by
-        rw [hsy]; field_simp; norm_num)
-      rw [hsy] at h3
-      have h4 : exploreMean p n 1 (fun t => if x ≤ (t : ℝ) then 1 else 0) ≤
-          exploreMean p n 1 fun t => if (1 / (3 * l)) ^ 2 ≤ (t : ℝ) then 1 else 0 := by
-        refine exploreMean_mono hp hp1 _ _ fun t => ?_
-        by_cases h : x ≤ (t : ℝ)
-        · rw [ite_eq_left h, ite_eq_left (hxy.trans h)]
-        · simp only [h, ite_false]; split_ifs <;> norm_num
-      have h5 : 6 / (1 / (3 * l)) = 18 * l := by field_simp; norm_num
-      have h6 : 0 ≤ 6 / √x := by positivity
-      linarith
-  have h3 : (n : ℝ) * l = c * r ^ 2 := by rw [hl, ← hr3]; field_simp
-  calc mean n N (fun G => ({v : Fin n | x ≤ (G.connectedComponentMk v).supp.ncard}.ncard : ℝ))
-      ≤ 2 * (n * (6 / √x + 18 * l)) := h1.trans (by gcongr)
-    _ = 12 * (n / √x) + 36 * (n * l) := by ring
-    _ = 12 * (n / √x) + 36 * c * (n : ℝ) ^ (2 / 3 : ℝ) := by rw [h3, hr2]; ring
-    _ ≤ 36 * c * (n / √x) + 36 * c * (n : ℝ) ^ (2 / 3 : ℝ) := by gcongr; linarith
-    _ = 36 * c * (n / √x + (n : ℝ) ^ (2 / 3 : ℝ)) := by ring
-    _ ≤ _ := by gcongr; exact le_max_right _ _
-
 /-- For `N ≤ n/2 + O(n^{2/3})` the mean value of the sum of the squares of the sizes of the
 components, `∑_v |C(v)|`, is `O(n^{4/3})`. -/
 theorem mean_sum_componentSize_le (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →
@@ -463,55 +327,6 @@ theorem mean_sum_componentSize_le (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N : �
           zero_le_two
         rw [h3]; gcongr
     _ = 2 * (256 * c ^ 2 + 1) * (n : ℝ) ^ (4 / 3 : ℝ) := by rw [hr4, ← hr3]; ring
-    _ ≤ _ := by gcongr; exact le_max_right _ _
-
-/-- For `N / n` below a number less than `1/2` the mean value of `∑_v |C(v)|` is `O(n)`. -/
-theorem mean_sum_componentSize_le_subcritical {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, 0 < C ∧
-    ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 → (N : ℝ) ≤ b * n →
-      mean n N (fun G => ∑ v, ((G.connectedComponentMk v).supp.ncard : ℝ)) ≤ C * n := by
-  set b' := max b 0 with hb'
-  have hb0 : 0 ≤ b' := le_max_right _ _
-  have hb1 : b' < 1 / 2 := max_lt hb (by norm_num)
-  set δ := (1 - 2 * b') / 2 with hδ
-  have hδ0 : 0 < δ := by rw [hδ]; linarith
-  have hδ1 : δ ≤ 1 / 2 := by rw [hδ]; linarith
-  set n₀ := ⌈16 / δ ^ 2⌉₊ with hn₀
-  refine ⟨max n₀ (2 / δ), lt_max_of_lt_right (by positivity), fun n N hn hNM hN => ?_⟩
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  rcases lt_or_ge n n₀ with hlt | hge
-  · have h1 : (n : ℝ) ≤ n₀ := by exact_mod_cast hlt.le
-    have h2 : mean n N (fun G => ∑ v, ((G.connectedComponentMk v).supp.ncard : ℝ)) ≤ n * n := by
-      refine (mean_mono (Y := fun _ => (n * n : ℝ)) fun G _ => ?_).trans (mean_const hNM _).le
-      refine (sum_le_card_nsmul univ _ (n : ℝ) fun v _ => ?_).trans (by simp)
-      have := Set.ncard_le_ncard (Set.subset_univ (G.connectedComponentMk v).supp)
-      rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-      exact_mod_cast this
-    refine h2.trans ?_
-    gcongr
-    exact h1.trans (le_max_left _ _)
-  have h16 : 16 / δ ^ 2 ≤ n := (Nat.le_ceil _).trans (by exact_mod_cast hge)
-  have h16' : 16 ≤ n * δ ^ 2 := by rwa [div_le_iff₀ (by positivity)] at h16
-  have hnδ : 32 ≤ n * δ := by nlinarith
-  have hM : ((n.choose 2 : ℕ) : ℝ) * ((1 - δ) / n) = (n - 1) / 2 * (1 - δ) := by
-    rw [Nat.cast_choose_two ℝ]; field_simp
-  have hp0 : 0 ≤ (1 - δ) / n := div_nonneg (by linarith) hn0.le
-  have hp1 : (1 - δ) / n ≤ 1 := by
-    rw [div_le_one hn0]
-    have : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have h1 := mean_sum_component_le (N := N) hn hp0 hp1 (d := n * δ / 4) (by positivity) (by
-      rw [hM]; nlinarith) (by
-      rw [hM]
-      have h3 : (N : ℝ) ≤ b' * n := hN.trans (by gcongr; exact le_max_left _ _)
-      have h4 : b' = (1 - 2 * δ) / 2 := by rw [hδ]; ring
-      rw [h4] at h3
-      nlinarith) (g := fun t => (t : ℝ)) (fun t => Nat.cast_nonneg t) Nat.mono_cast
-  have h2 := exploreMean_id_le hp0 hp1 hδ0 (n := n) (by rw [div_mul_cancel₀ _ hn0.ne']) (m := n)
-    (a := 1) hn le_rfl 0
-  simp only [add_zero, Nat.cast_one] at h2
-  calc _ ≤ 2 * (n * exploreMean ((1 - δ) / n) n 1 fun t => (t : ℝ)) := h1
-    _ ≤ 2 * (n * (1 / δ)) := by gcongr
-    _ = 2 / δ * n := by ring
     _ ≤ _ := by gcongr; exact le_max_right _ _
 
 /-- For `N ≤ n/2 + O(n^{2/3})` no component is larger than `ω_n n^{2/3}`, with probability tending

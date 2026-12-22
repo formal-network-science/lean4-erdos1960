@@ -21,64 +21,6 @@ variable {n N : ℕ}
 
 /-! ### The probability that given edges are contained -/
 
-/-- The probability that given edges are contained is nonnegative. -/
-theorem edgeProb_nonneg (n N m : ℕ) : 0 ≤ edgeProb n N m := by
-  unfold edgeProb; split_ifs <;> positivity
-
-/-- The probability is `1` when no edge is prescribed. -/
-theorem edgeProb_zero (h : N ≤ n.choose 2) : edgeProb n N 0 = 1 := by
-  have : ((n.choose 2).choose N : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
-  simp [edgeProb, this]
-
-/-- One more edge. -/
-theorem edgeProb_succ (h : N ≤ n.choose 2) (m : ℕ) : edgeProb n N (m + 1) =
-    edgeProb n N m * (((N - m : ℕ) : ℝ) / ((n.choose 2 - m : ℕ) : ℝ)) := by
-  rcases Nat.lt_or_ge m N with hm | hm
-  · rw [edgeProb, edgeProb, ite_eq_left (by omega : m + 1 ≤ N), ite_eq_left hm.le]
-    have key : ((n.choose 2 - m : ℕ) : ℝ) *
-        ((n.choose 2 - (m + 1)).choose (N - (m + 1)) : ℝ) =
-        ((N - m : ℕ) : ℝ) * ((n.choose 2 - m).choose (N - m) : ℝ) := by
-      have := Nat.add_one_mul_choose_eq (n.choose 2 - (m + 1)) (N - (m + 1))
-      rw [show n.choose 2 - (m + 1) + 1 = n.choose 2 - m by omega,
-        show N - (m + 1) + 1 = N - m by omega] at this
-      rw [mul_comm ((N - m : ℕ) : ℝ)]
-      exact_mod_cast this
-    have h1 : ((n.choose 2 - m : ℕ) : ℝ) ≠ 0 := by
-      exact_mod_cast (by omega : n.choose 2 - m ≠ 0)
-    have h2 : ((n.choose 2).choose N : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
-    field_simp
-    linarith
-  · rw [edgeProb, ite_eq_right (by omega), Nat.sub_eq_zero_of_le hm]
-    simp
-
-private theorem ratio_anti (h : N ≤ n.choose 2) {a b : ℕ} (hab : a ≤ b) :
-    ((N - b : ℕ) : ℝ) / ((n.choose 2 - b : ℕ) : ℝ) ≤
-      ((N - a : ℕ) : ℝ) / ((n.choose 2 - a : ℕ) : ℝ) := by
-  rcases Nat.lt_or_ge b N with hb | hb
-  · have h1 : (0 : ℝ) < ((n.choose 2 - b : ℕ) : ℝ) := by
-      exact_mod_cast (by omega : 0 < n.choose 2 - b)
-    have h2 : (0 : ℝ) < ((n.choose 2 - a : ℕ) : ℝ) := by
-      exact_mod_cast (by omega : 0 < n.choose 2 - a)
-    rw [div_le_div_iff₀ h1 h2, Nat.cast_sub hb.le, Nat.cast_sub (hb.le.trans h),
-      Nat.cast_sub (hab.trans hb.le), Nat.cast_sub ((hab.trans hb.le).trans h)]
-    have h3 : (a : ℝ) ≤ b := by exact_mod_cast hab
-    have h4 : (N : ℝ) ≤ n.choose 2 := by exact_mod_cast h
-    nlinarith
-  · rw [Nat.sub_eq_zero_of_le hb]
-    simp only [Nat.cast_zero, zero_div]
-    positivity
-
-/-- The probability that two disjoint sets of edges are both contained is at most the product of the
-probabilities of the two sets. -/
-theorem edgeProb_add_le (h : N ≤ n.choose 2) (a b : ℕ) :
-    edgeProb n N (a + b) ≤ edgeProb n N a * edgeProb n N b := by
-  induction b with
-  | zero => rw [add_zero, edgeProb_zero h, mul_one]
-  | succ b ih =>
-    rw [← add_assoc, edgeProb_succ h, edgeProb_succ h, ← mul_assoc]
-    exact mul_le_mul ih (ratio_anti h (Nat.le_add_left b a)) (by positivity)
-      (mul_nonneg (edgeProb_nonneg _ _ _) (edgeProb_nonneg _ _ _))
-
 /-- The probability that all sets of a family of disjoint sets of edges are contained is at most the
 product of their probabilities. -/
 theorem edgeProb_sum_le (h : N ≤ n.choose 2) {ι : Type*} (T : Finset ι) (f : ι → ℕ) :
