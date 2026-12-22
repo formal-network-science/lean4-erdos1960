@@ -414,7 +414,7 @@ theorem greatestTree_eq_greatestComponent (hc : 0 < c) (hc' : c < 1 / 2)
   have hα := alpha_pos hc hc'.ne
   have hsq : Tendsto (fun n : ℕ => √(Real.log n)) atTop atTop :=
     Real.tendsto_sqrt_atTop.comp tendsto_log_nat_atTop
-  have h1 := theorem4c hc hc' hN hsq
+  have h1 := theorem4c hc' hN hsq
   have h2 := theorem7a_lower hc hc'.ne hN hsq
   have hT := tendsto_treeSize_add_div hα.ne' (tendsto_alpha_ratio hc hN)
     (isLittleO_zero (fun n : ℕ => Real.log n) atTop)

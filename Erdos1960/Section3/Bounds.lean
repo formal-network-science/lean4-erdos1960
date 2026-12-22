@@ -118,7 +118,7 @@ theorem mean_componentCount_le_tree (b : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N k
       Nat.cast_sub (by omega : 2 ≤ k)]
     congr 2
     push_cast; ring
-  rw [mean_componentCount hk h, show isolatedProb n N k = isoProb n N k k from rfl,
+  rw [mean_componentCount, show isolatedProb n N k = isoProb n N k k from rfl,
     isoProb_eq_tree (by omega) hN h, mean_treeCount (by omega : 1 ≤ k)]
   have h3 := isoProb_nonneg n (N - 1) k (k - 1)
   calc (n.choose k : ℝ) * theta k * ((N : ℝ) / (n.choose 2 - N + 1) * isoProb n (N - 1) k (k - 1))
@@ -129,7 +129,7 @@ theorem mean_componentCount_le_tree (b : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N k
 /-- There is no component with `k ≥ 3` points and `k` edges when there is no edge. -/
 theorem mean_componentCount_zero {n k : ℕ} (hk : 3 ≤ k) :
     mean n 0 (fun G => (componentCount k k G : ℝ)) = 0 := by
-  rw [mean_componentCount hk (Nat.zero_le _), isolatedProb, ite_eq_right (by omega), mul_zero]
+  rw [mean_componentCount, isolatedProb, ite_eq_right (by omega), mul_zero]
 
 private theorem rpow_div_rpow {k : ℕ} (hk : 3 ≤ k) :
     (k : ℝ) ^ (3 / 2 : ℝ) / (k : ℝ) ^ (5 / 2 : ℝ) = 1 / k := by
@@ -204,7 +204,7 @@ theorem mean_componentCount_le_pow {a b : ℝ} (hab : b < 1 / 2 ∨ 1 / 2 < a) :
         _ = C * D / k * ϱ ^ k := by rw [rpow_div_rpow hk]; ring
     linarith
   · rcases lt_or_ge n k with hnk | hnk
-    · rw [mean_componentCount hk h, Nat.choose_eq_zero_of_lt hnk]
+    · rw [mean_componentCount, Nat.choose_eq_zero_of_lt hnk]
       simp only [Nat.cast_zero, zero_mul]
       positivity
     · have h1 : 1 ≤ ϱ ^ k / ϱ ^ n₀ := by

@@ -90,7 +90,7 @@ end Star
 
 /-- **Section 10** (`thm:10:exact`). The probability that a given point is connected with exactly
 `r` others. -/
-theorem prob_deg_eq {n N r : ℕ} (h : N ≤ n.choose 2) (hr : r ≤ N) (v : Fin n) :
+theorem prob_deg_eq {n N r : ℕ} (hr : r ≤ N) (v : Fin n) :
     prob n N (fun G => deg G v = r) =
       (n - 1).choose r * (((n - 1).choose 2).choose (N - r) : ℝ) / (n.choose 2).choose N := by
   classical
@@ -111,7 +111,7 @@ order `r + 1` is a star of `Γ_{n,N}` and its centre has no other edge, for the
 `binom(n - 1, r)` stars. -/
 theorem prob_deg_eq_isoProb {n N r : ℕ} (h : N ≤ n.choose 2) (hr : r ≤ N) (v : Fin n) :
     prob n N (fun G => deg G v = r) = (n - 1).choose r * isoProb n N 1 r := by
-  rw [prob_deg_eq h hr, isoProb, ite_eq_left hr, mul_div_assoc]
+  rw [prob_deg_eq hr, isoProb, ite_eq_left hr, mul_div_assoc]
 
 /-! ### The approximation by the Poisson law -/
 
@@ -318,7 +318,7 @@ theorem prob_deg_asymptotic (hN : Tendsto N atTop atTop)
   filter_upwards [(Metric.tendsto_nhds.1
     ((isEquivalent_iff_tendsto_one h0).1 (deg_isEquivalent hN hN' r))) ε hε,
     admissible_of_isLittleO hN', hN.eventually_ge_atTop r] with n h1 h2 h3 v
-  rw [prob_deg_eq h2 h3]
+  rw [prob_deg_eq h3]
   exact h1
 
 /-- **Theorem 10** (`thm:10:poisson`), (10.3). For `N(n) ~ cn` with `c > 0`, the degree of any given

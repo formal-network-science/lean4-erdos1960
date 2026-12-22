@@ -448,7 +448,7 @@ private theorem tendsto_prob_not_isTree (hc : 0 < c) (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C : G.ConnectedComponent,
       ω n < C.supp.ncard ∧ ¬ (G.induce C.supp).IsTree) atTop (𝓝 0) := by
-  have h1 := (theorem4c hc hc' hN hω).const_sub 1
+  have h1 := (theorem4c hc' hN hω).const_sub 1
   rw [sub_self] at h1
   refine squeeze_zero' (.of_forall fun n => prob_nonneg _) ?_ h1
   filter_upwards [admissible_of_tendsto_div hN] with n h2

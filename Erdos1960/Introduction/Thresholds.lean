@@ -119,7 +119,7 @@ theorem isThreshold_of_isSharpThreshold (h : IsSharpThreshold P A₁ A₂) : IsT
 
 /-- **Introduction** (`eq:4:convergence`). The convergence to the degenerate distribution function
 takes place for every `x ≠ 1`. -/
-theorem tendsto_of_isSharpThreshold (h : IsSharpThreshold P A₁ A₂) {x : ℝ} (hx : 0 < x)
+theorem tendsto_of_isSharpThreshold (h : IsSharpThreshold P A₁ A₂) {x : ℝ}
     (hx1 : x ≠ 1) {N : ℕ → ℕ} (hN : Admissible N)
     (hlim : Tendsto (fun n => N n / A₁ n) atTop (𝓝 x)) :
     Tendsto (fun n => prob n (N n) (P n)) atTop (𝓝 (if x ≤ 1 then 0 else 1)) := by
@@ -147,7 +147,7 @@ theorem isRegularThreshold_of_isSharpThreshold (h : IsSharpThreshold P A₁ A₂
   tendsto_one := tendsto_const_nhds.congr' (by
     filter_upwards [eventually_gt_atTop 1] with x hx using (ite_eq_right hx.not_ge).symm)
   limit x hx hc N hN hlim := by
-    refine tendsto_of_isSharpThreshold h hx (fun h1 => ?_) hN hlim
+    refine tendsto_of_isSharpThreshold h (fun h1 => ?_) hN hlim
     subst h1
     -- at `1` the limits from the two sides differ
     have h2 : Tendsto (fun x : ℝ => if x ≤ 1 then (0 : ℝ) else 1) (𝓝[>] 1) (𝓝 1) :=

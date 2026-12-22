@@ -29,7 +29,7 @@ theorem tendsto_prob_one_of_not (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (
 
 /-- **Theorem 4c** (`thm:4c`). If `N(n) / n` tends to `c`, `0 < c < 1/2`, and `ω_n` tends
 arbitrarily slowly to infinity, then `V_{n,N(n)} ≥ n - ω_n` with probability tending to `1`. -/
-theorem theorem4c (hc : 0 < c) (hc' : c < 1 / 2)
+theorem theorem4c (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ}
     (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G => (n : ℝ) - ω n ≤ treePoints G) atTop (𝓝 1) := by

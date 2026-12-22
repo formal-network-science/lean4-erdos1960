@@ -51,7 +51,7 @@ theorem equation4_1 {n N : ℕ} (h : N ≤ n.choose 2) :
     _ ≤ ∑ k ∈ Icc 3 n, prob n N (fun G => 0 < cycleCount k G) := prob_exists_le _ _
     _ ≤ _ := sum_le_sum fun k hk => by
         refine (prob_pos_le_mean _).trans ?_
-        rw [mean_cycleCount (mem_Icc.1 hk).1 h]
+        rw [mean_cycleCount (mem_Icc.1 hk).1]
         have h1 : 0 ≤ edgeProb n N k := by unfold edgeProb; split_ifs <;> positivity
         have h2 : 0 ≤ (n.choose k : ℝ) * (k - 1).factorial * edgeProb n N k := by positivity
         linarith

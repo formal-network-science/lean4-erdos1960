@@ -166,7 +166,7 @@ theorem mean_copies_eq {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B
 
 /-- **(1.2)** (`eq:1.2`), the exact value. The mean number of subgraphs from the class. -/
 theorem mean_copies {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B) {n N : ℕ}
-    (hN : l ≤ N) (h : N ≤ n.choose 2) :
+    (hN : l ≤ N) :
     mean n N (fun G => (copies B G : ℝ)) = n.choose k * labelledCount B *
       (((n.choose 2 - l).choose (N - l) : ℝ) / (n.choose 2).choose N) := by
   rw [mean_copies_eq hB, edgeProb, ite_eq_left hN, card_completeCopies]
@@ -178,7 +178,7 @@ theorem equation1_1 {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B) {
     (hN : l ≤ N) (h : N ≤ n.choose 2) :
     prob n N (ContainsSome B n) ≤ n.choose k * labelledCount B *
       (((n.choose 2 - l).choose (N - l) : ℝ) / (n.choose 2).choose N) := by
-  rw [← mean_copies hB hN h, prob_congr fun G _ => containsSome_iff_copies_pos B G]
+  rw [← mean_copies hB hN, prob_congr fun G _ => containsSome_iff_copies_pos B G]
   exact prob_pos_le_mean _
 
 /-- The probability that given edges are contained is not negative. -/
@@ -219,7 +219,7 @@ theorem equation1_1_bigO {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : Is
   refine ⟨labelledCount B * 4 ^ l, fun n N hn h => ?_⟩
   by_cases hN : l ≤ N
   · refine (equation1_1 hB hN h).trans ?_
-    rw [← mean_copies hB hN h]
+    rw [← mean_copies hB hN]
     exact mean_copies_le hk hB hn h
   · rw [prob_congr fun G _ => containsSome_iff_copies_pos B G]
     exact (prob_pos_le_mean _).trans (mean_copies_le hk hB hn h)
@@ -259,7 +259,7 @@ theorem Section1.edgeProb_isEquivalent {N : ℕ → ℕ} (hN : Admissible N)
 
 /-- **(1.2)** (`eq:1.2:asymptotic`). The mean number of subgraphs from the class is asymptotically
 `(B_{k,l} / k!) (2N)^l / n^{2l - k}`, when `N` tends to infinity. -/
-theorem equation1_2 {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : IsBalancedClass l B)
+theorem equation1_2 {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B)
     {N : ℕ → ℕ} (hN : Admissible N) (hlim : Tendsto N atTop atTop) :
     (fun n => mean n (N n) fun G => (copies B G : ℝ)) ~[atTop] fun n =>
       (labelledCount B : ℝ) / k.factorial *
@@ -269,7 +269,7 @@ theorem equation1_2 {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : IsBalan
     (edgeProb_isEquivalent hN hlim l)
   refine (h1.congr_left ?_).congr_right (Eventually.of_forall fun n => ?_)
   · filter_upwards [hN, hlim.eventually_ge_atTop l] with n h h'
-    rw [mean_copies hB h' h]
+    rw [mean_copies hB h']
     simp only [Pi.mul_apply, edgeProb, ite_eq_left h']
   · simp only [Pi.mul_apply]
     rw [div_pow, ← pow_mul]
@@ -809,7 +809,7 @@ theorem mean_copies_order {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : I
   have hl : 0 < l := by have := hB.le_edges; omega
   have hB0 : (0 : ℝ) < labelledCount B := by exact_mod_cast labelledCount_pos hB.nonempty
   refine ⟨labelledCount B / k.factorial * 2 ^ l / 2, by positivity, ?_⟩
-  have h1 := (equation1_2 hk hB hN hlim).isLittleO.def (c := 1 / 2) (by norm_num)
+  have h1 := (equation1_2 hB hN hlim).isLittleO.def (c := 1 / 2) (by norm_num)
   filter_upwards [h1, eventually_gt_atTop 0] with n h1 hn
   have h2 : (labelledCount B : ℝ) / k.factorial *
       ((2 * N n : ℝ) ^ l * (n : ℝ) ^ k / (n : ℝ) ^ (2 * l)) =

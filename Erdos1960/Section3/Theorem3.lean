@@ -75,7 +75,7 @@ theorem theorem3a (hk : 3 ≤ k) (hc : 0 < c)
 threshold function `A(n) = n` for the property that the graph contains a cycle of order `k` is
 `1 - e^{-(2c)^k / 2k}`. -/
 theorem isRegularThreshold_cycle (hk : 3 ≤ k) :
-    IsRegularThreshold (fun n G => (SimpleGraph.cycleGraph k).IsContained G) (fun n => n)
+    IsRegularThreshold (fun _ G => (SimpleGraph.cycleGraph k).IsContained G) (fun n => n)
       (fun c => 1 - Real.exp (-((2 * c) ^ k / (2 * k)))) := by
   have h1 : ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
       (SimpleGraph.cycleGraph k).IsContained G ↔ ¬ cycleCount k G = 0 := by

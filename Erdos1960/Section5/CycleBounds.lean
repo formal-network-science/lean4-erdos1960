@@ -21,7 +21,7 @@ variable {n N k : ℕ}
 edges. -/
 theorem mean_cycleCount_eq (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
     mean n N (fun G => (cycleCount k G : ℝ)) = n.descFactorial k / (2 * k) * edgeProb n N k := by
-  rw [mean_cycleCount hk h, half_choose_mul_factorial (by omega)]
+  rw [mean_cycleCount hk, half_choose_mul_factorial (by omega)]
 
 theorem edgeProb_nonneg (n N m : ℕ) : 0 ≤ edgeProb n N m := by
   unfold edgeProb; split_ifs <;> positivity

@@ -157,7 +157,7 @@ has `k(k-3)/2` diagonals, of which `d` belong to the graph and the others do not
 
 The paper does not say that `d ≥ 1`. For `d = 0` the sum starts at the triangles, which have no
 diagonals, and not at `k = 4`, and when `N = (n + λ√n)/2 + o(√n)` the mean value is not bounded. -/
-theorem equation8_3 {n N d : ℕ} (hd : 1 ≤ d) (h : N ≤ n.choose 2) :
+theorem equation8_3 {n N d : ℕ} (hd : 1 ≤ d) :
     mean n N (fun G => (diagonalCycles d G : ℝ)) =
       ∑ k ∈ Icc 4 n, 1 / 2 * (n.choose k : ℝ) * (k - 1).factorial *
         (k * (k - 3) / 2).choose d * if k + d ≤ N then
@@ -201,7 +201,7 @@ theorem equation8_4 {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
   have h1 : (fun n => mean n (N n) fun G => (diagonalCycles d G : ℝ)) =ᶠ[atTop]
       fun n => ∑ k ∈ Icc 4 n, chordTerm n (N n) d k := by
     filter_upwards [admissible_of_tendsto_div (tendsto_div_of_window hN)] with n hn
-    rw [equation8_3 hd hn]
+    rw [equation8_3 hd]
     rfl
   have h2 : (fun n => ∑ k ∈ Icc 4 n, chordTerm n (N n) d k) ~[atTop]
       fun n => ∑ k ∈ Icc 4 n, expTerm d l n k := by

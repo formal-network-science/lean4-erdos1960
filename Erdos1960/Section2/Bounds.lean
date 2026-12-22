@@ -518,7 +518,7 @@ theorem pairMean_eq {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) (h : N ≤ n.choos
   rw [← h1]
   rcases lt_or_ge (n - j) k with hk' | hk'
   · rw [Nat.descFactorial_of_lt hk']; simp
-  · rw [isoProb_add (by omega) h]
+  · rw [isoProb_add (by omega)]
     · push_cast; ring
     · have h2 : k ≤ k.choose 2 + 1 := by
         rcases Nat.lt_or_ge k 2 with h | h

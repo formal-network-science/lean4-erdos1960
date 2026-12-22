@@ -64,7 +64,7 @@ theorem mean_cycleCount_le {k : ℕ} (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
     mean n N (fun G => (cycleCount k G : ℝ)) ≤
       1 / (2 * k) * (n * ((N : ℝ) / n.choose 2)) ^ k := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-  rw [mean_cycleCount hk h]
+  rw [mean_cycleCount hk]
   have h1 : (k : ℝ) * (n.choose k * (k - 1).factorial) ≤ (n : ℝ) ^ k := by
     have h2 : k * (n.choose k * (k - 1).factorial) = n.descFactorial k := by
       rw [Nat.descFactorial_eq_factorial_mul_choose, ← Nat.mul_factorial_pred (by omega : k ≠ 0)]

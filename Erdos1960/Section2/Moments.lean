@@ -51,7 +51,7 @@ theorem ncard_edgeSet_of_mem_trees {S : (⊤ : SimpleGraph (Fin n)).Subgraph} (h
 
 /-- **(2.14)** (`eq:2.14:exact`), the exact value; (2.13) is the case `r = 1`. The probability that
 `r` given trees of order `k`, pairwise without common points, are isolated subgraphs. -/
-theorem equation2_14_exact (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hr : r * (k - 1) ≤ N)
+theorem equation2_14_exact (hr : r * (k - 1) ≤ N)
     (S : Fin r → (⊤ : SimpleGraph (Fin n)).Subgraph) (hS : ∀ i, S i ∈ trees k n)
     (hdisj : Pairwise fun i j => Disjoint (S i).verts (S j).verts) :
     prob n N (fun G => ∀ i, IsIsolated (S i) G) =
@@ -95,7 +95,7 @@ theorem mean_choose_treeCount_eq_isoProb (hk : 1 ≤ k) (r : ℕ) :
     _ = _ := by rw [mean_const_mul, h1]; push_cast; ring
 
 /-- The binomial moments of `τ_k`: the sum over the `r`-tuples of trees, in closed form. -/
-theorem mean_choose_treeCount (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hr : r * (k - 1) ≤ N) :
+theorem mean_choose_treeCount (hk : 1 ≤ k) (hr : r * (k - 1) ≤ N) :
     mean n N (fun G => ((treeCount k G).choose r : ℝ)) =
       ((k : ℝ) ^ (k - 2) / k.factorial) ^ r / r.factorial * n.descFactorial (r * k) *
         ((((n - r * k).choose 2).choose (N - r * (k - 1)) : ℝ) / (n.choose 2).choose N) := by
@@ -400,7 +400,7 @@ theorem equation2_14 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ r n N : ℕ, 0 < N → N 
   have h1 : prob n N (fun G => ∀ i, IsIsolated (S i) G) =
       isoProb n N (r * k) (r * (k - 1)) := by
     by_cases hr : r * (k - 1) ≤ N
-    · rw [equation2_14_exact hk h hr S hS hdisj, isoProb, ite_eq_left hr]
+    · rw [equation2_14_exact hr S hS hdisj, isoProb, ite_eq_left hr]
     · have h1 := prob_forall_isIsolated (N := N) univ S fun i _ j _ hij => hdisj hij
       have h2 : ∀ i, (S i).edgeSet.ncard = k - 1 := fun i => ncard_edgeSet_of_mem_trees (hS i)
       simpa only [mem_univ, true_implies, h2, fun i => (hS i).2, sum_const, card_univ,

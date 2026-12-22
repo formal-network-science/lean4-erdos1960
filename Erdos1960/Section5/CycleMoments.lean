@@ -448,7 +448,7 @@ theorem tendsto_mean_of_orders (hc : 0 < c)
     filter_upwards [eventually_gt_atTop 0] with n hn h0
     exact absurd h0 (by exact_mod_cast hn.ne')
   have h2 := equation3_8 (hI k hk) (admissible_of_tendsto hN)
-    (tendsto_atTop_of_tendsto hc hN) hO
+    (tendsto_atTop_of_tendsto hc hN)
   refine h2.symm.tendsto_nhds ?_
   refine Tendsto.div_const (Tendsto.pow ?_ k) _
   have := hN.const_mul 2

@@ -124,7 +124,7 @@ theorem mean_oddCount_eq (h : N ≤ n.choose 2) : mean n N (fun G => (oddCount m
   rw [h1, sum_biUnion]
   · refine sum_congr rfl fun i _ => ?_
     have h3 : 3 ≤ 2 * i + 3 := by omega
-    rw [mean_cycleCount h3 h, ← ncard_cycles_top h3, Set.ncard_eq_toFinset_card',
+    rw [mean_cycleCount h3, ← ncard_cycles_top h3, Set.ncard_eq_toFinset_card',
       ← nsmul_eq_mul, ← sum_const]
     refine sum_congr rfl fun S hS => ?_
     have h4 : Nonempty (SimpleGraph.cycleGraph (2 * i + 3) ≃g S.coe) := by simpa using hS
@@ -205,7 +205,7 @@ theorem tendsto_mean_oddCount {N : ℕ → ℕ} (m : ℕ)
   have h1 : ∀ i ∈ range m, Tendsto (fun n => mean n (N n) fun G => (cycleCount (2 * i + 3) G : ℝ))
       atTop (𝓝 (1 / (2 * ((2 * i + 3 : ℕ) : ℝ)))) := by
     intro i _
-    refine ((equation3_8 (by omega) hadm hinf hO).tendsto_nhds_iff).2 ?_
+    refine ((equation3_8 (by omega) hadm hinf).tendsto_nhds_iff).2 ?_
     have h2 := ((hN.const_mul 2).pow (2 * i + 3)).div_const (2 * ((2 * i + 3 : ℕ) : ℝ))
     rw [show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_pow] at h2
     refine h2.congr fun n => ?_

@@ -460,7 +460,7 @@ theorem isoProb_le_exp {v e : ℕ} (he : e ≤ N) (h : N ≤ n.choose 2) (hv : v
 /-- The probability that two groups of subgraphs are isolated: when the first ones are, the rest of
 the random graph is a random graph on the other points. The edges of the second group join points of
 that group (`he'`). -/
-theorem isoProb_add {v e v' e' : ℕ} (he : e ≤ N) (h : N ≤ n.choose 2)
+theorem isoProb_add {v e v' e' : ℕ} (he : e ≤ N)
     (he' : (n - (v + v')).choose 2 + e' ≤ (n - v).choose 2) :
     isoProb n N (v + v') (e + e') = isoProb n N v e * isoProb (n - v) (N - e) v' e' := by
   unfold isoProb

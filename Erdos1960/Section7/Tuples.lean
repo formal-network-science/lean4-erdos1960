@@ -91,7 +91,7 @@ theorem tupleMean_succ (h : N ≤ n.choose 2) (κ : Fin (r + 1) → ℕ) (hκ : 
   · rw [← hd, Nat.descFactorial_eq_zero_iff_lt.2 h2]; push_cast; ring
   · have he' : (n - (κ 0 + V)).choose 2 + E ≤ (n - κ 0).choose 2 := by
       rw [← Nat.sub_sub]; exact choose_two_sub_add_le h2 hEV
-    rw [isoProb_add h1 h he', ← hd]
+    rw [isoProb_add h1 he', ← hd]
     push_cast
     ring
 

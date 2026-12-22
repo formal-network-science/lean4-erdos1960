@@ -724,7 +724,7 @@ theorem equation9_5_trees {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
 points which belong to components of size greater than `A`, satisfies
 `|H - n f(A, c)| < τ n f(A, c)` with probability tending to `1`, for any `τ > 0`. -/
 theorem equation9_5 {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
-    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {A : ℝ} (hA : 0 ≤ A) {τ : ℝ} (hτ : 0 < τ) :
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {A : ℝ} {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (fun n => prob n (N n) fun G =>
       |((largePoints A G).ncard : ℝ) - n * f A c| < τ * (n * f A c)) atTop (𝓝 1) := by
   have hadm := Section9.admissible_of_tendsto hN
@@ -913,7 +913,7 @@ theorem equation9_6 {c ε A τ : ℝ} (hε : 0 < ε) (hc : 0 < c - ε) (hA : 0 �
   have hbound : Tendsto (fun n => prob n (N₁ n) (fun G =>
       ¬ |((largePoints A G).ncard : ℝ) - n * φ| < τ * (n * φ)) + (ε + 1) / a ^ 2 * (1 / n))
       atTop (𝓝 0) := by
-    have h5 := (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 hc h₁ hA hτ)
+    have h5 := (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 (A := A) hc h₁ hτ)
     simpa using h5.add (hinv.const_mul ((ε + 1) / a ^ 2))
   have hbad : Tendsto (fun n => probOrder n fun σ => ¬ ε * (1 - 3 * τ) * φ ^ 2 * n ≤
       ({e ∈ (σ.graph (N₂ n)).edgeSet \ (σ.graph (N₁ n)).edgeSet |
@@ -1266,7 +1266,7 @@ theorem theorem9a {c ε δ A : ℝ} (hε : 0 < ε) (hc : 1 / 2 ≤ c - ε) (hδ 
     ∀ C : (G'.induce (largePoints A G)).ConnectedComponent,
       (C.supp.ncard : ℝ) ≤ (1 - δ) * (largePoints A G).ncard
   have h5 : Tendsto (fun n => prob n (N₁ n) fun G => ¬ E₁ n G) atTop (𝓝 0) :=
-    (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 hcε h₁ hA0 (by norm_num))
+    (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 hcε h₁ (by norm_num))
   have h6 : Tendsto (fun n => probOrder n fun σ => ¬ E₂ n (σ.graph (N₁ n)) (σ.graph (N₂ n))) atTop
       (𝓝 0) := by
     have := (equation9_6 hε hcε hA0 (by norm_num : (0 : ℝ) < 1 / 10) h₁ h₂).const_sub 1

@@ -202,7 +202,7 @@ theorem mean_cycleCount_le_pow_div {n N k : ℕ} (hk : 3 ≤ k) (h : N ≤ n.cho
       field_simp
   calc mean n N (fun G => (cycleCount k G : ℝ))
       = 1 / (2 * k) * (n.descFactorial k * edgeProb n N k) := by
-        rw [mean_cycleCount hk h, mul_assoc (1 / 2 : ℝ), h2]
+        rw [mean_cycleCount hk, mul_assoc (1 / 2 : ℝ), h2]
         field_simp
     _ ≤ 1 / (2 * k) * (((n - 1 : ℕ) : ℝ) ^ k * ((N : ℝ) / n.choose 2) ^ k) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)

@@ -285,7 +285,7 @@ theorem isBalancedClass_top (hk : 1 ≤ k) :
 /-- **Corollary 1** (`cor:1`). The threshold function for the property that the random graph
 contains a tree of order `k ≥ 3` is `n^{(k-2)/(k-1)}`. -/
 theorem corollary1 (hk : 3 ≤ k) :
-    IsThreshold (fun n G => ∃ T : SimpleGraph (Fin k), T.IsTree ∧ T.IsContained G)
+    IsThreshold (fun _ G => ∃ T : SimpleGraph (Fin k), T.IsTree ∧ T.IsContained G)
       fun n => (n : ℝ) ^ ((k - 2 : ℝ) / (k - 1)) := by
   have h := theorem1_isThreshold hk (isBalancedClass_isTree (by omega))
   rwa [exponent_tree (by omega)] at h
@@ -293,7 +293,7 @@ theorem corollary1 (hk : 3 ≤ k) :
 /-- **Corollary 2** (`cor:2`). The threshold function for the property that the random graph
 contains a connected subgraph with `k ≥ 3` points and `k` edges is `n`. -/
 theorem corollary2 (hk : 3 ≤ k) :
-    IsThreshold (fun n G => ∃ H : SimpleGraph (Fin k), (H.Connected ∧ H.edgeSet.ncard = k) ∧
+    IsThreshold (fun _ G => ∃ H : SimpleGraph (Fin k), (H.Connected ∧ H.edgeSet.ncard = k) ∧
       H.IsContained G) fun n => (n : ℝ) := by
   have h := theorem1_isThreshold hk (isBalancedClass_unicyclic hk)
   have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
@@ -304,7 +304,7 @@ theorem corollary2 (hk : 3 ≤ k) :
 /-- **Corollary 3** (`cor:3`). The threshold function for the property that the random graph
 contains a cycle of order `k ≥ 3` is `n`. -/
 theorem corollary3 (hk : 3 ≤ k) :
-    IsThreshold (fun n G => (SimpleGraph.cycleGraph k).IsContained G) fun n => (n : ℝ) := by
+    IsThreshold (fun _ G => (SimpleGraph.cycleGraph k).IsContained G) fun n => (n : ℝ) := by
   have h := theorem1_isThreshold hk (isBalancedClass_singleton (connected_cycleGraph hk)
     (isBalanced_cycleGraph hk) (ncard_edgeSet_cycleGraph hk))
   have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
@@ -317,7 +317,7 @@ theorem corollary3 (hk : 3 ≤ k) :
 /-- **Corollary 4** (`cor:4`). The threshold function for the property that the random graph
 contains a complete subgraph of order `k ≥ 3` is `n^{2(1 - 1/(k-1))}`. -/
 theorem corollary4 (hk : 3 ≤ k) :
-    IsThreshold (fun n G => (⊤ : SimpleGraph (Fin k)).IsContained G)
+    IsThreshold (fun _ G => (⊤ : SimpleGraph (Fin k)).IsContained G)
       fun n => (n : ℝ) ^ (2 * (1 - 1 / (k - 1 : ℝ))) := by
   have h := theorem1_isThreshold hk (isBalancedClass_top (by omega))
   rwa [exponent_complete (by omega), show ContainsSome {(⊤ : SimpleGraph (Fin k))} = fun n G =>
@@ -328,7 +328,7 @@ theorem corollary4 (hk : 3 ≤ k) :
 contains a saturated even subgraph of type `(a, b)`, `a` and `b` not both `1`, is
 `n^{2 - (a+b)/ab}`. For `a = b = 1` the function is constant. -/
 theorem corollary5 {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : 3 ≤ a + b) :
-    IsThreshold (fun n G => (completeBipartiteGraph (Fin a) (Fin b)).IsContained G)
+    IsThreshold (fun _ G => (completeBipartiteGraph (Fin a) (Fin b)).IsContained G)
       fun n => (n : ℝ) ^ (2 - (a + b : ℝ) / (a * b)) := by
   have h := theorem1_isThreshold hab (isBalancedClass_even ha hb)
   rw [show ContainsSome {evenGraph a b} = fun n G =>

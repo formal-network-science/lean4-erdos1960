@@ -76,7 +76,7 @@ theorem mean_choose_treeCount_succ (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hN : k
   rw [h3, Nat.factorial_succ]
   rcases Nat.lt_or_ge (n - k) (j * k) with h4 | h4
   · rw [Nat.descFactorial_of_lt h4]; simp
-  · have h5 := isoProb_add (v := k) (e := k - 1) (v' := j * k) (e' := j * (k - 1)) hN h (by
+  · have h5 := isoProb_add (v := k) (e := k - 1) (v' := j * k) (e' := j * (k - 1)) hN (by
       rw [← Nat.sub_sub]; exact choose_two_sub_trees_add_le hk h4)
     rw [show (j + 1) * k = k + j * k by ring, show (j + 1) * (k - 1) = k - 1 + j * (k - 1) by ring,
       h5]

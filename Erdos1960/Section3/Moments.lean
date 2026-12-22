@@ -127,7 +127,7 @@ theorem mean_descFactorial_componentCount (k l r : ℕ) :
   exact h
 
 /-- **(3.8)** (`eq:3.8:exact`), the exact value. -/
-theorem mean_cycleCount (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
+theorem mean_cycleCount (hk : 3 ≤ k) :
     mean n N (fun G => (cycleCount k G : ℝ)) =
       1 / 2 * n.choose k * (k - 1).factorial * edgeProb n N k := by
   have h1 := mean_ncard_type (n := n) (N := N) (k := k) (l := k)
@@ -147,7 +147,7 @@ theorem half_choose_mul_factorial (hk : k ≠ 0) (n : ℕ) :
 /-- **(3.8)** (`eq:3.8`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
 `N = O(n)`. -/
 theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
-    (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
+    :
     (fun n => mean n (N n) fun G => (cycleCount k G : ℝ)) ~[atTop] fun n =>
       (2 * N n / n : ℝ) ^ k / (2 * k) := by
   have h1 := ((descFactorial_isEquivalent k).mul (edgeProb_isEquivalent hN hinf k)).div
@@ -155,7 +155,7 @@ theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf :
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)
   · filter_upwards [hN] with n hn
     simp only [Pi.mul_apply, Pi.div_apply]
-    rw [mean_cycleCount hk hn, half_choose_mul_factorial (by omega)]
+    rw [mean_cycleCount hk, half_choose_mul_factorial (by omega)]
     ring
   · filter_upwards [eventually_gt_atTop 0] with n hn
     have hn : (n : ℝ) ≠ 0 := by positivity
@@ -165,7 +165,7 @@ theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf :
     field_simp
 
 /-- **(3.9)** (`eq:3.9:exact`), the exact value. -/
-theorem mean_isolatedCycleCount (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
+theorem mean_isolatedCycleCount (hk : 3 ≤ k) :
     mean n N (fun G => (isolatedCycleCount k G : ℝ)) =
       1 / 2 * n.choose k * (k - 1).factorial * isolatedProb n N k := by
   have h1 := mean_descFactorial_isolatedCycleCount (n := n) (N := N) hk 1
@@ -211,7 +211,7 @@ theorem equation3_9 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf :
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)
   · filter_upwards [hN] with n hn
     simp only [Pi.mul_apply]
-    rw [mean_isolatedCycleCount hk hn]
+    rw [mean_isolatedCycleCount hk]
     ring
   · refine Eventually.of_forall fun n => ?_
     simp only [Pi.mul_apply]
@@ -232,7 +232,7 @@ theorem sum_div_eq_theta (hk : 3 ≤ k) :
 
 /-- **(3.11)** (`eq:3.11:exact`), the exact value of the mean number of components with `k` points
 and `k` edges. -/
-theorem mean_componentCount (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
+theorem mean_componentCount :
     mean n N (fun G => (componentCount k k G : ℝ)) =
       n.choose k * theta k * isolatedProb n N k := by
   have h1 := mean_descFactorial_componentCount (n := n) (N := N) k k 1
@@ -255,7 +255,7 @@ theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf 
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)
   · filter_upwards [hN] with n hn
     simp only [Pi.mul_apply]
-    rw [mean_componentCount hk hn]
+    rw [mean_componentCount]
     ring
   · refine Eventually.of_forall fun n => ?_
     simp only [Pi.mul_apply]
@@ -403,7 +403,7 @@ theorem exists_mean_componentCount_eq (hk : 3 ≤ k) (hkn : 2 * k ≤ n) (hkN : 
     rw [← mul_pow, Real.exp_natCast_mul, Real.exp_log (by positivity)]
     congr 1
     field_simp
-  rw [mean_componentCount hk h, show isolatedProb n N k = isoProb n N k k from rfl, h1, h2]
+  rw [mean_componentCount, show isolatedProb n N k = isoProb n N k k from rfl, h1, h2]
   calc (n : ℝ) ^ k * Real.exp (logFalling n k) / k.factorial * theta k *
         ((2 * N / (n : ℝ) ^ 2) ^ k *
           Real.exp (logFalling N k + 2 * (N - k) * Real.log (1 - k / n) + θ))

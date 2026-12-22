@@ -86,7 +86,7 @@ theorem theorem9b (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTo
     obtain ⟨A, hA, hA0⟩ := (((Section9.tendsto_f_giant hc0).eventually_lt_const
       (by linarith : giant c < giant c + η / 2)).and (eventually_ge_atTop 0)).exists
     have hf := f_pos (A := A) hc0
-    refine Section9.tendsto_prob_one_mono (equation9_5 hc0 hN hA0
+    refine Section9.tendsto_prob_one_mono (equation9_5 (A := A) hc0 hN
       (by positivity : 0 < η / (2 * f A c))) ?_
     filter_upwards [eventually_ge_atTop 1, ((tendsto_natCast_atTop_atTop
       (R := ℝ)).const_mul_atTop hη).eventually_gt_atTop A] with n hn hnA G _ h
@@ -130,7 +130,7 @@ theorem theorem9b (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTo
       (tendsto_nat_floor_mul_div_atTop hcε0.le).comp tendsto_natCast_atTop_atTop
     have hadm₁ := Section9.admissible_of_tendsto hN₁
     have h1 := (theorem9a hε hcε.le hδ0 (by linarith) le_rfl hN₁ hN).const_sub 1
-    have h2 := (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 hcε0 hN₁ hA0 hδ0)
+    have h2 := (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 (A := A) hcε0 hN₁ hδ0)
     rw [sub_self] at h1
     have h3 := h1.add h2
     rw [add_zero] at h3
