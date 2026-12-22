@@ -1,12 +1,13 @@
 module
 
-public import Erdos1960.Section2.Bounds
+public import Erdos1960.Section2.Theorem2b
 public import Erdos1960.Section3.Theorem3
 public import Erdos1960.Section4.Theorem4d
 public import Erdos1960.Section9.NewEdges
 public import Erdos1960.Section9.Tools
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Probability.CDF
 
 /-! # Section 9: Theorem 9a
 
@@ -575,86 +576,159 @@ theorem mean_small_complexComponents {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     ← mean_sum]
   exact mean_mono fun G _ => by exact_mod_cast h1 n G
 
-/-- The law of large numbers for the number of isolated trees of order `k`, by the inequality of
-Chebyshev. -/
+/-- `Phi x - Phi (-x)` is near `1` for large `x`. -/
+private theorem exists_lt_Phi_sub {a : ℝ} (ha : a < 1) : ∃ x : ℝ, 0 < x ∧ a < Phi x - Phi (-x) := by
+  have hcdf : ∀ x, ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x = Phi x :=
+    fun x => by
+      have := ProbabilityTheory.nullSingletonClass_gaussianReal (μ := 0) one_ne_zero
+      rw [ProbabilityTheory.cdf_eq_real, ← gaussianReal_Iio]
+      exact (MeasureTheory.measureReal_congr MeasureTheory.Iio_ae_eq_Iic).symm
+  have h1 : Tendsto Phi atTop (𝓝 1) :=
+    (ProbabilityTheory.tendsto_cdf_atTop (ProbabilityTheory.gaussianReal 0 1)).congr hcdf
+  have h2 : Tendsto Phi atBot (𝓝 0) :=
+    (ProbabilityTheory.tendsto_cdf_atBot (ProbabilityTheory.gaussianReal 0 1)).congr hcdf
+  have h3 := h1.sub (h2.comp tendsto_neg_atTop_atBot)
+  rw [sub_zero] at h3
+  obtain ⟨x, h4, h5⟩ := ((h3.eventually_const_lt ha).and (eventually_gt_atTop 0)).exists
+  exact ⟨x, h5, h4⟩
+
+/-- If `N(n) ~ cn` with `c > 0`, the number `τ_k` of the isolated trees of order `k`, divided by
+`n`, tends in probability to `m_k(2c)`. By Theorem 2b, `|τ_k - M_{n,N}|` is at most
+`x √(s_k² M_{n,N})`, which is of smaller order than `n`, with a probability whose limit
+`Phi x - Phi (-x)` is near `1` for large `x`. -/
 theorem Section9.tendsto_prob_treeCount {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {k : ℕ} (hk : 1 ≤ k) {η : ℝ} (hη : 0 < η) :
-    Tendsto (fun n => prob n (N n) fun G => |(treeCount k G : ℝ) / n -
-      1 / (2 * c) * ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k)| < η) atTop
+    Tendsto (fun n => prob n (N n) fun G => |(treeCount k G : ℝ) / n - m k (2 * c)| < η) atTop
       (𝓝 1) := by
-  have hadm := Section9.admissible_of_tendsto hN
-  set l := 1 / (2 * c) * ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k)
-  obtain ⟨C₁, hC₁, hM⟩ := mean_treeCount_le
-  obtain ⟨C₂, hC₂, hV⟩ := abs_pairMean_sub_le (a := c / 2) (by linarith) (2 * c)
-  rw [Section9.tendsto_prob_one_iff hadm]
-  -- the variance is `O(n)`
-  set C := C₁ + C₂ * k * k * C₁ ^ 2 with hC
-  have hC0 : 0 < C := by positivity
-  have h0 : Tendsto (fun n : ℕ => C * 4 / η ^ 2 * (1 / (n : ℝ))) atTop (𝓝 0) := by
-    have h := (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (C * 4 / η ^ 2)
-    rwa [mul_zero] at h
-  have hmean : ∀ᶠ n : ℕ in atTop,
-      |1 / (n : ℝ) * mean n (N n) (fun G => (treeCount k G : ℝ)) - l| < η / 2 := by
-    have h := ((equation4_10 hk hc hN).sub_const l).abs
-    rw [sub_self, abs_zero] at h
-    exact h.eventually_lt_const (by linarith)
-  refine squeeze_zero' (Eventually.of_forall fun n => prob_nonneg _) ?_ h0
-  filter_upwards [hadm, hmean, eventually_ge_atTop 1, hN.eventually_const_lt (by linarith :
-    c / 2 < c), hN.eventually_lt_const (by linarith : c < 2 * c),
-    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop ((k : ℝ) * k)]
-    with n hn hmn hn1 hNa hNb hnk
+  have hn : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have ht : Tendsto (fun n => 2 * (N n : ℝ) / n) atTop (𝓝 (2 * c)) :=
+    (hN.const_mul 2).congr fun n => by ring
+  have hm : Tendsto (fun n => m k (2 * N n / n)) atTop (𝓝 (m k (2 * c))) := by
+    have : Continuous (m k) := by unfold m; fun_prop
+    exact (this.tendsto _).comp ht
+  have hm0 : 0 < m k (2 * c) := by unfold m; positivity
+  have hs : Tendsto (fun n => varianceRatio k (2 * N n / n)) atTop
+      (𝓝 (varianceRatio k (2 * c))) :=
+    (continuousAt_varianceRatio (by positivity)).tendsto.comp ht
+  have hs0 : 0 < varianceRatio k (2 * c) := varianceRatio_pos hk (by positivity)
+  -- the conditions of Theorem 2b
+  have hM : Tendsto (fun n => treeMean k n (N n)) atTop atTop := hn.atTop_mul_pos hm0 hm
+  have h20 : Condition2_20 k N := by
+    rcases Nat.lt_or_ge k 2 with h | h
+    · obtain rfl : k = 1 := by omega
+      exact (condition_iff_one N).2 hM
+    · exact ((conditions_iff h N).2 hM).2
+  have h19 : (3 ≤ k ∧ Condition2_19 k N) ∨
+      (k ≤ 2 ∧ Tendsto (fun n : ℕ => (N n : ℝ) / √n) atTop atTop) := by
+    rcases Nat.lt_or_ge k 3 with h | h
+    · refine Or.inr ⟨by omega, ?_⟩
+      refine ((Real.tendsto_sqrt_atTop.comp hn).atTop_mul_pos hc hN).congr fun n => ?_
+      rw [Function.comp_apply, mul_div_left_comm, Real.sqrt_div_self, ← div_eq_mul_inv]
+    · exact Or.inl ⟨h, ((conditions_iff (by omega) N).2 hM).1⟩
+  rw [tendsto_order]
+  refine ⟨fun a ha => ?_, fun a ha => Eventually.of_forall fun n => (prob_le_one _).trans_lt ha⟩
+  obtain ⟨x, hx, hax⟩ := exists_lt_Phi_sub ha
+  have h1 := (theorem2b hk h19 h20 x).sub (theorem2b hk h19 h20 (-x))
+  -- the normalization is of smaller order than `n`
+  have h2 : Tendsto (fun n : ℕ => x * √(varianceRatio k (2 * N n / n) * treeMean k n (N n)) / n)
+      atTop (𝓝 0) := by
+    have h3 : Tendsto (fun n : ℕ => x * √(varianceRatio k (2 * N n / n) * m k (2 * N n / n) *
+        (1 / (n : ℝ)))) atTop (𝓝 0) := by
+      have h4 := (hs.mul hm).mul (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
+      rw [mul_zero] at h4
+      simpa using ((Real.continuous_sqrt.tendsto 0).comp h4).const_mul x
+    refine h3.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn1
+    have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+    have h4 : varianceRatio k (2 * N n / n) * treeMean k n (N n) =
+        varianceRatio k (2 * N n / n) * m k (2 * N n / n) * (1 / (n : ℝ)) * (n : ℝ) ^ 2 := by
+      rw [treeMean]; field_simp
+    rw [h4, Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq hn0.le, ← mul_assoc,
+      mul_div_cancel_right₀ _ hn0.ne']
+  have h3 : Tendsto (fun n : ℕ => |m k (2 * N n / n) - m k (2 * c)|) atTop (𝓝 0) := by
+    have := (hm.sub_const (m k (2 * c))).abs
+    rwa [sub_self, abs_zero] at this
+  filter_upwards [h1.eventually_const_lt hax, h2.eventually_lt_const (half_pos hη),
+    h3.eventually_lt_const (half_pos hη), eventually_ge_atTop 1, hs.eventually_const_lt hs0,
+    hM.eventually_gt_atTop 0] with n h4 h5 h6 hn1 h7 h8
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-  rw [lt_div_iff₀ hn0] at hNa
-  rw [div_lt_iff₀ hn0] at hNb
-  set M := mean n (N n) (fun G => (treeCount k G : ℝ)) with hMdef
-  have hM0 : 0 ≤ M := mean_nonneg fun _ _ => Nat.cast_nonneg _
-  have hMn : M ≤ C₁ * n := by
-    refine (hM n (N n) k hk hn).trans (mul_le_mul_of_nonneg_left ?_ hC₁.le)
-    exact div_le_self hn0.le (Real.one_le_rpow (by exact_mod_cast hk) (by norm_num))
-  have hvar : variance n (N n) (fun G => (treeCount k G : ℝ)) ≤ C * n := by
-    have h1 := variance_sum_treeCount hn {k} fun _ => 1
-    simp only [sum_singleton, one_pow, one_mul] at h1
-    rw [h1, ← hMdef]
-    have h2 := (abs_le.1 (hV n (N n) k k hk hk hn hNa.le hNb.le hnk)).2
-    rw [← hMdef] at h2
-    have h3 : C₂ * ((k : ℝ) * k / n) * (M * M) ≤ C₂ * ((k : ℝ) * k / n) * (C₁ * n * (C₁ * n)) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul hMn hMn hM0 (by positivity)) (by positivity)
-    have h4 : C₂ * ((k : ℝ) * k / n) * (C₁ * n * (C₁ * n)) = C₂ * k * k * C₁ ^ 2 * n := by
-      field_simp
-    rw [hC, add_mul]
-    linarith
-  have ha : 0 < η / 2 * n := by positivity
-  refine (prob_mono fun G _ h => ?_).trans
-    ((prob_abs_sub_mean_le (fun G => (treeCount k G : ℝ)) ha).trans ?_)
-  · rw [not_lt] at h
-    rw [← hMdef]
-    have h1 : |1 / (n : ℝ) * M - l| < η / 2 := hmn
-    have h2 : η / 2 ≤ |(treeCount k G : ℝ) / n - 1 / (n : ℝ) * M| := by
-      have := abs_sub_le ((treeCount k G : ℝ) / n) (1 / (n : ℝ) * M) l
-      linarith
-    have h3 : (treeCount k G : ℝ) / n - 1 / (n : ℝ) * M = (treeCount k G - M) / n := by ring
-    rwa [h3, abs_div, abs_of_pos hn0, le_div_iff₀ hn0] at h2
-  · rw [div_le_iff₀ (by positivity)]
-    refine hvar.trans_eq ?_
-    field_simp
-    norm_num
+  have hq : 0 < √(varianceRatio k (2 * N n / n) * treeMean k n (N n)) :=
+    Real.sqrt_pos.2 (mul_pos h7 h8)
+  refine h4.trans_le (sub_le_iff_le_add'.2 ((prob_mono fun G _ h => ?_).trans (prob_or_le _ _)))
+  by_cases h9 : ((treeCount k G : ℝ) - treeMean k n (N n)) /
+      √(varianceRatio k (2 * N n / n) * treeMean k n (N n)) < -x
+  · exact Or.inl h9
+  refine Or.inr ?_
+  rw [div_lt_iff₀ hq] at h h9
+  have h10 : |(treeCount k G : ℝ) - treeMean k n (N n)| ≤
+      x * √(varianceRatio k (2 * N n / n) * treeMean k n (N n)) :=
+    abs_le.2 ⟨by linarith [not_lt.1 h9], h.le⟩
+  have h11 : (treeCount k G : ℝ) / n - m k (2 * c) =
+      ((treeCount k G : ℝ) - treeMean k n (N n)) / n + (m k (2 * N n / n) - m k (2 * c)) := by
+    rw [treeMean]; field_simp; ring
+  rw [h11]
+  refine (abs_add_le _ _).trans_lt ?_
+  rw [abs_div, abs_of_pos hn0]
+  have h12 := div_le_div_of_nonneg_right h10 hn0.le
+  linarith
+
+/-- **Section 9** (`eq:9.5:trees`), by Theorem 2b. If `N(n) ~ cn` with `c > 0`, the number of the
+points of `Γ_{n,N(n)}` that belong to trees of order at most `A` is
+`n ∑_{k ≤ A} (k^{k-1} / k!) (2c)^{k-1} e^{-2kc} + o(n)`, with probability tending to `1`. The paper
+prints the exponential without the factor `k` in its exponent. -/
+theorem equation9_5_trees {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (A : ℝ) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n => prob n (N n) fun G =>
+      |({v : Fin n | ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ A ∧
+          (G.induce (G.connectedComponentMk v).supp).IsTree}.ncard : ℝ) -
+        n * ∑ k ∈ Icc 1 ⌊A⌋₊, (k : ℝ) ^ (k - 1) / k.factorial * (2 * c) ^ (k - 1) *
+          Real.exp (-(2 * k * c))| < η * n) atTop (𝓝 1) := by
+  set K := ⌊A⌋₊ with hK
+  have hη0 : 0 < η / (K ^ 2 + 1) := by positivity
+  have h1 := Section9.tendsto_prob_one_forall (Icc 1 K) (Section9.admissible_of_tendsto hN)
+    fun k hk => Section9.tendsto_prob_treeCount hc hN (mem_Icc.1 hk).1 hη0
+  refine Section9.tendsto_prob_one_mono h1 ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn G _ h
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h2 := Section9.ncard_points_le_eq_sum G (fun C => (G.induce C.supp).IsTree) A
+  change _ = ∑ k ∈ Icc 1 K, k * treeCount k G at h2
+  have h3 : ∀ k ∈ Icc 1 K, (k : ℝ) ^ (k - 1) / k.factorial * (2 * c) ^ (k - 1) *
+      Real.exp (-(2 * k * c)) = k * m k (2 * c) := fun k hk => by
+    have h4 : (k : ℝ) ^ (k - 1) = k * (k : ℝ) ^ (k - 2) := by
+      have := (mem_Icc.1 hk).1
+      rcases Nat.lt_or_ge k 2 with h | h
+      · obtain rfl : k = 1 := by omega
+        simp
+      · rw [← pow_succ']; congr 1; omega
+    rw [m, h4, show 2 * (k : ℝ) * c = k * (2 * c) by ring]; ring
+  rw [h2, sum_congr rfl h3, mul_sum, Nat.cast_sum, ← sum_sub_distrib]
+  calc _ ≤ ∑ k ∈ Icc 1 K, |((k * treeCount k G : ℕ) : ℝ) - n * (k * m k (2 * c))| :=
+        abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _k ∈ Icc 1 K, (K : ℝ) * (η / (K ^ 2 + 1) * n) := sum_le_sum fun k hk => by
+        have h5 : ((k * treeCount k G : ℕ) : ℝ) - n * (k * m k (2 * c)) =
+            k * (((treeCount k G : ℝ) / n - m k (2 * c)) * n) := by
+          push_cast; field_simp
+        rw [h5, abs_mul, abs_mul, Nat.abs_cast, Nat.abs_cast]
+        have h6 : (k : ℝ) ≤ K := by exact_mod_cast (mem_Icc.1 hk).2
+        have h7 := (h k hk).le
+        gcongr
+    _ = (K : ℝ) ^ 2 / (K ^ 2 + 1) * (η * n) := by
+        rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+        field_simp
+    _ < 1 * (η * n) := by
+        refine mul_lt_mul_of_pos_right ?_ (by positivity)
+        rw [div_lt_one (by positivity)]; linarith
+    _ = _ := one_mul _
 
 /-- **(9.5)** (`eq:9.5`). If `N(n) ~ cn` with `c > 0`, then `H_{n,N(n)}(A)`, the number of
 points which belong to components of size greater than `A`, satisfies
-`|H - n f(A, c)| < τ n f(A, c)` with probability tending to `1`, for any `τ > 0`.
-
-The paper cites Theorem 2b for the number of the points that belong to trees of order at most `A`.
-Only the law of large numbers for the numbers `τ_k` is needed, and it is taken here from the
-variance of `τ_k` and the inequality of Chebyshev. -/
+`|H - n f(A, c)| < τ n f(A, c)` with probability tending to `1`, for any `τ > 0`. -/
 theorem equation9_5 {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {A : ℝ} (hA : 0 ≤ A) {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (fun n => prob n (N n) fun G =>
       |((largePoints A G).ncard : ℝ) - n * f A c| < τ * (n * f A c)) atTop (𝓝 1) := by
   have hadm := Section9.admissible_of_tendsto hN
   have hf := f_pos (A := A) hc
-  set K := ⌊A⌋₊ with hK
-  set η := τ * f A c / (2 * (K ^ 2 + 1)) with hη
-  have hη0 : 0 < η := by positivity
   -- there is no component of at most `A` points with more than one cycle
   have h1 : Tendsto (fun n => prob n (N n) fun G => {C : G.ConnectedComponent |
       (C.supp.ncard : ℝ) ≤ A ∧ C.supp.ncard < edgesOf C}.ncard = 0) atTop (𝓝 1) := by
@@ -662,65 +736,38 @@ theorem equation9_5 {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     refine squeeze_zero (fun n => prob_nonneg _) (fun n => ?_)
       ((mean_small_complexComponents hc hN A).trans_tendsto tendsto_one_div_atTop_nhds_zero_nat)
     exact (prob_mono fun G _ h => Nat.pos_of_ne_zero h).trans (prob_pos_le_mean _)
-  have h2 := Section9.tendsto_prob_one_forall (Icc 1 K) hadm fun k hk =>
-    Section9.tendsto_prob_treeCount hc hN (mem_Icc.1 hk).1 hη0
+  have h2 := equation9_5_trees hc hN A (by positivity : 0 < τ * f A c / 2)
   have h3 := tendsto_prob_small_unicyclicPoints hc hN A (by positivity : 0 < τ * f A c / 2)
   refine Section9.tendsto_prob_one_mono (Section9.tendsto_prob_one_and h1
     (Section9.tendsto_prob_one_and h2 h3 hadm) hadm) ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn G _ h
+  refine Eventually.of_forall fun n G _ h => ?_
   obtain ⟨h1, h2, h3⟩ := h
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have h4 : {v : Fin n | ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ A ∧
       (G.connectedComponentMk v).supp.ncard < edgesOf (G.connectedComponentMk v)}.ncard = 0 := by
     rw [Set.ncard_eq_zero (Set.toFinite _), Set.eq_empty_iff_forall_notMem] at h1 ⊢
     exact fun v hv => h1 (G.connectedComponentMk v) hv
   have h5 := Section9.card_points_eq G A
-  rw [h4, add_zero] at h5
+  have h6 := Section9.ncard_points_le_eq_sum G (fun C => (G.induce C.supp).IsTree) A
+  change _ = ∑ k ∈ Icc 1 ⌊A⌋₊, k * treeCount k G at h6
+  rw [h4, add_zero, ← h6] at h5
   set U := {v : Fin n | ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ A ∧
     edgesOf (G.connectedComponentMk v) = (G.connectedComponentMk v).supp.ncard}.ncard
-  have h6 : (n : ℝ) = (largePoints A G).ncard + (∑ k ∈ Icc 1 K, (k : ℝ) * treeCount k G + U) := by
-    exact_mod_cast h5
-  have h7 : (n : ℝ) * f A c = n - ∑ k ∈ Icc 1 K, (k : ℝ) * (n * (1 / (2 * c) *
-      ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k))) := by
-    rw [f, mul_sub, mul_one, mul_sum, mul_sum]
-    congr 1
+  set T := {v : Fin n | ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ A ∧
+    (G.induce (G.connectedComponentMk v).supp).IsTree}.ncard
+  have h7 : (n : ℝ) = (largePoints A G).ncard + (T + U) := by exact_mod_cast h5
+  have h8 : (n : ℝ) * f A c = n - n * ∑ k ∈ Icc 1 ⌊A⌋₊, (k : ℝ) ^ (k - 1) / k.factorial *
+      (2 * c) ^ (k - 1) * Real.exp (-(2 * k * c)) := by
+    rw [f, mul_sub, mul_one, mul_sum]
+    congr 2
     refine sum_congr rfl fun k hk => ?_
-    have h8 : (k : ℝ) ^ (k - 1) = k * (k : ℝ) ^ (k - 2) := by
-      have := (mem_Icc.1 hk).1
-      rcases Nat.lt_or_ge k 2 with h | h
-      · obtain rfl : k = 1 := by omega
-        simp
-      · rw [← pow_succ']; congr 1; omega
-    rw [h8]; ring
-  have h8 : |∑ k ∈ Icc 1 K, (k : ℝ) * treeCount k G - ∑ k ∈ Icc 1 K, (k : ℝ) * (n * (1 / (2 * c) *
-      ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k)))| ≤
-      τ * f A c / 2 * n := by
-    rw [← sum_sub_distrib]
-    calc _ ≤ ∑ k ∈ Icc 1 K, |(k : ℝ) * treeCount k G - (k : ℝ) * (n * (1 / (2 * c) *
-          ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k)))| :=
-          abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _k ∈ Icc 1 K, (K : ℝ) * (η * n) := sum_le_sum fun k hk => by
-          have h9 := (h2 k hk).le
-          rw [← mul_sub, abs_mul, Nat.abs_cast]
-          refine mul_le_mul (by exact_mod_cast (mem_Icc.1 hk).2) ?_ (abs_nonneg _)
-            (Nat.cast_nonneg _)
-          have h10 : ∀ x y : ℝ, |x - n * y| = |x / n - y| * n := fun x y => by
-            nth_rewrite 3 [← abs_of_pos hn0]
-            rw [← abs_mul, sub_mul, div_mul_cancel₀ _ hn0.ne', mul_comm y]
-          rw [h10]
-          exact mul_le_mul_of_nonneg_right h9 hn0.le
-      _ = (K : ℝ) ^ 2 / (K ^ 2 + 1) * (τ * f A c / 2 * n) := by
-          rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, hη]
-          field_simp
-      _ ≤ 1 * (τ * f A c / 2 * n) := by
-          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-          rw [div_le_one (by positivity)]; linarith
-      _ = _ := one_mul _
+    have h9 : (2 * c) ^ k = 2 * c * (2 * c) ^ (k - 1) := by
+      rw [← pow_succ', Nat.sub_add_cancel (mem_Icc.1 hk).1]
+    rw [mul_pow, h9, ← Real.exp_natCast_mul, show (k : ℝ) * (-2 * c) = -(2 * k * c) by ring]
+    field_simp
   have hU : (0 : ℝ) ≤ U := Nat.cast_nonneg _
-  rw [abs_le] at h8
   have h3' : (U : ℝ) < τ * f A c / 2 * n := h3
-  rw [abs_lt]
-  constructor <;> nlinarith [h8.1, h8.2]
+  rw [abs_lt] at h2 ⊢
+  constructor <;> nlinarith [h2.1, h2.2]
 
 /-! ### The new edges between the points of `𝓗(A)` -/
 

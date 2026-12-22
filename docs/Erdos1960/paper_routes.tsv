@@ -244,7 +244,8 @@ eq:9.4:giant	claim	0
 eq:9.4:pos	equation	0	
 s9:unicyclic	claim	1	thm:3c
 s9:complex	claim	0	
-eq:9.5	equation	1	thm:2b,s9:unicyclic,s9:complex
+eq:9.5:trees	claim	1	thm:2b
+eq:9.5	equation	1	eq:9.5:trees,s9:unicyclic,s9:complex
 eq:9.6	equation	1	eq:9.5
 eq:9.10	claim	1	lem:2
 eq:9.11	equation	1	

@@ -302,6 +302,14 @@ theorem treeCount_law_of_large_numbers (hc : 0 < c)
     Tendsto (fun n => prob n (N n) fun G => |(treeCount k G : ℝ) / n -
       1 / (2 * c) * ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k)| < η) atTop
       (𝓝 1) := by
+  have h1 : m k (2 * c) =
+      1 / (2 * c) * ((k : ℝ) ^ (k - 2) / k.factorial * (2 * c * Real.exp (-2 * c)) ^ k) := by
+    have h2 : (2 * c) ^ k = 2 * c * (2 * c) ^ (k - 1) := by
+      rw [← pow_succ', Nat.sub_add_cancel hk]
+    rw [m, mul_pow (2 * c), h2, ← Real.exp_natCast_mul,
+      show (k : ℝ) * (-2 * c) = -(k * (2 * c)) by ring]
+    field_simp
+  rw [← h1]
   exact Section9.tendsto_prob_treeCount hc hN hk hη
 
 /-- **Section 9** (`s9:summary:subcritical`). For `N(n) ~ cn` with `0 < c < 1/2`, the largest
