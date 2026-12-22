@@ -59,11 +59,11 @@ theorem _root_.SimpleGraph.containsTopologicalComplete_four {V : Type*} [Finite 
 edges contains a topological complete graph of order `4`.
 
 The argument is not taken from Dirac's paper. By induction on the number of points, such a graph has
-four disjoint connected sets of points, any two of them joined by an edge: an edge whose end points have
-at most one common neighbour is contracted, and if there is no such edge, the neighbours of a point
-`x` contain three such sets, to which `{x}` is added. In each of the four sets, three paths from one
-point lead to the ends of the three edges that leave the set; together they form the topological
-complete graph. -/
+four disjoint connected sets of points, any two of them joined by an edge: an edge whose end points
+have at most one common neighbour is contracted, and if there is no such edge, the neighbours of a
+point `x` contain three such sets, to which `{x}` is added. In each of the four sets, three paths
+from one point lead to the ends of the three edges that leave the set; together they form the
+topological complete graph. -/
 theorem containsTopologicalComplete_four {n : ℕ} (hn : 2 ≤ n) {G : SimpleGraph (Fin n)}
     (h : 2 * n - 2 ≤ G.edgeSet.ncard) : G.ContainsTopologicalComplete 4 :=
   SimpleGraph.containsTopologicalComplete_four (by simpa using hn) (by simpa using h)
