@@ -5,7 +5,7 @@ public import Erdos1960.Section1.Corollaries
 public import Erdos1960.Section1.Theorem1
 public import Erdos1960.Section5.Cycles
 public import Erdos1960.Section8.DiagonalMean
-public import Erdos1960.Section8.Gadgets
+public import Erdos1960.Section8.DiagonalScale
 public import Erdos1960.Section8.ShortCycles
 public import Erdos1960.Section8.Window
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -18,8 +18,8 @@ is of greater order than `n`, so that no such subgraph of a given order appears 
 the cycles of arbitrary order, the mean number of those with exactly `d ≥ 1` diagonals tends to a
 positive limit when `N = (n + λ√n)/2 + o(√n)`. The limit is carried by rare events: with
 probability tending to `1` no cycle of the random graph has a diagonal, as long as
-`N ≤ n/2 + O(n^{2/3})`. For `N ~ cn` with `c > 1/2` there are, with probability tending to `1`,
-cycles with any prescribed number of diagonals. -/
+`N ≤ n/2 + O(n^{2/3})`. When `(N - n/2) / n^{3/4}` tends to infinity and `N = O(n)` there are, with
+probability tending to `1`, cycles with any prescribed number of diagonals. -/
 
 @[expose] public section
 
@@ -402,38 +402,72 @@ theorem theorem8a_not_poisson {d : ℕ} (hd : 1 ≤ d) {l : ℝ}
   have h5 : Real.exp (-ϱ) < 1 := Real.exp_lt_one_iff.2 (by linarith)
   linarith
 
-/-- **Section 8** (`s8:remark`), the first half of the remark that follows Theorem 8a. If `N ~ cn`
-with `c > 1/2`, the probability that `Γ_{n,N(n)}` contains cycles with any prescribed number of
-diagonals tends to `1`. The paper asserts it for `N(n) = n/2 + ω_n √n` with `ω_n → ∞`, which is
-false for `ω_n ≤ n^{1/6}` (`theorem8a`).
+/-- **Section 8** (`s8:remark`), the first half of the remark that follows Theorem 8a. If
+`(N(n) - n/2) / n^{3/4}` tends to infinity and `N(n) = O(n)`, the probability that `Γ_{n,N(n)}`
+contains cycles with any prescribed number of diagonals tends to `1`.
 
-Departure from the paper: the paper derives the remark from Theorem 8a. For `d ≥ 1` it follows here
-from the presence of cycles with `d` prescribed diagonals and no others
-(`tendsto_prob_crossing_cycle`). For `d = 0` a cycle of the least order has no diagonal, and there
-are cycles by Theorem 5b. -/
-theorem tendsto_prob_diagonalCycles {c : ℝ} (hc : 1 / 2 < c)
-    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (d : ℕ) :
+The paper asserts it for `N(n) = n/2 + ω_n √n` with `ω_n → ∞`. This is false when `ω_n` is of
+smaller order than `n^{1/4}`: then no cycle has a diagonal, with probability tending to `1`. For
+`ω_n = O(n^{1/6})` this is `theorem8a`; the whole range is known from the literature and is not
+proved here (T. Łuczak, "Cycles in a random graph near the critical point", Random Structures and
+Algorithms 2 (1991), Theorem 5).
+
+Departure from the paper: the paper derives the remark from Theorem 8a, whose limit distribution is
+false. For `d ≥ 1` it follows here from the presence of cycles with `d` prescribed diagonals and no
+others (`tendsto_prob_crossing_cycle_of_scale`). For `d = 0` a cycle of the least order has no
+diagonal, and there are cycles by Theorem 5b. -/
+theorem tendsto_prob_diagonalCycles
+    (hN : Tendsto (fun n : ℕ => ((N n : ℝ) - n / 2) / (n : ℝ) ^ (3 / 4 : ℝ)) atTop atTop)
+    (hN' : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) (d : ℕ) :
     Tendsto (fun n => prob n (N n) fun G => 0 < diagonalCycles d G) atTop (𝓝 1) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · -- a cycle of the least order has no diagonals
-    have hadm := admissible_of_tendsto_div hN
+    have hadm : Admissible N := by
+      refine admissible_of_tendsto_div_sq ?_
+      have h1 : Tendsto (fun n : ℕ => (n : ℝ) / (n : ℝ) ^ 2) atTop (𝓝 0) := by
+        refine (tendsto_const_div_atTop_nhds_zero_nat 1).congr fun n => ?_
+        rcases eq_or_ne (n : ℝ) 0 with h | h
+        · simp [h]
+        · field_simp
+      exact (hN'.mul (isBigO_refl (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) atTop)).trans_tendsto h1
     let N' : ℕ → ℕ := fun n => ⌊(1 / 2 : ℝ) * n⌋₊
-    have hN' : Tendsto (fun n => (N' n : ℝ) / n) atTop (𝓝 (1 / 2)) :=
+    have hN₀ : Tendsto (fun n => (N' n : ℝ) / n) atTop (𝓝 (1 / 2)) :=
       (tendsto_nat_floor_mul_div_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (theorem5b_critical hN') tendsto_const_nhds
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (theorem5b_critical hN₀) tendsto_const_nhds
       ?_ (Eventually.of_forall fun n => prob_le_one _)
-    filter_upwards [hadm, hN.eventually_const_lt hc, eventually_gt_atTop 0] with n h1 h2 h3
+    filter_upwards [hadm, hN.eventually_ge_atTop 0, eventually_gt_atTop 0] with n h1 h2 h3
     have h3 : (0 : ℝ) < n := by exact_mod_cast h3
     have h4 : N' n ≤ N n := by
-      rw [lt_div_iff₀ h3] at h2
+      have h5 : 0 ≤ (N n : ℝ) - n / 2 := by
+        by_contra h6
+        exact absurd h2 (not_le.2 (div_neg_of_neg_of_pos (not_le.1 h6) (by positivity)))
       have : (N' n : ℝ) ≤ 1 / 2 * n := Nat.floor_le (by positivity)
       exact_mod_cast (show (N' n : ℝ) ≤ N n by linarith)
     refine (prob_mono_edges h4 h1 fun G H hGH hG hH => hG (hH.anti hGH)).trans
       (prob_mono fun G _ hG => diagonalCycles_zero_pos hG)
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_prob_crossing_cycle hc hN hd)
-      tendsto_const_nhds (fun n => prob_mono fun G _ hG => ?_) fun n => prob_le_one _
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+      (tendsto_prob_crossing_cycle_of_scale hN hN' hd) tendsto_const_nhds
+      (fun n => prob_mono fun G _ hG => ?_) fun n => prob_le_one _
     obtain ⟨k, g, i, hk, hg, hi, h1, h2⟩ := hG
     exact diagonalCycles_pos_of_crossing g i hk hg hi h1 h2
+
+/-- If `N(n) ~ cn` with `c > 1/2`, then `(N(n) - n/2) / n^{3/4}` tends to infinity. -/
+theorem tendsto_scale_of_supercritical {c : ℝ} (hc : 1 / 2 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    Tendsto (fun n : ℕ => ((N n : ℝ) - n / 2) / (n : ℝ) ^ (3 / 4 : ℝ)) atTop atTop := by
+  have h1 : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 / 4 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  refine ((hN.sub_const (1 / 2)).pos_mul_atTop (by linarith) h1).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn : (0 : ℝ) < n := by exact_mod_cast hn
+  have h2 : (n : ℝ) = (n : ℝ) ^ (3 / 4 : ℝ) * (n : ℝ) ^ (1 / 4 : ℝ) := by
+    rw [← Real.rpow_add hn]; norm_num
+  have h3 : (0 : ℝ) < (n : ℝ) ^ (3 / 4 : ℝ) := by positivity
+  have h4 : ((N n : ℝ) / n - 1 / 2) * (n : ℝ) ^ (1 / 4 : ℝ) * (n : ℝ) ^ (3 / 4 : ℝ) =
+      (N n : ℝ) - n / 2 := by
+    rw [mul_assoc, mul_comm ((n : ℝ) ^ (1 / 4 : ℝ)), ← h2]
+    field_simp
+  rw [eq_div_iff h3.ne', h4]
 
 /-- **Section 8** (`s8:intro:arbitrary`). If `N ~ cn` with `c > 1/2`, the probability of the
 presence of a subgraph of arbitrary order having more edges than points tends to `1`.
@@ -445,8 +479,8 @@ theorem tendsto_prob_excess_arbitrary {c : ℝ} (hc : 1 / 2 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) fun G => ∃ H : G.Subgraph,
       H.verts.ncard < H.edgeSet.ncard) atTop (𝓝 1) := by
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_prob_diagonalCycles hc hN 1)
-    tendsto_const_nhds
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_prob_diagonalCycles
+      (tendsto_scale_of_supercritical hc hN) (isBigO_of_tendsto_div hN) 1) tendsto_const_nhds
     (fun _ => prob_mono fun _ _ hG => exists_excess_of_diagonalCycles le_rfl hG)
     fun _ => prob_le_one _
 

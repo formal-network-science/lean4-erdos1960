@@ -16,6 +16,22 @@ namespace Erdos1960
 
 open Finset
 
+/-- The map `g` of the cycle of order `k` into the graph `G` is a cycle of `G` with exactly `d`
+diagonals, which join the points `i 0, …, i (d - 1)` to the points `i d, …, i (2d - 1)` that follow
+them, in the same order. -/
+def IsCrossingCycle {V : Type*} (d : ℕ) {G : SimpleGraph V} {k : ℕ}
+    (g : SimpleGraph.cycleGraph k →g G) (i : Fin (2 * d) → Fin k) : Prop :=
+  3 ≤ k ∧ Function.Injective g ∧ StrictMono i ∧
+    (∀ j : Fin d, ¬ (SimpleGraph.cycleGraph k).Adj (i ⟨j, by omega⟩) (i ⟨d + j, by omega⟩)) ∧
+    ∀ a b : Fin k, a < b →
+      (G.Adj (g a) (g b) ↔ (SimpleGraph.cycleGraph k).Adj a b ∨
+        ∃ j : Fin d, a = i ⟨j, by omega⟩ ∧ b = i ⟨d + j, by omega⟩)
+
+/-- The graph contains a cycle of order at most `L` with `d` crossing diagonals. -/
+def HasCrossingCycle (d L : ℕ) {V : Type*} (G : SimpleGraph V) : Prop :=
+  ∃ (k : ℕ) (g : SimpleGraph.cycleGraph k →g G) (i : Fin (2 * d) → Fin k),
+    k ≤ L ∧ IsCrossingCycle d g i
+
 /-- The point `r'` of the path `k'` follows the point `r` of the path `k`, when the paths
 `0, …, M - 1`, of lengths `D 0, …, D (M - 1)`, are passed one after another in cyclic order. -/
 def CyclicStep {M : ℕ} [NeZero M] (D : Fin M → ℕ) (k : Fin M) (r : ℕ) (k' : Fin M) (r' : ℕ) :
