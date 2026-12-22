@@ -69,6 +69,11 @@ theorem le_components_add {n N : ℕ} {G : SimpleGraph (Fin n)} (hG : G ∈ grap
       unfold components at ih ⊢
       omega
 
+/-- `ζ_{n,N} ≤ n`. -/
+private theorem components_le_points {n : ℕ} (G : SimpleGraph (Fin n)) : components G ≤ n := by
+  have h := Nat.card_le_card_of_surjective G.connectedComponentMk Quot.mk_surjective
+  rwa [Nat.card_fin] at h
+
 /-- **Section 6** (`eq:6.5:edge`). A new edge either connects two components, and then lowers their
 number by `1`, or it does not change this number and makes at least one new cycle. -/
 theorem components_sup_edge {n : ℕ} (G : SimpleGraph (Fin n)) {u v : Fin n} (huv : u ≠ v)
@@ -191,7 +196,8 @@ theorem equation6_5_mean {n N : ℕ} (h : N ≤ n.choose 2) :
 
 /-- **Theorem 6** (`thm:6`), (6.1). For `N / n` below a number less than `1/2`, the mean number of
 components is `n - N + O(1)`, with a bound that depends only on this number. By (6.5) the difference
-is at most the mean number of all cycles, which is at most `1 / (1 - 2N/n)`. -/
+is at most the mean number of all cycles; the paper bounds it by Theorem 5a, and the bound
+`1 / (1 - 2N/n)` that is used here, from the exact formula of (3.8), holds for all `n` and `N`. -/
 theorem theorem6 {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →
     (N : ℝ) / n ≤ b →
       |mean n N (fun G => (components G : ℝ)) - ((n : ℝ) - N)| ≤ C := by
@@ -345,7 +351,9 @@ theorem theorem6_critical {a : ℝ}
 
 /-- **(6.8)** (`eq:6.8`). For `N / n` below a number less than `1/2`, the mean number of components
 that are trees is `n - N + O(1)` as well: it is the sum of (2.18) over all orders `k`, and by (6.6)
-this sum is `(n²/2N) (2N/n - (2N/n)²/2) + O(1)`. -/
+this sum is `(n²/2N) (2N/n - (2N/n)²/2) + O(1)`. The paper's (2.18) is for a fixed order; it is used
+here with an error that is uniform for `k² ≤ N`, and the trees of greater order are bounded by
+`∑ k M(τ_k) ≤ n`. -/
 theorem equation6_8 {b : ℝ} (hb : b < 1 / 2) : ∃ C : ℝ, ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →
     (N : ℝ) / n ≤ b →
       |∑ k ∈ Icc 1 n, mean n N (fun G => (treeCount k G : ℝ)) - ((n : ℝ) - N)| ≤ C := by
@@ -553,10 +561,8 @@ theorem equation6_13 (hc : 0 ≤ c) (hN : Tendsto (fun n => (N n : ℝ) / n) atT
         eventually_gt_atTop 0] with n h hn
       have hn' : (0 : ℝ) < n := by exact_mod_cast hn
       rw [div_le_one hn']
-      refine (mean_mono fun G _ => ?_).trans (mean_const h _).le
-      have h3 := Nat.card_le_card_of_surjective G.connectedComponentMk Quot.mk_surjective
-      rw [Nat.card_fin] at h3
-      exact_mod_cast h3
+      exact (mean_mono fun G _ => by exact_mod_cast components_le_points G).trans
+        (mean_const h _).le
   · rw [z_eq hc, ← treeSeries_two_mul hc]
     exact tendsto_mean_components_div hc hN
 
@@ -767,8 +773,8 @@ theorem equation6_14 (hc : 0 < c) (hc' : c < 1 / 2)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' h2 tendsto_const_nhds h1
     (Eventually.of_forall fun n => prob_le_one _)
 
-/-- **(6.15)** (`eq:6.15:variance`), the estimate of the variance behind it. When `N ~ cn` with
-`c > 0`, the variance of the number of the isolated trees of order at most `A` is `O(n)`. -/
+/-- When `N ~ cn` with `c > 0`, the variance of the number of the isolated trees of order at most
+`A` is `O(n)`. -/
 theorem variance_sum_treeCount_le (hc : 0 < c)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (A : ℕ) :
     ∃ K : ℝ, ∀ᶠ n in atTop,
@@ -819,110 +825,116 @@ theorem variance_sum_treeCount_le (hc : 0 < c)
     rw [nsmul_eq_mul, nsmul_eq_mul, hcard]
     ring
 
+/-- The variance of a sum is at most twice the sum of the variances. -/
+private theorem variance_le_two_mul_add {n N : ℕ} (X T : SimpleGraph (Fin n) → ℝ) :
+    variance n N X ≤ 2 * variance n N T + 2 * variance n N fun G => X G - T G := by
+  simp only [variance, mean_sub]
+  rw [← mean_const_mul, ← mean_const_mul, ← mean_add]
+  refine mean_mono fun G _ => ?_
+  nlinarith [sq_nonneg ((T G - mean n N T) - (X G - T G - (mean n N X - mean n N T)))]
+
+/-- **(6.15)** (`eq:6.15:variance`), the estimate of the variance behind it: `D²(ζ_{n,N}) = o(n²)`
+when `N ~ cn` with `c > 0`. The number of components is `T + R`, where `T` is the number of the
+isolated trees of order at most `A`, whose variance is `O(n)`, and `R ≤ n` is the number of the
+other components, whose variance is at most `M(R²) ≤ n M(R)`. By (6.9), `M(R) ≤ n/A + O(1)`, where
+`A` can be chosen arbitrarily large. -/
+theorem variance_components_isLittleO (hc : 0 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    (fun n => variance n (N n) fun G => (components G : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ 2 := by
+  have hO := edges_isBigO_of_tendsto hN
+  refine isLittleO_iff.2 fun ε hε => ?_
+  obtain ⟨A, hA⟩ := exists_nat_gt (4 / ε)
+  have hA0 : (0 : ℝ) < A := lt_trans (by positivity) hA
+  have hA1 : 2 / (A : ℝ) < ε / 2 := by
+    rw [div_lt_iff₀ hε] at hA
+    rw [div_lt_iff₀ hA0]
+    linarith
+  obtain ⟨K, -, hsub⟩ := exists_mean_components_sub_le hO (by exact_mod_cast hA0 : 0 < A)
+  obtain ⟨K', hvar⟩ := variance_sum_treeCount_le hc hN A
+  have hK : Tendsto (fun n : ℕ => 2 * (K' + K) / (n : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_edges_le_choose_two hO, hsub, hvar,
+    hK.eventually_lt_const (half_pos hε), eventually_gt_atTop 0] with n h hsub hvar hK hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  let T : SimpleGraph (Fin n) → ℝ := fun G => ∑ k ∈ Icc 1 A, (treeCount k G : ℝ)
+  have hT0 : ∀ G, 0 ≤ T G := fun G => sum_nonneg fun k _ => Nat.cast_nonneg _
+  have hTle : ∀ G : SimpleGraph (Fin n), T G ≤ components G := fun G => by
+    have h1 : ∑ k ∈ Icc 1 A, (treeCount k G : ℝ) ≤ components G := by
+      exact_mod_cast sum_treeCount_le_components (Icc 1 A) G
+    exact h1
+  -- the other components
+  have hR : variance n (N n) (fun G => (components G : ℝ) - T G) ≤ n * (K + n / A) := by
+    rw [variance_eq h]
+    refine (sub_le_self _ (sq_nonneg _)).trans ?_
+    have h1 : mean n (N n) (fun G => ((components G : ℝ) - T G) ^ 2) ≤
+        n * mean n (N n) (fun G => (components G : ℝ) - T G) := by
+      rw [← mean_const_mul]
+      refine mean_mono fun G _ => ?_
+      have h2 : (components G : ℝ) ≤ n := by exact_mod_cast components_le_points G
+      rw [sq]
+      exact mul_le_mul_of_nonneg_right (by linarith [hT0 G]) (sub_nonneg.2 (hTle G))
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ hn'.le)
+    rw [mean_sub, mean_sum]
+    exact hsub
+  rw [Real.norm_of_nonneg (variance_nonneg _), Real.norm_of_nonneg (by positivity)]
+  calc variance n (N n) (fun G => (components G : ℝ))
+      ≤ 2 * variance n (N n) T + 2 * variance n (N n) (fun G => (components G : ℝ) - T G) :=
+        variance_le_two_mul_add _ T
+    _ ≤ 2 * (K' * n) + 2 * (n * (K + n / A)) :=
+        add_le_add (mul_le_mul_of_nonneg_left hvar zero_le_two)
+          (mul_le_mul_of_nonneg_left hR zero_le_two)
+    _ = (2 * (K' + K) / n + 2 / A) * (n : ℝ) ^ 2 := by
+        field_simp
+        ring
+    _ ≤ ε * (n : ℝ) ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+
 /-- **(6.15)** (`eq:6.15`). If `N(n) ~ cn` with `c ≥ 1/2`, then for any `ε > 0` the quotient
 `ζ_{n,N(n)} / n` differs from `(1 / 2c) (x(c) - x(c)² / 2)` by less than `ε`, with probability
-tending to `1`.
-
-Departure from the paper: the paper applies the inequality of Chebyshev to the number of all
-components, whose variance it does not write down. Here it is applied to the number of the isolated
-trees of order at most `A`, whose variance is `O(n)`. By (6.9) the components of order greater than
-`A` can be neglected when `A` is large, and so can those of order at most `A` that are not trees,
-because their mean number is bounded. -/
+tending to `1`. It follows from Theorem 6, the estimate of the variance and the inequality of
+Chebyshev. -/
 theorem equation6_15 (hc : 1 / 2 ≤ c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ε : ℝ}
     (hε : 0 < ε) :
     Tendsto (fun n => prob n (N n) fun G =>
       |(components G : ℝ) / n - 1 / (2 * c) * (x c - x c ^ 2 / 2)| < ε) atTop (𝓝 1) := by
   have hc0 : 0 < c := by linarith
-  rw [← treeSeries_two_mul hc0]
-  set L : ℝ := 1 / (2 * c) * treeSeries (2 * c) with hL
-  have hO := edges_isBigO_of_tendsto hN
-  rw [Metric.tendsto_nhds]
-  intro δ hδ
-  -- the number `A`
-  obtain ⟨A, hA⟩ := exists_nat_gt (max (8 / ε) (16 / (ε * δ)))
-  have hA0 : (0 : ℝ) < A := lt_of_le_of_lt (le_max_of_le_left (by positivity)) hA
-  have hA1 : 1 / (A : ℝ) < ε / 8 := by
-    have := (div_lt_iff₀ hε).1 ((le_max_left _ _).trans_lt hA)
-    rw [div_lt_iff₀ hA0]
-    linarith
-  have hA2 : 1 / (A : ℝ) < ε * δ / 16 := by
-    have := (div_lt_iff₀ (mul_pos hε hδ)).1 ((le_max_right _ _).trans_lt hA)
-    rw [div_lt_iff₀ hA0]
-    linarith
-  obtain ⟨K, hK, hsub⟩ := exists_mean_components_sub_le hO (by exact_mod_cast hA0 : 0 < A)
-  obtain ⟨K', hvar⟩ := variance_sum_treeCount_le hc0 hN A
-  have hK0 : Tendsto (fun n : ℕ => K / (n : ℝ)) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  have hK1 : Tendsto (fun n : ℕ => K' * 16 / ε ^ 2 / (n : ℝ)) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  have hlim := (tendsto_mean_components_div hc0 hN).eventually (Metric.ball_mem_nhds L
-    (by positivity : 0 < ε / 4))
-  filter_upwards [eventually_edges_le_choose_two hO, hsub, hvar, hlim,
-    hK0.eventually_lt_const (by positivity : 0 < ε / 8),
-    hK0.eventually_lt_const (by positivity : 0 < ε * δ / 16),
-    hK1.eventually_lt_const (half_pos hδ), eventually_gt_atTop 0]
-    with n h hsub hvar hlim hK0 hK0' hK1 hn
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  let T : SimpleGraph (Fin n) → ℝ := fun G => ∑ k ∈ Icc 1 A, (treeCount k G : ℝ)
-  have hT : mean n (N n) T = ∑ k ∈ Icc 1 A, mean n (N n) (fun G => (treeCount k G : ℝ)) :=
-    mean_sum _ _
-  have hT0 : ∀ G : SimpleGraph (Fin n), T G ≤ components G := fun G => by
-    have h1 : ∑ k ∈ Icc 1 A, (treeCount k G : ℝ) ≤ components G := by
-      exact_mod_cast sum_treeCount_le_components (Icc 1 A) G
-    exact h1
-  rw [← hT] at hsub
-  have hdiff : (K + n / A) / n = K / n + 1 / A := by field_simp
+  set L : ℝ := 1 / (2 * c) * (x c - x c ^ 2 / 2) with hL
   -- the mean value
-  have hmean : |mean n (N n) T / n - L| < ε / 2 := by
-    have h1 : mean n (N n) T ≤ mean n (N n) (fun G => (components G : ℝ)) :=
-      mean_mono fun G _ => hT0 G
-    have h2 := div_le_div_of_nonneg_right hsub hn'.le
-    have h3 := div_le_div_of_nonneg_right h1 hn'.le
-    rw [hdiff, sub_div] at h2
-    have h4 := abs_lt.1
-      (show |mean n (N n) (fun G => (components G : ℝ)) / n - L| < ε / 4 from hlim)
-    rw [abs_lt]
-    constructor <;> linarith [h4.1, h4.2]
-  -- the components that are not trees of order at most `A`
-  have hbad1 : prob n (N n) (fun G => ε / 4 * n ≤ (components G : ℝ) - T G) < δ / 2 := by
-    refine (prob_le_mean_div (fun G _ => sub_nonneg.2 (hT0 G)) (by positivity)).trans_lt ?_
-    rw [mean_sub, div_lt_iff₀ (by positivity)]
-    have h2 := div_le_div_of_nonneg_right hsub hn'.le
-    rw [hdiff, div_le_iff₀ hn'] at h2
-    refine h2.trans_lt ?_
-    calc (K / n + 1 / A) * n < (ε * δ / 16 + ε * δ / 16) * n :=
-          mul_lt_mul_of_pos_right (add_lt_add hK0' hA2) hn'
-      _ = δ / 2 * (ε / 4 * n) := by ring
-  -- the trees of order at most `A`
-  have hbad2 : prob n (N n) (fun G => ε / 4 * n ≤ |T G - mean n (N n) T|) < δ / 2 := by
-    refine ((prob_abs_sub_mean_le T (by positivity)).trans ?_).trans_lt hK1
-    refine (div_le_div_of_nonneg_right hvar (by positivity)).trans (le_of_eq ?_)
+  have hmean : Tendsto (fun n => (mean n (N n) fun G => (components G : ℝ)) / n) atTop (𝓝 L) := by
+    rcases hc.eq_or_lt with h | h
+    · rw [hL, ← treeSeries_two_mul hc0]
+      exact tendsto_mean_components_div hc0 hN
+    · exact theorem6_supercritical h hN
+  -- the inequality of Chebyshev
+  have hvar : Tendsto (fun n => 1 - 4 / ε ^ 2 *
+      ((variance n (N n) fun G => (components G : ℝ)) / (n : ℝ) ^ 2)) atTop (𝓝 1) := by
+    simpa using ((variance_components_isLittleO hc0 hN).tendsto_div_nhds_zero.const_mul
+      (4 / ε ^ 2)).const_sub 1
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hvar tendsto_const_nhds ?_
+    (Eventually.of_forall fun n => prob_le_one _)
+  filter_upwards [eventually_edges_le_choose_two (edges_isBigO_of_tendsto hN),
+    hmean.eventually (Metric.ball_mem_nhds L (half_pos hε)), eventually_gt_atTop 0]
+    with n h hmean hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hmean' : |(mean n (N n) fun G => (components G : ℝ)) / n - L| < ε / 2 := hmean
+  have h1 := prob_abs_sub_mean_le (n := n) (N := N n) (fun G => (components G : ℝ))
+    (by positivity : 0 < ε / 2 * n)
+  have h2 : (variance n (N n) fun G => (components G : ℝ)) / (ε / 2 * n) ^ 2 =
+      4 / ε ^ 2 * ((variance n (N n) fun G => (components G : ℝ)) / (n : ℝ) ^ 2) := by
     field_simp
     ring
-  have hcompl : 1 - prob n (N n) (fun G => |(components G : ℝ) / n - L| < ε) < δ := by
-    rw [← prob_not h]
-    calc prob n (N n) (fun G => ¬ |(components G : ℝ) / n - L| < ε)
-        ≤ prob n (N n) (fun G => ε / 4 * n ≤ (components G : ℝ) - T G ∨
-            ε / 4 * n ≤ |T G - mean n (N n) T|) := by
-          refine prob_mono fun G _ hG => ?_
-          by_contra hno
-          rw [not_or, not_le, not_le] at hno
-          refine hG ?_
-          have h1 : (components G : ℝ) / n - L = ((components G : ℝ) - T G) / n +
-              (T G - mean n (N n) T) / n + (mean n (N n) T / n - L) := by ring
-          have h2 : |((components G : ℝ) - T G) / n| < ε / 4 := by
-            rw [abs_of_nonneg (div_nonneg (sub_nonneg.2 (hT0 G)) hn'.le), div_lt_iff₀ hn']
-            exact hno.1
-          have h3 : |(T G - mean n (N n) T) / n| < ε / 4 := by
-            rw [abs_div, abs_of_pos hn', div_lt_iff₀ hn']
-            exact hno.2
-          rw [h1]
-          refine (abs_add_three _ _ _).trans_lt ?_
-          linarith
-      _ ≤ _ := prob_or_le _ _
-      _ < δ / 2 + δ / 2 := add_lt_add hbad1 hbad2
-      _ = δ := by ring
-  rw [Real.dist_eq, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (prob_le_one _))]
-  exact hcompl
+  rw [h2] at h1
+  have h3 := prob_not h fun G =>
+    ε / 2 * n ≤ |(components G : ℝ) - mean n (N n) fun G => (components G : ℝ)|
+  refine le_trans (by linarith) (h3.symm.le.trans (prob_mono fun G _ hG => ?_))
+  rw [not_le] at hG
+  have h4 : (components G : ℝ) / n - L =
+      ((components G : ℝ) - mean n (N n) fun G => (components G : ℝ)) / n +
+        ((mean n (N n) fun G => (components G : ℝ)) / n - L) := by ring
+  have h5 : |((components G : ℝ) - mean n (N n) fun G => (components G : ℝ)) / n| < ε / 2 := by
+    rw [abs_div, abs_of_pos hn', div_lt_iff₀ hn']
+    exact hG
+  rw [h4]
+  refine (abs_add_le _ _).trans_lt ?_
+  linarith
 
 end Erdos1960

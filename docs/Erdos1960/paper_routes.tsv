@@ -184,7 +184,8 @@ eq:6.13:limit	equation	1	thm:6,thm:6:supercritical
 eq:6.13:slowly	claim	0	
 eq:6.14:lower	claim	0	
 eq:6.14	equation	1	thm:6,eq:6.14:lower
-eq:6.15	equation	0	
+eq:6.15:variance	claim	0	
+eq:6.15	equation	1	eq:6.15:variance,thm:6:supercritical
 # Section 7 (pp. 47-50).
 eq:7.3:pos	claim	0	
 eq:7.4:equality	equation	0	
