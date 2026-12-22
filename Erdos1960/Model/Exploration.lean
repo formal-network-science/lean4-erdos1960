@@ -1,6 +1,6 @@
 module
 
-public import Erdos1960.Model.Prob
+public import Erdos1960.Model.Evolution
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! # The components of a random graph with at most `n/2 + O(n^{2/3})` edges
@@ -15,18 +15,6 @@ length of the cycles; the bounds pass to `Γ_{n,N}` because the properties are m
 namespace Erdos1960
 
 open Filter Topology
-
-/-- A property preserved by new edges becomes more probable when `N` grows. -/
-theorem prob_mono_edges {n N N' : ℕ} (h : N ≤ N') (h' : N' ≤ n.choose 2)
-    {A : SimpleGraph (Fin n) → Prop} (hA : ∀ G H : SimpleGraph (Fin n), G ≤ H → A G → A H) :
-    prob n N A ≤ prob n N' A := by
-  sorry
-
-/-- A number that new edges do not lower has a mean value that grows with `N`. -/
-theorem mean_mono_edges {n N N' : ℕ} (h : N ≤ N') (h' : N' ≤ n.choose 2)
-    {X : SimpleGraph (Fin n) → ℝ} (hX : ∀ G H : SimpleGraph (Fin n), G ≤ H → X G ≤ X H) :
-    mean n N X ≤ mean n N' X := by
-  sorry
 
 /-- For `N ≤ n/2 + O(n^{2/3})` the mean number of points in components of size at least `x` is
 `O(n / √x + n^{2/3})`. -/
@@ -59,11 +47,11 @@ theorem tendsto_prob_component_large {a : ℝ} {N : ℕ → ℕ} (hN : Admissibl
       ω n * (n : ℝ) ^ (2 / 3 : ℝ) < C.supp.ncard) atTop (𝓝 0) := by
   sorry
 
-/-- For `N ≤ n/2 + O(n^{2/3})`, the probability that some cycle of order `k ≥ K` is contained in a
-component of size at most `L` is small when `K²` is of larger order than `L`: such a cycle belongs
-in general to a component of size of the order of magnitude `k²`. -/
+/-- For `n/2 ≤ N ≤ n/2 + O(n^{2/3})`, the probability that some cycle of order `k ≥ K` is contained
+in a component of size at most `L` is small when `K²` is of larger order than `L`: such a cycle
+belongs in general to a component of size of the order of magnitude `k²`. -/
 theorem prob_longCycle_small_component_le (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N K L : ℕ, 0 < n →
-    N ≤ n.choose 2 → (N : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ) → 3 ≤ K →
+    N ≤ n.choose 2 → (n / 2 : ℝ) ≤ N → (N : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ) → 3 ≤ K →
       (n : ℝ) ^ (2 / 3 : ℝ) ≤ L → C * ((L : ℝ) ^ 2 / n) ≤ K →
         prob n N (fun G => ∃ (v : Fin n) (p : G.Walk v v), p.IsCycle ∧ K ≤ p.length ∧
           (G.connectedComponentMk v).supp.ncard ≤ L) ≤ C * (L / (K : ℝ) ^ 2) := by

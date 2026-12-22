@@ -21,6 +21,13 @@ name = "NetSciRandomGraphs"
 git = "https://github.com/formal-network-science/lean4-netsci-random-graphs"
 rev = "b9ab3900e50ef9826e40d11febaa2056cc30a637"
 
+# The Jordan curve theorem, with which the paper's non-planar graphs are shown not to be planar
+# (Section 8).
+[[require]]
+name = "ContinuumTheory"
+git = "https://github.com/vltanh/lean4-continuum-theory"
+rev = "c3016646a5a7141e73d5a685b98130f06a20fd33"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
