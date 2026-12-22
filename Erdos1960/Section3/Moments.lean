@@ -144,10 +144,8 @@ theorem half_choose_mul_factorial (hk : k ≠ 0) (n : ℕ) :
   push_cast
   field_simp
 
-/-- **(3.8)** (`eq:3.8`), the asymptotic value, for a fixed `k`, when `N` tends to infinity and
-`N = O(n)`. -/
-theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
-    :
+/-- **(3.8)** (`eq:3.8`), the asymptotic value, for a fixed `k`, when `N` tends to infinity. -/
+theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop) :
     (fun n => mean n (N n) fun G => (cycleCount k G : ℝ)) ~[atTop] fun n =>
       (2 * N n / n : ℝ) ^ k / (2 * k) := by
   have h1 := ((descFactorial_isEquivalent k).mul (edgeProb_isEquivalent hN hinf k)).div

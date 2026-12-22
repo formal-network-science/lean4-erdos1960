@@ -6,7 +6,7 @@ import Mathlib and [`Erdos1960/Basic/`](../Basic), never the paper's library.
 
 | Source | Result | Use in the paper |
 | --- | --- | --- |
-| [`Cayley1889`](Cayley1889) | there are `k^{k-2}` trees on `k` labelled points | Sections 1, 2, 4, 6, 7, 9 |
+| [`Cayley1889`](Cayley1889) | there are `k^{k-2}` trees on `k` labelled points | Section 2, and every mean number of trees |
 | [`Renyi1959Trees`](Renyi1959Trees) | the series `∑ k^{k-2} y^k / k!`, (6.6) | Section 6 |
 | [`Renyi1959Connected`](Renyi1959Connected) | the number of connected graphs with `k` points and `k` edges, (3.10) and (3.12) | Sections 3, 5 |
 | [`KovariSosTuran1954`](KovariSosTuran1954) | the number of edges that forces a saturated even subgraph | Section 1 |
