@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Erdos1960.Basic.LabelledTrees
 
 /-! # Cayley's formula
 
@@ -13,9 +13,12 @@ A. Cayley, *A theorem on trees*, Quarterly Journal of Pure and Applied Mathemati
 namespace External.Cayley1889
 
 /-- **[1]** (`Cayley`). The number of different trees which can be formed from `k` labelled points
-is `k^{k-2}`. -/
+is `k^{k-2}`. The proof counts the labelled forests with given roots by induction: the neighbours of
+the roots are the roots of the forest that is left when the roots are removed. A tree is such a
+forest with one root. -/
 theorem card_trees {k : ℕ} (hk : 1 ≤ k) :
     {T : SimpleGraph (Fin k) | T.IsTree}.ncard = k ^ (k - 2) := by
-  sorry
+  have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  simpa using SimpleGraph.ncard_isTree (V := Fin k)
 
 end External.Cayley1889
