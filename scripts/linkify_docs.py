@@ -40,11 +40,14 @@ from pathlib import Path
 # ---- configuration -------------------------------------------------------------------------
 # The Markdown documents to process.
 DOCS = ['README.md', 'docs/Erdos1960/REPORT.md', 'docs/Erdos1960/CREDITS.md']
-# Namespaces in which the documents name declarations without their prefix, most specific last:
-# the paper's library, then its Challenge.
-NAMESPACES = ['Erdos1960', 'Erdos1960Challenge']
-# The namespaces of the documents in each top-level directory, tried before `NAMESPACES`.
-NAMESPACES_BY_DIR = {}
+# Namespaces in which every document names declarations without their prefix; a name that two of
+# them declare is ambiguous and is not linked.
+NAMESPACES = []
+# The namespaces of the documents in each directory, tried before `NAMESPACES`: the first namespace
+# that declares a name wins. The README names the Challenge's theorems, the documents in `docs/` the
+# library's; the longest directory that contains the document is used.
+NAMESPACES_BY_DIR = {'': ['Erdos1960Challenge', 'Erdos1960'],
+                     'docs': ['Erdos1960', 'Erdos1960Challenge']}
 # Top-level module names of the project: a code span naming such a module links to its file. With
 # one paper, every module is under `Erdos1960`: the library's (`Erdos1960.Main`,
 # `Erdos1960.Basic.…`) and the Challenge and the Solution (`Erdos1960.Challenge`,
