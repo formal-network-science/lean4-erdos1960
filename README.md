@@ -101,6 +101,8 @@ follow the paper's except where its argument is wrong or incomplete: the table o
 - [Mathlib](https://github.com/leanprover-community/mathlib4) `v4.37.0-rc1`.
 - [lean4-continuum-theory](https://github.com/vltanh/lean4-continuum-theory), for the Jordan curve theorem
   and the cross-cuts of the plane, which the proof that a graph is not planar uses.
+- [lean4-graph-enumeration](https://github.com/vltanh/lean4-graph-enumeration), for the numbers of labelled trees and of
+  connected graphs with one cycle, which the paper cites from Cayley and Rényi, and for the tree function.
 - [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) and
   [lean4-netsci-random-graphs](https://github.com/formal-network-science/lean4-netsci-random-graphs), the
   shared libraries of the collection.
@@ -131,7 +133,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 | Path | Contents |
 | --- | --- |
 | [`Erdos1960/`](Erdos1960) | the paper's library: `Defs` (the definitions of the Challenge), `Model/` (the random graph, its evolution, isolated subgraphs, the exploration of a component), `Introduction/` and `Section1/` to `Section10/` |
-| [`Erdos1960/Basic/`](Erdos1960/Basic) | general mathematics: convergence from binomial moments, labelled forests, the tree function, minors and subdivisions |
+| [`Erdos1960/Basic/`](Erdos1960/Basic) | general mathematics: convergence from binomial moments, balanced graphs, minors and subdivisions |
 | [`Erdos1960/External/`](Erdos1960/External) | the results that the paper cites, by source |
 | [`palomar/Erdos1960/`](palomar/Erdos1960) | the Palomar submission |
 | [`docs/Erdos1960/`](docs/Erdos1960) | the report, the credits, the routes of the proofs and their differences |

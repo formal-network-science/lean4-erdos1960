@@ -2,7 +2,8 @@
 
 One directory per source, with declarations in the namespace `External.<Source>` and a `README.md` that
 gives the source, the statement, its use in the paper and the argument that proves it. The modules
-import Mathlib and [`Erdos1960/Basic/`](../Basic), never the paper's library.
+import Mathlib, [`Erdos1960/Basic/`](../Basic) and the package
+[GraphEnumeration](https://github.com/vltanh/lean4-graph-enumeration), never the paper's library.
 
 | Source | Result | Use in the paper |
 | --- | --- | --- |

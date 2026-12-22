@@ -112,18 +112,22 @@ import all ContinuumTheory.TopologicalGraph.Classes
 import all ContinuumTheory.TopologicalGraph.Defs
 import all ContinuumTheory.TopologicalGraph.Order
 import all ContinuumTheory.TopologicalGraph.Union
+import all GraphEnumeration
+import all GraphEnumeration.Forest.Rooted
+import all GraphEnumeration.ForMathlib.PoissonNormal
+import all GraphEnumeration.Tree.Cayley
+import all GraphEnumeration.Tree.Distance
+import all GraphEnumeration.TreeFunction.Basic
+import all GraphEnumeration.Tree.GeneratingFunction
+import all GraphEnumeration.Unicyclic.Asymptotic
+import all GraphEnumeration.Unicyclic.Basic
 import all Erdos1960.Basic.BalancedGraphs
 import all Erdos1960.Basic.BinomialMoments
 import all Erdos1960.Basic.Contraction
 import all Erdos1960.Basic.FallingFactorial
 import all Erdos1960.Basic.GraphModel
-import all Erdos1960.Basic.LabelledForests
-import all Erdos1960.Basic.LabelledTrees
 import all Erdos1960.Basic.OnePage
-import all Erdos1960.Basic.PoissonNormal
 import all Erdos1960.Basic.RiemannSum
-import all Erdos1960.Basic.TreeFunction
-import all Erdos1960.Basic.UnicyclicGraphs
 import all Erdos1960.Defs
 import all Erdos1960.External.Berge1958.AddEdge
 import all Erdos1960.External.Berge1958.Cyclomatic
@@ -694,7 +698,8 @@ paper's library and the Solution), but not the Challenge, or of a library that t
 requires. -/
 meta def isLibraryModule (m : Name) : Bool :=
   m != `Erdos1960.Challenge &&
-    [`Erdos1960, `NetworkScience, `NetSciRandomGraphs, `ContinuumTheory].any (·.isPrefixOf m)
+    [`Erdos1960, `NetworkScience, `NetSciRandomGraphs, `ContinuumTheory,
+      `GraphEnumeration].any (·.isPrefixOf m)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

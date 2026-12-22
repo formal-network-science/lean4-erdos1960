@@ -1,6 +1,6 @@
 module
 
-public import Erdos1960.Basic.TreeFunction
+public import GraphEnumeration.TreeFunction.Basic
 public import Erdos1960.Section2.Bounds
 public import Erdos1960.Section4.Series
 

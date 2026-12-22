@@ -47,8 +47,8 @@ sources:
     location: "Quarterly Journal of Pure and Applied Mathematics 23, 376-378 (1889)"
     relationship: "background"
     note: >-
-      The number of trees on k labelled points, proved by another argument: the forests with given roots
-      are counted by induction.
+      The number of trees on k labelled points, proved by another argument, due to F. Göbel (1963): the
+      forests with given roots are counted by induction. From the package GraphEnumeration.
   - title: "Some remarks on the theory of trees"
     authors:
       - "Alfred Renyi"
@@ -57,6 +57,7 @@ sources:
     relationship: "background"
     note: >-
       The series (6.6), proved by another argument: expansion in powers of x and analytic continuation.
+      From the package GraphEnumeration.
   - title: "On connected graphs, I"
     authors:
       - "Alfred Renyi"
@@ -66,7 +67,7 @@ sources:
     note: >-
       The number of connected graphs with k points and k edges and its asymptotic value, (3.10) and
       (3.12), proved by counting in two ways the pairs of such a graph and an oriented edge of its cycle,
-      and by the normal approximation of the Poisson distribution.
+      and by the normal approximation of the Poisson distribution. From the package GraphEnumeration.
   - title: "On a problem of K. Zarankiewicz"
     authors:
       - "Tamas Kovari"
@@ -521,4 +522,6 @@ alignment:
 acknowledgements: >-
   Mathlib (simple graphs, measure theory, characteristic functions and Levy's continuity theorem). The
   package ContinuumTheory (https://github.com/vltanh/lean4-continuum-theory), for the Jordan curve
-  theorem and the cross-cuts of the plane.
+  theorem and the cross-cuts of the plane, and the package GraphEnumeration
+  (https://github.com/vltanh/lean4-graph-enumeration), for the numbers of labelled trees and of connected
+  graphs with one cycle, and for the tree function.

@@ -1,7 +1,7 @@
 module
 
 public import Erdos1960.Defs
-public import Erdos1960.Basic.TreeFunction
+public import GraphEnumeration.TreeFunction.Basic
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.Analysis.SpecificLimits.Basic

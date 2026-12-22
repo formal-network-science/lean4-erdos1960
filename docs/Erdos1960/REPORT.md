@@ -43,9 +43,9 @@ Theorem 2b in the range `N ~ cn`.
 
 | Result | Where the paper uses it | Source | Theorem | Argument |
 | --- | --- | --- | --- | --- |
-| there are `k^{k-2}` trees on `k` labelled points | (2.16) and all mean numbers of trees | Cayley [1] | [`External.Cayley1889.card_trees`](../../Erdos1960/External/Cayley1889/Trees.lean#L19) | the labelled forests with given roots are counted by induction; not taken from the source |
-| `∑ k^{k-2} y^k / k! = x - x²/2` for `y = x e^{-x}`, (6.6) | Theorem 6 | Rényi [14] | [`External.Renyi1959Trees.hasSum_treeSeries`](../../Erdos1960/External/Renyi1959Trees/Series.lean#L19) | expansion in powers of `x` and analytic continuation; not taken from the source |
-| the number `Θ_k` of connected graphs with `k` points and `k` edges, (3.10), and `Θ_k ~ √(π/8) k^{k-1/2}`, (3.12) | Theorems 3c, 5d | Rényi [15]; Austin, Fagen, Penney and Riordan [10] | [`External.Renyi1959Connected.theta_eq`](../../Erdos1960/External/Renyi1959Connected/Unicyclic.lean#L33), [`External.Renyi1959Connected.theta_isEquivalent`](../../Erdos1960/External/Renyi1959Connected/Unicyclic.lean#L61) | the pairs of such a graph and an oriented edge of its cycle are counted in two ways; the normal approximation of the Poisson distribution |
+| there are `k^{k-2}` trees on `k` labelled points | (2.16) and all mean numbers of trees | Cayley [1] | [`External.Cayley1889.card_trees`](../../Erdos1960/External/Cayley1889/Trees.lean#L19) | the labelled forests with given roots are counted by induction, an argument of F. Göbel (1963), not taken from the source; package [GraphEnumeration](https://github.com/vltanh/lean4-graph-enumeration) |
+| `∑ k^{k-2} y^k / k! = x - x²/2` for `y = x e^{-x}`, (6.6) | Theorem 6 | Rényi [14] | [`External.Renyi1959Trees.hasSum_treeSeries`](../../Erdos1960/External/Renyi1959Trees/Series.lean#L19) | expansion in powers of `x` and analytic continuation, not taken from the source; the same package |
+| the number `Θ_k` of connected graphs with `k` points and `k` edges, (3.10), and `Θ_k ~ √(π/8) k^{k-1/2}`, (3.12) | Theorems 3c, 5d | Rényi [15]; Austin, Fagen, Penney and Riordan [10] | [`External.Renyi1959Connected.theta_eq`](../../Erdos1960/External/Renyi1959Connected/Unicyclic.lean#L28), [`External.Renyi1959Connected.theta_isEquivalent`](../../Erdos1960/External/Renyi1959Connected/Unicyclic.lean#L36) | the pairs of such a graph and an oriented edge of its cycle are counted in two ways, and the normal approximation of the Poisson distribution; the same package |
 | a graph without a saturated even subgraph of type `(a, a)` has at most `C n^{2-1/a}` edges | Section 1, compulsory numbers of edges | Kővári, Sós and Turán [13] | [`External.KovariSosTuran1954.extremalNumber_le`](../../Erdos1960/External/KovariSosTuran1954/Bound.lean#L117) | stars with `a` rays are counted by their centres and by their ends, with convexity |
 | `N - n + ζ` is the greatest number of independent cycles | Section 6, footnote | Berge [4] | [`External.Berge1958.cyclomaticNumber`](../../Erdos1960/External/Berge1958/Cyclomatic.lean#L289) | the edges are added one after another |
 | the identities (2.24), (2.25) and (2.27) for the Stirling numbers of the second kind, and (2.28), which the paper derives from (2.27) | Theorem 2b | Jordan [16] | [`External.Jordan1939.sum_multinomial`](../../Erdos1960/External/Jordan1939/Stirling.lean#L110), [`External.Jordan1939.pow_eq_sum_stirlingSecond`](../../Erdos1960/External/Jordan1939/Stirling.lean#L127), [`External.Jordan1939.hasSum_exp_exp_sub_one`](../../Erdos1960/External/Jordan1939/Stirling.lean#L233), [`External.Jordan1939.hasSum_poisson_moment`](../../Erdos1960/External/Jordan1939/Stirling.lean#L339) | the multinomial theorem, the recursion of the Stirling numbers, finite differences, and the comparison of the coefficients of two power series |
@@ -62,7 +62,7 @@ Turán's theorem [11], which Section 1 uses for the number of edges that forces 
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| the inverse function of `x e^{-x}` and its series, (4.7) | Theorems 4b, 6, 9b | [`Erdos1960/Basic/TreeFunction.lean`](../../Erdos1960/Basic/TreeFunction.lean) |
+| the inverse function of `x e^{-x}` and its series, (4.7) | Theorems 4b, 6, 9b | [`Real.hasSum_treeFunction`](https://github.com/vltanh/lean4-graph-enumeration/blob/bb865c7792423da1ce884f7a1e7ce510abd29e86/GraphEnumeration/TreeFunction/Basic.lean#L241), from the same package |
 | the moments of the normal distribution determine it | Theorem 2b | Mathlib's continuity theorem of Lévy, with the Taylor formula |
 | the inequality of Markov, (4.19), and the inequality of Chebyshev | Sections 1 and 4 to 9 | proved for the model, [`Erdos1960/Model/Prob.lean`](../../Erdos1960/Model/Prob.lean) |
 | trees and connected graphs with one cycle are planar | Theorem 8b | drawings on one side of a line, [`Erdos1960/Basic/OnePage.lean`](../../Erdos1960/Basic/OnePage.lean), [`Erdos1960/Section8/Drawing.lean`](../../Erdos1960/Section8/Drawing.lean) |
@@ -829,9 +829,11 @@ were surveyed from their public descriptions.
 ### The formalization
 
 - [`Erdos1960/Basic/`](../../Erdos1960/Basic) holds material for Mathlib: convergence of laws on `ℕ` from
-  binomial moments (probability), Cayley's formula and the labelled forests with given roots
-  (combinatorics), the tree function (analysis), minors, contraction and subdivisions of graphs. None of it
-  depends on the paper's library.
+  binomial moments (probability), balanced graphs with given numbers of points and edges (combinatorics),
+  minors, contraction and subdivisions of graphs. None of it depends on the paper's library.
+- The enumeration of labelled forests, trees and connected graphs with one cycle, and the tree function, are in
+  the package [GraphEnumeration](https://github.com/vltanh/lean4-graph-enumeration), which other formalizations
+  can require.
 - The planar graphs of Section 8 and the exploration of a component in [`Erdos1960/Model/`](../../Erdos1960/Model) could serve other
   papers on random graphs, and would then move to the library of the hub.
 - [`Erdos1960/External/`](../../Erdos1960/External) can serve other formalizations that cite Cayley, Rényi's

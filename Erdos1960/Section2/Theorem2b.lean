@@ -1,7 +1,7 @@
 module
 
-public import Erdos1960.Basic.PoissonNormal
 public import Erdos1960.External.Jordan1939.Stirling
+public import GraphEnumeration.ForMathlib.PoissonNormal
 public import Erdos1960.Section2.Conditions
 public import Erdos1960.Section2.Maximum
 public import Erdos1960.Section2.MethodOfMoments

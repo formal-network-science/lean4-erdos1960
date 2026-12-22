@@ -222,7 +222,7 @@ theorem equation3_9 (hk : 3 ≤ k) {N : ℕ → ℕ} (hinf : Tendsto N atTop atT
 /-- The sum `1 + k + … + k^{k-3} / (k-3)!` by the number `Θ_k`, from (3.10). -/
 theorem sum_div_eq_theta (hk : 3 ≤ k) :
     (∑ j ∈ range (k - 2), (k : ℝ) ^ j / j.factorial) / (2 * k) = theta k / k.factorial := by
-  rw [External.Renyi1959Connected.theta_eq hk, ← Nat.mul_factorial_pred (by omega : k ≠ 0)]
+  rw [External.Renyi1959Connected.theta_eq k, ← Nat.mul_factorial_pred (by omega : k ≠ 0)]
   have h1 : (k : ℝ) ≠ 0 := by positivity
   have h2 : ((k - 1).factorial : ℝ) ≠ 0 := by positivity
   push_cast

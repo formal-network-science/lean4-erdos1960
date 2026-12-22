@@ -28,6 +28,13 @@ name = "ContinuumTheory"
 git = "https://github.com/vltanh/lean4-continuum-theory"
 rev = "c3016646a5a7141e73d5a685b98130f06a20fd33"
 
+# Labelled forests and trees, connected graphs with one cycle, and the tree function, for the
+# results that the paper cites from Cayley and Rényi.
+[[require]]
+name = "GraphEnumeration"
+git = "https://github.com/vltanh/lean4-graph-enumeration"
+rev = "bb865c7792423da1ce884f7a1e7ce510abd29e86"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
