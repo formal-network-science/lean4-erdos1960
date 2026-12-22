@@ -234,11 +234,8 @@ private theorem choose_pred_isEquivalent (r : ℕ) :
   field_simp
   simp
 
-/-- **Section 10** (`thm:10:asymptotic`), the asymptotic value in the proof of Theorem 10. The
-probability that a given point is connected with exactly `r` others is asymptotically equal to
-`(2N/n)^r e^{-2N/n} / r!`, if `N(n)` tends to infinity and `N(n) = o(n^{3/2})`. The paper states no
-condition for `N(n)`, but both are needed. -/
-theorem deg_isEquivalent (hN : Tendsto N atTop atTop)
+/-- The asymptotic value of the quotient of binomial coefficients in the proof of Theorem 10. -/
+private theorem deg_isEquivalent (hN : Tendsto N atTop atTop)
     (hN' : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) (r : ℕ) :
     (fun n => (n - 1).choose r * (((n - 1).choose 2).choose (N n - r) : ℝ) /
       (n.choose 2).choose (N n)) ~[atTop] fun n =>
@@ -290,16 +287,39 @@ private theorem admissible_of_linear (hN : Tendsto (fun n => (N n : ℝ) / n) at
   have : (N n : ℝ) ≤ n.choose 2 := by rw [Nat.cast_choose_two]; nlinarith
   exact_mod_cast this
 
-/-- The limit of the exact probability of the degree `r`, for `N(n) ~ cn`. -/
-private theorem tendsto_deg (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c))
-    (r : ℕ) : Tendsto (fun n => (n - 1).choose r * (((n - 1).choose 2).choose (N n - r) : ℝ) /
-      (n.choose 2).choose (N n)) atTop
-        (𝓝 ((2 * c) ^ r * Real.exp (-(2 * c)) / r.factorial)) := by
-  refine (deg_isEquivalent (tendsto_atTop_of_linear hc hN) (isLittleO_of_linear hN) r).symm
-    |>.tendsto_nhds ?_
-  have h1 : Tendsto (fun n => 2 * (N n : ℝ) / n) atTop (𝓝 (2 * c)) :=
-    (hN.const_mul 2).congr fun n => by rw [mul_div_assoc]
-  exact ((h1.pow r).mul ((Real.continuous_exp.tendsto _).comp h1.neg)).div_const _
+/-- `N(n) = o(n^{3/2})` is at most the number of pairs from some point on. -/
+private theorem admissible_of_isLittleO
+    (hN' : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) :
+    Admissible N := by
+  filter_upwards [hN'.bound (by norm_num : (0 : ℝ) < 1 / 4), eventually_ge_atTop 2] with n h1 h2
+  have h2 : (2 : ℝ) ≤ n := by exact_mod_cast h2
+  have h3 : (n : ℝ) ^ (3 / 2 : ℝ) ≤ (n : ℝ) ^ (2 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+  rw [Real.rpow_two] at h3
+  rw [Real.norm_natCast, Real.norm_of_nonneg (by positivity)] at h1
+  have : (N n : ℝ) ≤ n.choose 2 := by rw [Nat.cast_choose_two]; nlinarith
+  exact_mod_cast this
+
+/-- **Section 10** (`thm:10:asymptotic`), the asymptotic value in the proof of Theorem 10. The
+probability that a given point is connected with exactly `r` others is asymptotically equal to
+`(2N/n)^r e^{-2N/n} / r!`, if `N(n)` tends to infinity and `N(n) = o(n^{3/2})`. The paper states no
+condition for `N(n)`, but both are needed. -/
+theorem prob_deg_asymptotic (hN : Tendsto N atTop atTop)
+    (hN' : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) (r : ℕ)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ v : Fin n, |prob n (N n) (fun G => deg G v = r) /
+      ((2 * N n / n) ^ r * Real.exp (-(2 * N n / n)) / r.factorial) - 1| < ε := by
+  have h0 : ∀ᶠ n in atTop,
+      (2 * (N n : ℝ) / n) ^ r * Real.exp (-(2 * N n / n)) / r.factorial ≠ 0 := by
+    filter_upwards [hN.eventually_gt_atTop 0, eventually_gt_atTop 0] with n h1 h2
+    have h1 : (0 : ℝ) < N n := by exact_mod_cast h1
+    have h2 : (0 : ℝ) < n := by exact_mod_cast h2
+    positivity
+  filter_upwards [(Metric.tendsto_nhds.1
+    ((isEquivalent_iff_tendsto_one h0).1 (deg_isEquivalent hN hN' r))) ε hε,
+    admissible_of_isLittleO hN', hN.eventually_ge_atTop r] with n h1 h2 h3 v
+  rw [prob_deg_eq h2 h3]
+  exact h1
 
 /-- **Theorem 10** (`thm:10:poisson`), (10.3). For `N(n) ~ cn` with `c > 0`, the degree of any given
 point has in the limit the Poisson distribution with mean value `2c`. -/
@@ -307,10 +327,34 @@ theorem theorem10_poisson (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) 
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ v : Fin n, |prob n (N n) (fun G => deg G v = j) -
       (2 * c) ^ j * Real.exp (-(2 * c)) / j.factorial| < ε := by
-  filter_upwards [(Metric.tendsto_nhds.1 (tendsto_deg hc hN j)) ε hε, admissible_of_linear hN,
-    (tendsto_atTop_of_linear hc hN).eventually_ge_atTop j] with n h1 h2 h3 v
-  rw [prob_deg_eq h2 h3]
-  exact h1
+  -- the value in the asymptotic formula tends to the Poisson probability
+  have h1 : Tendsto (fun n => 2 * (N n : ℝ) / n) atTop (𝓝 (2 * c)) :=
+    (hN.const_mul 2).congr fun n => by rw [mul_div_assoc]
+  have h2 : Tendsto (fun n => (2 * (N n : ℝ) / n) ^ j * Real.exp (-(2 * N n / n)) / j.factorial)
+      atTop (𝓝 ((2 * c) ^ j * Real.exp (-(2 * c)) / j.factorial)) :=
+    ((h1.pow j).mul ((Real.continuous_exp.tendsto _).comp h1.neg)).div_const _
+  set π : ℝ := (2 * c) ^ j * Real.exp (-(2 * c)) / j.factorial with hπ
+  have hπ0 : 0 < π := by positivity
+  have hN0 := tendsto_atTop_of_linear hc hN
+  filter_upwards [prob_deg_asymptotic hN0 (isLittleO_of_linear hN) j
+      (div_pos hε (by positivity : (0 : ℝ) < 2 * (π + 1))),
+    (Metric.tendsto_nhds.1 h2) (min 1 (ε / 2)) (by positivity), h2.eventually_const_lt hπ0]
+    with n h3 h4 h5 v
+  have h3 := h3 v
+  set a : ℝ := (2 * (N n : ℝ) / n) ^ j * Real.exp (-(2 * N n / n)) / j.factorial with ha
+  rw [Real.dist_eq] at h4
+  have h6 : a ≤ π + 1 := by linarith [(abs_lt.1 (h4.trans_le (min_le_left _ _))).2]
+  have h7 : |prob n (N n) (fun G => deg G v = j) - a| < ε / 2 := by
+    have e1 : prob n (N n) (fun G => deg G v = j) - a =
+        a * (prob n (N n) (fun G => deg G v = j) / a - 1) := by
+      field_simp
+    rw [e1, abs_mul, abs_of_pos h5]
+    calc _ < a * (ε / (2 * (π + 1))) := mul_lt_mul_of_pos_left h3 h5
+      _ ≤ (π + 1) * (ε / (2 * (π + 1))) := by gcongr
+      _ = ε / 2 := by field_simp
+  calc _ ≤ |prob n (N n) (fun G => deg G v = j) - a| + |a - π| := abs_sub_le _ _ _
+    _ < ε / 2 + ε / 2 := add_lt_add h7 (h4.trans_le (min_le_right _ _))
+    _ = ε := add_halves ε
 
 /-! ### The number of points of a given degree -/
 
@@ -461,10 +505,11 @@ theorem degree_count_law_of_large_numbers (hc : 0 < c)
   let p : ℕ → ℝ := fun n => (n - 1).choose r * isoProb n (N n) 1 r
   let q : ℕ → ℝ := fun n => ((n - 1).choose r : ℝ) ^ 2 * isoProb n (N n) 2 (2 * r)
   have hp : Tendsto p atTop (𝓝 π) := by
-    refine (tendsto_deg hc hN r).congr' ?_
-    filter_upwards [hN0.eventually_ge_atTop r] with n hn
-    simp only [p]
-    rw [isoProb, ite_eq_left hn, mul_div_assoc]
+    refine Metric.tendsto_nhds.2 fun ε hε => ?_
+    filter_upwards [theorem10_poisson hc hN r hε, admissible_of_linear hN,
+      hN0.eventually_ge_atTop r, eventually_gt_atTop 0] with n h1 h2 h3 h4
+    rw [Real.dist_eq]
+    simpa only [p, prob_deg_eq_isoProb h2 h3] using h1 ⟨0, h4⟩
   have h2c : Tendsto (fun n => 2 * (N n : ℝ) / n) atTop (𝓝 (2 * c)) :=
     (hN.const_mul 2).congr fun n => by rw [mul_div_assoc]
   have hq : Tendsto q atTop (𝓝 (π ^ 2)) := by

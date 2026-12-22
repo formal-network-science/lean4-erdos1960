@@ -596,18 +596,6 @@ theorem theorem5a_critical (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n 
           fun k _ _ => by positivity
     _ ≤ δ * S n := by linarith
 
-/-- For `N ~ cn` the mean number of components with `k` points and `k` edges tends to the number
-in (3.7). -/
-theorem tendsto_mean_componentCount (hc : 0 < c)
-    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {k : ℕ} (hk : 3 ≤ k) :
-    Tendsto (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) atTop
-      (𝓝 (unicyclicParameter k c)) := by
-  refine (equation3_11 hk (admissible_of_tendsto_div hN) (tendsto_atTop_of_tendsto_div hc hN)
-    (isBigO_of_tendsto_div hN)).symm.tendsto_nhds ?_
-  have h3 := tendsto_two_mul_div hN
-  rw [unicyclicParameter]
-  exact (((h3.mul ((Real.continuous_exp.tendsto _).comp h3.neg)).pow k).div_const _).mul_const _
-
 /-- **Section 5** (`s5:4.18`). (4.18) is not true for `N ~ n/2`: the mean number of points that do
 not belong to isolated trees tends to infinity.
 
@@ -628,7 +616,7 @@ theorem tendsto_sub_mean_treePoints (hN : Tendsto (fun n => (N n : ℝ) / n) atT
       have h4 : (fun k : ℕ => (k : ℝ) * unicyclicParameter k (1 / 2)) ~[atTop]
           fun _ : ℕ => (1 / 4 : ℝ) := by
         refine ((IsEquivalent.refl (u := fun k : ℕ => (k : ℝ))).mul
-          (equation3_13 one_half_pos)).trans (EventuallyEq.isEquivalent ?_)
+          (equation3_13 one_half_pos hN).2).trans (EventuallyEq.isEquivalent ?_)
         filter_upwards [eventually_gt_atTop 0] with k hk
         have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
         simp only [Pi.mul_apply]

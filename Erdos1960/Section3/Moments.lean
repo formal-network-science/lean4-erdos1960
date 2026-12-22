@@ -262,6 +262,18 @@ theorem equation3_11 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf 
     rw [div_mul_eq_mul_div, mul_div_assoc, ← sum_div_eq_theta hk]
     ring
 
+/-- For `N ~ cn` the mean number of components with `k` points and `k` edges tends to the number
+in (3.7). -/
+theorem tendsto_mean_componentCount {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (hk : 3 ≤ k) :
+    Tendsto (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) atTop
+      (𝓝 (unicyclicParameter k c)) := by
+  refine (equation3_11 hk (admissible_of_tendsto_div hN) (tendsto_atTop_of_tendsto_div hc hN)
+    (isBigO_of_tendsto_div hN)).symm.tendsto_nhds ?_
+  have h3 := tendsto_two_mul_div hN
+  rw [unicyclicParameter]
+  exact (((h3.mul ((Real.continuous_exp.tendsto _).comp h3.neg)).pow k).div_const _).mul_const _
+
 /-- `Θ_k e^{-k} / k! ~ 1 / 4k`, by (3.12) and Stirling's formula. -/
 theorem theta_div_factorial_isEquivalent :
     (fun k : ℕ => (theta k : ℝ) / k.factorial * Real.exp (-k)) ~[atTop] fun k : ℕ =>
@@ -287,11 +299,16 @@ theorem theta_div_factorial_isEquivalent :
   field_simp
   rw [Real.sq_sqrt hk.le]
 
-/-- **(3.13)** (`eq:3.13`). For large values of `k`, the limit of `M(δ_k)` when `N ~ cn` is
-asymptotically `(2c e^{1 - 2c})^k / 4k`. -/
-theorem equation3_13 {c : ℝ} (hc : 0 < c) :
+/-- **(3.13)** (`eq:3.13`). When `N ~ cn`, the mean number of components with `k` points and `k`
+edges has a limit for each `k`, and for large values of `k` this limit is asymptotically
+`(2c e^{1 - 2c})^k / 4k`. -/
+theorem equation3_13 {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+    (∀ k, 3 ≤ k → Tendsto (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) atTop
+      (𝓝 (unicyclicParameter k c))) ∧
     (fun k => unicyclicParameter k c) ~[atTop] fun k : ℕ =>
       (2 * c * Real.exp (1 - 2 * c)) ^ k / (4 * k) := by
+  refine ⟨fun k hk => tendsto_mean_componentCount hc hN hk, ?_⟩
   have h1 := (IsEquivalent.refl (u := fun k : ℕ => (2 * c * Real.exp (1 - 2 * c)) ^ k)
     (l := atTop)).mul theta_div_factorial_isEquivalent
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)

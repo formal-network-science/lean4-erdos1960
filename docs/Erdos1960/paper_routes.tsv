@@ -14,7 +14,9 @@ eq:4:degenerate	claim	1	eq:4
 eq:4:convergence	claim	1	eq:4
 eq:6	equation	0	
 eq:6:sharp	claim	1	eq:6
+model2	claim	0	
 model3	claim	0	
+tree-edges	claim	0	
 avg-degree	claim	0	
 eq:7	equation	0	
 # Section 1 (pp. 23-26).
@@ -65,7 +67,12 @@ s1:greater:cycle	claim	0
 s2:all-trees	claim	1	thm:1,thm:2a
 s2:distribution	claim	1	s2:all-trees
 thm:2a	theorem	1	lem:1,eq:2.17
-lem:1	lemma	1	
+lem:1	lemma	1	lem:1:core
+lem:1:core	claim	1	
+lem:1:graphs	claim	1	lem:1
+lem:1:pointwise	claim	0	
+lem:1:graphs:pointwise	claim	0	lem:1:pointwise
+eq:2.14:general	equation	0	
 eq:2.14:exact	equation	0	
 eq:2.14	equation	1	eq:2.14:exact
 eq:2.15	equation	0	
@@ -120,8 +127,8 @@ s3:similar	claim	0
 # Section 4 (pp. 36-41).
 s4:forest	claim	0	
 eq:4.1	equation	1	s4:forest
-eq:4.1:O	equation	1	eq:4.1
-thm:4a	theorem	1	eq:4.1:O
+eq:4.1:O	equation	1	
+thm:4a	theorem	1	eq:4.1,eq:4.1:O
 s4:4a-fails	claim	0	
 eq:4.4	equation	1	eq:4.5
 eq:4.5	equation	0	
@@ -155,12 +162,16 @@ eq:5.4:sum	claim	0
 thm:5a:critical	theorem	1	s5:sum,eq:5.4,eq:5.4:sum
 s5:4.18	claim	1	thm:5a:critical
 eq:5.5	equation	0	
-thm:5b	theorem	1	thm:5a
+eq:5.7:moments	claim	0	
+eq:5.7	equation	1	thm:1,thm:5a,eq:5.7:moments
+thm:5b	theorem	1	eq:5.7
 thm:5b:almost-sure	theorem	1	thm:5b
 thm:5b:less	theorem	0	
-thm:5c	theorem	1	eq:5.3
+thm:5c	theorem	1	thm:1,eq:5.3
 thm:5d	theorem	1	eq:3.11
-thm:5d:critical	theorem	1	eq:3.14
+thm:5d:critical:sum	claim	1	eq:3.14
+eq:5.10:sum	claim	0	
+thm:5d:critical	theorem	1	thm:5d:critical:sum,eq:5.10:sum
 s5:remark	claim	0	
 thm:5e:mean	claim	0	
 thm:5e:large	claim	1	thm:4c
@@ -205,10 +216,11 @@ s7:conform	claim	0
 thm:7b	theorem	0	
 thm:7b:from	theorem	0	
 cor:7b	corollary	1	thm:7b:from
-thm:7b:printed	theorem	1	thm:7b
-thm:7b:from:printed	theorem	1	thm:7b:from
+thm:7b:printed	theorem	0	
+thm:7b:from:printed	theorem	0	
 cor:7b:printed	corollary	1	thm:7b:from:printed
-eq:7.13	equation	1	eq:7
+eq:7.13:equality	equation	0	
+eq:7.13	equation	1	eq:7.13:equality,eq:7
 eq:7.14:sum	equation	1	eq:7.13
 eq:7.14	equation	1	eq:7.4,eq:7.14:sum
 thm:7c:upper	theorem	1	eq:7.14
@@ -254,7 +266,7 @@ eq:9.15a	equation	0
 thm:9a	theorem	1	eq:9.5,eq:9.6,eq:9.12,eq:9.15a,eq:9.4:giant
 thm:9b	theorem	1	thm:9a,eq:9.5
 s9:giant	claim	0	
-s9:almost-all	claim	1	thm:9b
+s9:almost-all	claim	1	thm:9b,thm:6,thm:7a:upper
 s9:number-of-trees	claim	0	
 s9:summary:subcritical	claim	1	thm:7a:upper,thm:7a:lower,s7:remark
 s9:summary:critical	claim	1	thm:7c:upper,thm:7c:lower
@@ -265,6 +277,7 @@ s9:survive	claim	1	thm:2c
 s9:connected	claim	1	thm:2c
 thm:9c:exact	claim	0	
 thm:9c	theorem	1	thm:9c:exact
+thm:9c:age	claim	0	
 # Section 10 (pp. 57-60).
 s10:compl	claim	0	
 s10:missing-giant	claim	1	s10:compl,thm:9b
