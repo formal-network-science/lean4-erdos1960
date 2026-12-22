@@ -384,7 +384,10 @@ private theorem mul_le_of_disjoint {S : Fin r → (⊤ : SimpleGraph (Fin n)).Su
   simpa using h2
 
 /-- **(2.14)** (`eq:2.14`), the asymptotic formula, with a bound that depends only on `k`; (2.13) is
-the case `r = 1`. -/
+the case `r = 1`. The remainder is `error r n N = r² (1/N + N²/n³)` in place of the printed
+`O(r² N / n²)`, which is too small: for `r = 1` the relative error is asymptotically
+`-(k - 1)(k - 2) / (2N)` when `k ≥ 3` and `N ~ √n`, and `-2N²/n³` when `k = 1` and
+`N ~ n log n`. -/
 theorem equation2_14 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ r n N : ℕ, 0 < N → N ≤ n.choose 2 →
     error r n N ≤ 1 → ∀ S : Fin r → (⊤ : SimpleGraph (Fin n)).Subgraph, (∀ i, S i ∈ trees k n) →
       (Pairwise fun i j => Disjoint (S i).verts (S j).verts) →
@@ -506,7 +509,9 @@ private theorem pow_sub_descFactorial_le (hn : 0 < n) (m : ℕ) :
     linarith
 
 /-- **(2.16)** (`eq:2.16`). The binomial moments of the number of isolated trees of order `k`, with
-a bound that depends only on `k`. The paper prints the exponent `r k - 1` for `r (k - 1)`. -/
+a bound that depends only on `k`. The paper prints the exponent `r k - 1` for `r (k - 1)`. The
+remainder is `error r n N = r² (1/N + N²/n³)` in place of the printed `O(r² N / n²)`, which is too
+small for the same reason as in (2.14): it omits errors of the orders `1/N` and `N²/n³`. -/
 theorem equation2_16 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ r n N : ℕ, 0 < N → N ≤ n.choose 2 →
     error r n N ≤ 1 →
       |mean n N (fun G => ((treeCount k G).choose r : ℝ)) -
@@ -603,7 +608,10 @@ theorem mainTerm2_16 (hk : 1 ≤ k) (hn : 0 < n) (r N : ℕ) :
 private theorem treeMean_nonneg (k n N : ℕ) : 0 ≤ treeMean k n N := by
   unfold treeMean m; positivity
 
-/-- **(2.18)** (`eq:2.18`). The mean number of isolated trees of order `k`. -/
+/-- **(2.18)** (`eq:2.18`). The mean number of isolated trees of order `k`. The remainder is
+`error 1 n N = 1/N + N²/n³` in place of the printed `O(N / n²)`, which is too small: the relative
+error is asymptotically `-(k - 1)(k - 2) / (2N)` when `k ≥ 3` and `N ~ √n`, and `-2N²/n³` when
+`k = 1` and `N ~ n log n`. -/
 theorem equation2_18 (hk : 1 ≤ k) : ∃ C : ℝ, ∀ n N : ℕ, 0 < N → N ≤ n.choose 2 →
     error 1 n N ≤ 1 →
       |mean n N (fun G => (treeCount k G : ℝ)) - treeMean k n N| ≤
