@@ -43,3 +43,24 @@ Figures, from the start, 2026-12-21 21:19 (UTC−08:00), to the commit that comp
 - sub-agents: 2,468 tool calls; tokens: 4.13M output, 13.15M input, 281M cache reads;
 - main session: 722 tool calls; tokens: 0.91M output, 3.57M input, 89M cache reads;
 - model calls: `claude-opus-5-6`, 399 by the main session and 1426 by the sub-agents.
+
+## The package GraphEnumeration (2026-12-22)
+
+The maintainer asked for a package of the general theory that other formalizations can use.
+
+How it was made:
+
+- The main session made the enumeration of labelled forests, trees and connected graphs with one cycle, the
+  tree function and the normal approximation of the Poisson distribution into the package
+  [GraphEnumeration](https://github.com/vltanh/lean4-graph-enumeration), which this repository requires.
+- An independent sub-agent read the package's statements, its attributions and its account of other
+  formalizations against the sources, and tested the numbers of the graphs by enumeration.
+- The main session ran the audit of the axioms, the route check and Comparator on this repository with the
+  package.
+
+Figures, from 08:36 to 08:59 (UTC−08:00), from the session transcripts:
+
+- elapsed time: 0.4 h;
+- sub-agents: 1, 0.1 h of work, 67 tool calls; tokens: 0.05M output, 0.31M input, 5M cache reads;
+- main session: 90 tool calls; tokens: 0.10M output, 0.43M input, 15M cache reads;
+- model calls: `claude-opus-5-6`, 61 by the main session and 25 by the sub-agent.
