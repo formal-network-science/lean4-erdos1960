@@ -1,7 +1,7 @@
 module
 
 public import Erdos1960.Section3.Limits
-public import Erdos1960.Section8.RiemannSum
+public import Erdos1960.Basic.RiemannSum
 public import Mathlib.MeasureTheory.Integral.Gamma
 
 /-! # Section 5: the sums over `k` for `N ~ n/2`
@@ -88,7 +88,7 @@ theorem sum_isEquivalent_of_critical {g : ℕ → ℕ → ℝ} {C ϱ : ℝ} (hC 
     field_simp
   have h1 : Tendsto (fun n => ∑ k ∈ Icc 1 n, F n k) atTop
       (𝓝 (∫ y in Set.Ioi (0 : ℝ), 1 / 4 * Real.exp (-(y ^ 3 / 6)))) := by
-    refine Diagonal.tendsto_sum_of_scaling (s := s) (B := C * Real.exp (1 + 1 / ϱ))
+    refine tendsto_sum_of_scaling (s := s) (B := C * Real.exp (1 + 1 / ϱ))
       tendsto_rpow_two_thirds (fun n k hk => ?_) ?_ fun y hy => ?_
     · simp only [hF]
       rw [ite_eq_right (by omega)]

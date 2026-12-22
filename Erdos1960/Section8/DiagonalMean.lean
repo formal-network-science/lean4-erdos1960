@@ -1,10 +1,10 @@
 module
 
+public import Erdos1960.Basic.RiemannSum
 public import Erdos1960.Model.Asymptotic
 public import Erdos1960.Section3.Limits
 public import Erdos1960.Section8.DiagonalCount
 public import Erdos1960.Section8.FirstMoment
-public import Erdos1960.Section8.RiemannSum
 public import Mathlib.Analysis.SpecialFunctions.Choose
 
 /-! # Section 8: the terms of (8.3)

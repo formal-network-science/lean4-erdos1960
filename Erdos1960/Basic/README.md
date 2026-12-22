@@ -7,6 +7,7 @@ them, so that they can be contributed to Mathlib. They import only Mathlib and o
 | --- | --- |
 | [`BinomialMoments`](BinomialMoments.lean) | convergence of laws on `ℕ` from their generating functions and from their binomial moments |
 | [`PoissonNormal`](PoissonNormal.lean) | the normal approximation of the Poisson distribution |
+| [`RiemannSum`](RiemannSum.lean) | the limit of a sum whose terms depend on `k / s`, for `s → ∞`, as an integral |
 | [`FallingFactorial`](FallingFactorial.lean) | the logarithm of a falling factorial, with bounds of its terms |
 | [`LabelledForests`](LabelledForests.lean) | the number of the labelled forests with given roots |
 | [`LabelledTrees`](LabelledTrees.lean) | Cayley's formula, and the trees with two points at a given distance |

@@ -8,16 +8,16 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-! # Section 8: sums as integrals
+/-! # Sums as integrals
 
 The limit of a sum `∑ F_n(k)` over `k`, when `k` is of the order of magnitude of a number `s_n` that
 tends to infinity, as an integral over `y = k / s_n`. -/
 
 @[expose] public section
 
-namespace Erdos1960.Diagonal
+namespace MeasureTheory
 
-open Filter Topology Finset MeasureTheory
+open Filter Topology Finset
 
 /-- A finite sum `∑ F k` over `1 ≤ k ≤ n` is the integral over `t > 0` of `F ⌈t⌉`. -/
 theorem sum_eq_integral_ceil {F : ℕ → ℝ} {n : ℕ} (hF : ∀ k, n < k → F k = 0) :
@@ -132,4 +132,4 @@ theorem tendsto_one_add_pow_exp {δ : ℕ → ℝ} {k : ℕ → ℕ} {L : ℝ} (
   simp only [Function.comp]
   rw [← Real.log_pow, Real.exp_log (pow_pos (by linarith) _)]
 
-end Erdos1960.Diagonal
+end MeasureTheory
