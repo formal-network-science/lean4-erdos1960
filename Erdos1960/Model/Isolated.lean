@@ -133,6 +133,11 @@ theorem prob_isIsolated (S : (⊤ : SimpleGraph (Fin n)).Subgraph) :
 
 /-! ### Factorial moments -/
 
+theorem ncard_edgeSet_coe (S : (⊤ : SimpleGraph (Fin n)).Subgraph) :
+    S.coe.edgeSet.ncard = S.edgeSet.ncard := by
+  rw [← S.image_coe_edgeSet_coe, Set.ncard_image_of_injective _
+    (Sym2.map.injective Subtype.val_injective)]
+
 /-- The `r`-tuples of subgraphs of the class `𝒮` without common points. -/
 noncomputable def disjointTuples (r : ℕ) (𝒮 : Set (⊤ : SimpleGraph (Fin n)).Subgraph) :
     Finset (Fin r → (⊤ : SimpleGraph (Fin n)).Subgraph) :=
@@ -197,10 +202,9 @@ theorem mean_descFactorial_type (P : ∀ {V : Type}, SimpleGraph V → Prop)
     let e : Fin k ≃ S.verts := (Fintype.equivFinOfCardEq (by
       rw [← hS, Set.ncard_eq_toFinset_card', Set.toFinset_card])).symm
     have φ := SimpleGraph.Iso.comap e S.coe
-    rw [← hl (hP φ.symm hPS), ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq,
-      Nat.card_congr φ.mapEdgeSet, ← S.image_coe_edgeSet_coe, Nat.card_coe_set_eq,
-      Nat.card_coe_set_eq, Set.ncard_image_of_injective _
-        (Sym2.map.injective Subtype.val_injective)]
+    have h1 := Nat.card_congr φ.mapEdgeSet
+    rw [Nat.card_coe_set_eq, Nat.card_coe_set_eq, ncard_edgeSet_coe] at h1
+    rw [← h1, hl (hP φ.symm hPS)]
   have h := mean_descFactorial_isolated (N := N)
     {S : (⊤ : SimpleGraph (Fin n)).Subgraph | S.verts.ncard = k ∧ P S.coe} (fun S hS => hc hS.2) r
   simp only [Set.mem_ofPred_eq] at h
