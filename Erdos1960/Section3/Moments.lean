@@ -384,7 +384,7 @@ theorem equation3_13_limit {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
 /-- The mean number of components with `k` points and `k` edges, as an exponential, by (3.11) and by
 the formula (7) for `binom(n, k)`. -/
 theorem exists_mean_componentCount_eq (hk : 3 ≤ k) (hkn : 2 * k ≤ n) (hkN : k ≤ N)
-    (hN : 32 * N ≤ n ^ 2) (h : N ≤ n.choose 2) : ∃ θ : ℝ,
+    (hN : 32 * N ≤ n ^ 2) : ∃ θ : ℝ,
     |θ| ≤ 2 * k / n + 3 * N * k / (n : ℝ) ^ 2 + 8 * k * N / (n : ℝ) ^ 2 +
       128 * (N : ℝ) ^ 2 * k / (n : ℝ) ^ 3 ∧
     mean n N (fun G => (componentCount k k G : ℝ)) =
@@ -508,7 +508,7 @@ theorem equation3_14 {N k : ℕ → ℕ} (hinf : Tendsto k atTop atTop)
     have h12 : N n ≤ n.choose 2 := by
       rw [Nat.choose_two_right, Nat.le_div_iff_mul_le two_pos]
       exact Nat.mul_le_mul h10 (by omega)
-    obtain ⟨θ, hθ, h13⟩ := exists_mean_componentCount_eq h3 h8 h9 h11 h12
+    obtain ⟨θ, hθ, h13⟩ := exists_mean_componentCount_eq h3 h8 h9 h11
     have h14 := abs_exponent_le (n := n) (N := N n) (k := k n) (by omega) (ε := ε n) (b := b n)
       (by simp only [hεdef]; field_simp; ring) (by simp only [hbdef]; field_simp) h6 h5
     have hb0 : 0 ≤ b n := by simp only [hbdef]; positivity

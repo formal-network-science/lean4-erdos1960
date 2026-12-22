@@ -109,7 +109,7 @@ theorem prob_deg_eq {n N r : ℕ} (hr : r ≤ N) (v : Fin n) :
 /-- The probability that a given point has the degree `r`, as the probability that a given star of
 order `r + 1` is a star of `Γ_{n,N}` and its centre has no other edge, for the
 `binom(n - 1, r)` stars. -/
-theorem prob_deg_eq_isoProb {n N r : ℕ} (h : N ≤ n.choose 2) (hr : r ≤ N) (v : Fin n) :
+theorem prob_deg_eq_isoProb {n N r : ℕ} (hr : r ≤ N) (v : Fin n) :
     prob n N (fun G => deg G v = r) = (n - 1).choose r * isoProb n N 1 r := by
   rw [prob_deg_eq hr, isoProb, ite_eq_left hr, mul_div_assoc]
 
@@ -457,7 +457,7 @@ theorem variance_deg_count_le {n N r : ℕ} (h : N ≤ n.choose 2) (hr : 2 * r �
       n * ((n - 1).choose r * isoProb n N 1 r) := by
     have h1 : ∀ v : Fin n, (mean n N fun G => if deg G v = r then (1 : ℝ) else 0) =
         (n - 1).choose r * isoProb n N 1 r := fun v => by
-      rw [← prob_deg_eq_isoProb h (by omega) v, prob_eq_mean]
+      rw [← prob_deg_eq_isoProb (by omega) v, prob_eq_mean]
       congr!
     simp only [hX]
     rw [mean_sum, sum_congr rfl fun v _ => h1 v, sum_const, card_univ, Fintype.card_fin,
@@ -509,7 +509,7 @@ theorem degree_count_law_of_large_numbers (hc : 0 < c)
     filter_upwards [theorem10_poisson hc hN r hε, admissible_of_linear hN,
       hN0.eventually_ge_atTop r, eventually_gt_atTop 0] with n h1 h2 h3 h4
     rw [Real.dist_eq]
-    simpa only [p, prob_deg_eq_isoProb h2 h3] using h1 ⟨0, h4⟩
+    simpa only [p, prob_deg_eq_isoProb h3] using h1 ⟨0, h4⟩
   have h2c : Tendsto (fun n => 2 * (N n : ℝ) / n) atTop (𝓝 (2 * c)) :=
     (hN.const_mul 2).congr fun n => by rw [mul_div_assoc]
   have hq : Tendsto q atTop (𝓝 (π ^ 2)) := by

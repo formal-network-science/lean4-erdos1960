@@ -66,7 +66,7 @@ theorem choose_two_sub_add_le {m v e : ℕ} (hv : v ≤ m) (he : e ≤ v - 1) :
 
 /-- When the first tree is isolated, the others are isolated trees of the random graph on the other
 points. -/
-theorem tupleMean_succ (h : N ≤ n.choose 2) (κ : Fin (r + 1) → ℕ) (hκ : ∀ i, 1 ≤ κ i) :
+theorem tupleMean_succ (κ : Fin (r + 1) → ℕ) (hκ : ∀ i, 1 ≤ κ i) :
     tupleMean n N κ = mean n N (fun G => (treeCount (κ 0) G : ℝ)) *
       tupleMean (n - κ 0) (N - (κ 0 - 1)) fun i => κ i.succ := by
   rw [mean_treeCount_eq_tupleMean (hκ 0)]
@@ -98,7 +98,7 @@ theorem tupleMean_succ (h : N ≤ n.choose 2) (κ : Fin (r + 1) → ℕ) (hκ : 
 /-- The mean number of the pairs of different isolated trees is the case of two trees. -/
 theorem pairMean_eq_tupleMean {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) (h : N ≤ n.choose 2) :
     pairMean n N j k = tupleMean n N ![j, k] := by
-  rw [tupleMean_succ h _ (by intro i; fin_cases i <;> simpa)]
+  rw [tupleMean_succ _ (by intro i; fin_cases i <;> simpa)]
   have h1 : (fun i : Fin 1 => (![j, k] : Fin 2 → ℕ) i.succ) = fun _ => k := by
     funext i; fin_cases i; rfl
   simp only [Matrix.cons_val_zero, h1]
@@ -119,7 +119,7 @@ theorem pairMean_eq_tupleMean {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) (h : N �
     split_ifs with hjk
     · subst hjk; rw [h4]; simp
     · rw [h4, mean_const h]; simp
-  · exact pairMean_eq hj hk h hjN
+  · exact pairMean_eq hj hk hjN
 
 /-- The mean number of the tuples of isolated trees, with a bound that is uniform in all the
 parameters. -/
@@ -134,7 +134,7 @@ theorem tupleMean_le : ∃ C : ℝ, 0 < C ∧ ∀ (r n N : ℕ) (κ : Fin r → 
     simp [tupleMean, isoProb, div_self this]
   | succ r ih =>
     intro n N κ hκ hN
-    rw [tupleMean_succ hN κ hκ, Fin.prod_univ_succ]
+    rw [tupleMean_succ κ hκ, Fin.prod_univ_succ]
     refine mul_le_mul (h n N _ (hκ 0) hN) ?_ (tupleMean_nonneg _) (by positivity)
     rcases Nat.lt_or_ge ((n - κ 0).choose 2) (N - (κ 0 - 1)) with h1 | h1
     · rw [tupleMean, isoProb_eq_zero_of_choose_lt h1, mul_zero]

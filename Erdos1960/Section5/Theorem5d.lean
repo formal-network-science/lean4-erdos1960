@@ -444,7 +444,7 @@ theorem mean_complexPoints_isBigO (hc : 0 < c) (hc' : c < 1 / 2)
 
 /-- By Theorem 4c the probability that some component with more than `ω_n` points is not a tree
 tends to `0`, when `ω_n` tends to infinity. -/
-private theorem tendsto_prob_not_isTree (hc : 0 < c) (hc' : c < 1 / 2)
+private theorem tendsto_prob_not_isTree (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C : G.ConnectedComponent,
       ω n < C.supp.ncard ∧ ¬ (G.induce C.supp).IsTree) atTop (𝓝 0) := by
@@ -469,7 +469,7 @@ theorem tendsto_prob_large_not_isTree (hc : 0 < c) (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C : G.ConnectedComponent,
       √(Real.log n) < C.supp.ncard ∧ ¬ (G.induce C.supp).IsTree) atTop (𝓝 0) :=
-  tendsto_prob_not_isTree hc hc' hN tendsto_sqrt_log
+  tendsto_prob_not_isTree hc' hN tendsto_sqrt_log
 
 /-- **Theorem 5e** (`thm:5e`). For `N(n) ~ cn` with `0 < c < 1/2` all components of `Γ_{n,N(n)}`
 are, with probability tending to `1`, either trees or components containing exactly one cycle. -/
@@ -487,7 +487,7 @@ theorem theorem5e (hc : 0 < c) (hc' : c < 1 / 2)
     rw [Function.comp_apply, neg_sub]
   -- the larger components, and those with exactly `√(log n)` points
   have h2 := (tendsto_prob_large_not_isTree hc hc' hN).add
-    (tendsto_prob_not_isTree hc hc' hN (tendsto_atTop_add_const_right _ (-1) tendsto_sqrt_log))
+    (tendsto_prob_not_isTree hc' hN (tendsto_atTop_add_const_right _ (-1) tendsto_sqrt_log))
   have h3 : Tendsto (fun n => prob n (N n) fun G => ¬ ∀ C : G.ConnectedComponent,
       (G.induce C.supp).IsTree ∨ edgesOf C = C.supp.ncard) atTop (𝓝 0) := by
     have h3 := h1.add h2

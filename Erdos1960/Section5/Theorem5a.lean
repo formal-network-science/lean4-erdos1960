@@ -114,7 +114,7 @@ theorem equation5_3 {a : ℝ} (ha : 0 < a) : ∃ C : ℝ, ∀ n N k : ℕ, 3 ≤
     have hM1 : (0 : ℝ) < n.choose 2 := by exact_mod_cast (by omega : 0 < n.choose 2)
     have h4 : ((n.choose 2).descFactorial k : ℝ) ≤ (n.choose 2 : ℝ) ^ k := by
       exact_mod_cast Nat.descFactorial_le_pow _ _
-    rw [mean_cycleCount_eq hk h, edgeProb_eq_descFactorial h]
+    rw [mean_cycleCount_eq hk, edgeProb_eq_descFactorial h]
     have h5 : (2 * N / n : ℝ) ^ k ≤ (n : ℝ) ^ k * (N : ℝ) ^ k / (n.choose 2 : ℝ) ^ k := by
       rw [← mul_pow, ← div_pow, Nat.cast_choose_two]
       refine pow_le_pow_left₀ (by positivity) ?_ _

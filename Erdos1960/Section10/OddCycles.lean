@@ -112,7 +112,7 @@ theorem mean_oddCount (N : ℕ) : mean n N (fun G => (oddCount m G : ℝ)) =
     exact h3
 
 /-- The mean number of the cycles of the orders `3, 5, …, 2m + 1`, by their orders. -/
-theorem mean_oddCount_eq (h : N ≤ n.choose 2) : mean n N (fun G => (oddCount m G : ℝ)) =
+theorem mean_oddCount_eq : mean n N (fun G => (oddCount m G : ℝ)) =
     ∑ i ∈ range m, mean n N fun G => (cycleCount (2 * i + 3) G : ℝ) := by
   classical
   rw [mean_oddCount]
@@ -212,7 +212,7 @@ theorem tendsto_mean_oddCount {N : ℕ → ℕ} (m : ℕ)
     rw [mul_div_assoc]
   refine (tendsto_finsetSum _ h1).congr' ?_
   filter_upwards [hadm] with n hn
-  exact (mean_oddCount_eq hn).symm
+  exact (mean_oddCount_eq).symm
 
 /-- By the inequality of Chebyshev the probability that there is no cycle of the orders
 `3, 5, …, 2m + 1` is at most `1/λ + o(1)`, where `λ` is the limit of the mean number. -/

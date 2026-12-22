@@ -94,7 +94,7 @@ theorem tupleMean_le_mean_mul : ∃ C : ℝ, 0 < C ∧ ∀ (r n N : ℕ) (κ : F
     simp only [tupleMean, Function.comp_apply]
     rw [Equiv.sum_comp (Equiv.swap 0 i) κ, Equiv.sum_comp (Equiv.swap 0 i) (fun i => κ i - 1),
       Equiv.prod_comp (Equiv.swap 0 i) (fun i => (κ i : ℝ) ^ (κ i - 2) / (κ i).factorial)]
-  rw [h1, tupleMean_succ hN (κ ∘ Equiv.swap 0 i) fun _ => hκ _]
+  rw [h1, tupleMean_succ (κ ∘ Equiv.swap 0 i) fun _ => hκ _]
   simp only [Function.comp_apply, Equiv.swap_apply_left]
   refine mul_le_mul_of_nonneg_left ?_ (mean_nonneg fun _ _ => Nat.cast_nonneg _)
   rcases Nat.lt_or_ge ((n - κ i).choose 2) (N - (κ i - 1)) with h2 | h2

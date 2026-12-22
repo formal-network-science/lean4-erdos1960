@@ -60,7 +60,7 @@ theorem choose_two_sub_trees_add_le {p j : ℕ} (hk : 1 ≤ k) (h : j * k ≤ p)
 
 /-- The binomial moments of one order more, from those of the random graph that remains when an
 isolated tree is taken away. -/
-theorem mean_choose_treeCount_succ (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hN : k - 1 ≤ N) (j : ℕ) :
+theorem mean_choose_treeCount_succ (hk : 1 ≤ k) (hN : k - 1 ≤ N) (j : ℕ) :
     (j + 1) * mean n N (fun G => ((treeCount k G).choose (j + 1) : ℝ)) =
       mean n N (fun G => (treeCount k G : ℝ)) *
         mean (n - k) (N - (k - 1)) fun G => ((treeCount k G).choose j : ℝ) := by
@@ -117,7 +117,7 @@ theorem mean_treeCount_mul (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hN : k - 1 ≤
     mean_congr (n := n - k) fun G _ => h1 _ ((treeCount_le k G).trans (Nat.sub_le _ _)),
     mean_sum, mean_sum, mul_sum]
   refine sum_congr rfl fun j _ => ?_
-  rw [mean_const_mul, mean_const_mul, mean_const_mul, mean_choose_treeCount_succ hk h hN]
+  rw [mean_const_mul, mean_const_mul, mean_const_mul, mean_choose_treeCount_succ hk hN]
   ring
 
 /-- The mean number of isolated trees of order `k` when `j` such trees are taken away. -/

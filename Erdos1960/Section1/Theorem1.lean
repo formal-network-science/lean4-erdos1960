@@ -175,7 +175,7 @@ theorem mean_copies {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B) {
 
 /-- **(1.1)** (`eq:1.1`), the inequality. -/
 theorem equation1_1 {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B) {n N : ℕ}
-    (hN : l ≤ N) (h : N ≤ n.choose 2) :
+    (hN : l ≤ N) :
     prob n N (ContainsSome B n) ≤ n.choose k * labelledCount B *
       (((n.choose 2 - l).choose (N - l) : ℝ) / (n.choose 2).choose N) := by
   rw [← mean_copies hB hN, prob_congr fun G _ => containsSome_iff_copies_pos B G]
@@ -218,7 +218,7 @@ theorem equation1_1_bigO {B : Set (SimpleGraph (Fin k))} (hk : 2 ≤ k) (hB : Is
       prob n N (ContainsSome B n) ≤ C * ((N : ℝ) ^ l * (n : ℝ) ^ k / (n : ℝ) ^ (2 * l)) := by
   refine ⟨labelledCount B * 4 ^ l, fun n N hn h => ?_⟩
   by_cases hN : l ≤ N
-  · refine (equation1_1 hB hN h).trans ?_
+  · refine (equation1_1 hB hN).trans ?_
     rw [← mean_copies hB hN]
     exact mean_copies_le hk hB hn h
   · rw [prob_congr fun G _ => containsSome_iff_copies_pos B G]

@@ -508,7 +508,7 @@ theorem pairMean_eq_isoProb {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
 
 /-- When the first tree is isolated, the rest of the random graph is a random graph on the other
 points. -/
-theorem pairMean_eq {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) (h : N ≤ n.choose 2) (hjN : j ≤ N + 1) :
+theorem pairMean_eq {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) (hjN : j ≤ N + 1) :
     pairMean n N j k = mean n N (fun G => (treeCount j G : ℝ)) *
       mean (n - j) (N - (j - 1)) (fun G => (treeCount k G : ℝ)) := by
   rw [pairMean_eq_isoProb hj hk, mean_treeCount_eq_descFactorial hj,
@@ -723,7 +723,7 @@ theorem abs_pairMean_sub_le_near {a β C₁ : ℝ} (ha : 0 < a) (hβ : 0 < β)
     have : (j : ℝ) ≤ N := by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
     have : j ≤ N := by exact_mod_cast this
     omega
-  rw [pairMean_eq hj hk hNM hjN, ← mul_sub, abs_mul, abs_of_nonneg hMj]
+  rw [pairMean_eq hj hk hjN, ← mul_sub, abs_mul, abs_of_nonneg hMj]
   refine (mul_le_mul_of_nonneg_left h6 hMj).trans (le_of_eq ?_)
   ring
 

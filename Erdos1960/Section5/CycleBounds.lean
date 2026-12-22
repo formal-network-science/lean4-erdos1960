@@ -19,7 +19,7 @@ variable {n N k : ℕ}
 
 /-- `M(γ_k) = n (n - 1) ⋯ (n - k + 1) / 2k` times the probability that `Γ_{n,N}` contains `k` given
 edges. -/
-theorem mean_cycleCount_eq (hk : 3 ≤ k) (h : N ≤ n.choose 2) :
+theorem mean_cycleCount_eq (hk : 3 ≤ k) :
     mean n N (fun G => (cycleCount k G : ℝ)) = n.descFactorial k / (2 * k) * edgeProb n N k := by
   rw [mean_cycleCount hk, half_choose_mul_factorial (by omega)]
 
@@ -34,7 +34,7 @@ theorem mean_cycleCount_le (hk : 3 ≤ k) (hn : 2 ≤ n) (h : N ≤ n.choose 2) 
   have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hn0 : (0 : ℝ) < n := by linarith
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-  rw [mean_cycleCount_eq hk h]
+  rw [mean_cycleCount_eq hk]
   calc (n.descFactorial k : ℝ) / (2 * k) * edgeProb n N k
       ≤ n * ((n : ℝ) - 1) ^ (k - 1) / (2 * k) * ((N : ℝ) / n.choose 2) ^ k := by
         have := edgeProb_nonneg n N k
@@ -64,7 +64,7 @@ theorem mean_cycleCount_le_two (hk : 3 ≤ k) (hn : 2 ≤ n) (h : N ≤ n.choose
 /-- There are no cycles with more points than the graph. -/
 theorem mean_cycleCount_eq_zero (hk : 3 ≤ k) (h : N ≤ n.choose 2) (hkn : n < k) :
     mean n N (fun G => (cycleCount k G : ℝ)) = 0 := by
-  rw [mean_cycleCount_eq hk h, Nat.descFactorial_of_lt hkn]; simp
+  rw [mean_cycleCount_eq hk, Nat.descFactorial_of_lt hkn]; simp
 
 /-- `M(γ_k)` as an exponential. -/
 theorem mean_cycleCount_eq_exp (hk : 3 ≤ k) (hkn : k ≤ n) (hkN : k ≤ N) (h : N ≤ n.choose 2) :
@@ -79,7 +79,7 @@ theorem mean_cycleCount_eq_exp (hk : 3 ≤ k) (hkn : k ≤ n) (hkN : k ≤ N) (h
     rw [← mul_pow, Real.exp_natCast_mul, Real.exp_log (by positivity), Nat.cast_choose_two]
     congr 1
     field_simp
-  rw [mean_cycleCount_eq hk h, edgeProb_eq hkN h, Real.cast_descFactorial_eq_exp hkn]
+  rw [mean_cycleCount_eq hk, edgeProb_eq hkN h, Real.cast_descFactorial_eq_exp hkn]
   calc (n : ℝ) ^ k * Real.exp (logFalling n k) / (2 * k) * (((N : ℝ) / n.choose 2) ^ k *
         Real.exp (logFalling N k - logFalling (n.choose 2 : ℕ) k))
       = 1 / (2 * k) * ((n : ℝ) ^ k * ((N : ℝ) / n.choose 2) ^ k * Real.exp (logFalling n k) *
@@ -156,7 +156,7 @@ theorem mean_cycleCount_le_exp (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n N k : �
     rw [this]
     have : (k : ℝ) / n ≤ 1 := (div_le_one hn0).2 hkn'
     linarith
-  rw [mean_cycleCount_eq hk h]
+  rw [mean_cycleCount_eq hk]
   calc (n.descFactorial k : ℝ) / (2 * k) * edgeProb n N k
       ≤ (n : ℝ) ^ k * Real.exp (-(k * (k - 1) / (2 * n))) / (2 * k) *
           ((N : ℝ) / n.choose 2) ^ k := by

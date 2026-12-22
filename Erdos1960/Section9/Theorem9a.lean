@@ -871,7 +871,7 @@ of `𝓗_{n,N₁(n)}(A)` is at least `ε (1 - 3τ) f(A, c - ε)² n` with probab
 `τ > 0`. The paper says that the new edges are chosen independently from each other and uses the law
 of large numbers. They are chosen without repetition, and the inequality of Chebyshev is used here
 for the number of the elements of a given set in a random subset (`probNew_card_inter_lt_le`). -/
-theorem equation9_6 {c ε A τ : ℝ} (hε : 0 < ε) (hc : 0 < c - ε) (hA : 0 ≤ A) (hτ : 0 < τ)
+theorem equation9_6 {c ε A τ : ℝ} (hε : 0 < ε) (hc : 0 < c - ε) (hτ : 0 < τ)
     {N₁ N₂ : ℕ → ℕ} (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 (c - ε)))
     (h₂ : Tendsto (fun n => (N₂ n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => probOrder n fun σ => ε * (1 - 3 * τ) * f A (c - ε) ^ 2 * n ≤
@@ -1269,7 +1269,7 @@ theorem theorem9a {c ε δ A : ℝ} (hε : 0 < ε) (hc : 1 / 2 ≤ c - ε) (hδ 
     (Section9.tendsto_prob_one_iff hadm₁).1 (equation9_5 hcε h₁ (by norm_num))
   have h6 : Tendsto (fun n => probOrder n fun σ => ¬ E₂ n (σ.graph (N₁ n)) (σ.graph (N₂ n))) atTop
       (𝓝 0) := by
-    have := (equation9_6 hε hcε hA0 (by norm_num : (0 : ℝ) < 1 / 10) h₁ h₂).const_sub 1
+    have := (equation9_6 (A := A) hε hcε (by norm_num : (0 : ℝ) < 1 / 10) h₁ h₂).const_sub 1
     rw [sub_self] at this
     exact this.congr fun n => (probOrder_not _).symm
   -- the limit (9.15)

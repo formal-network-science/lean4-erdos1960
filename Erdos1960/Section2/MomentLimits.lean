@@ -32,7 +32,7 @@ theorem factorial_mul_mean_choose_treeCount (hk : 1 ≤ k) (r : ℕ) : ∀ {n N 
     simpa using mean_const (n := n) (by simpa using (h 0 le_rfl).2) 1
   | succ r ih =>
     intro n N h
-    have h1 := mean_choose_treeCount_succ hk (n := n) (N := N) (by simpa using (h 0 (by omega)).2)
+    have h1 := mean_choose_treeCount_succ hk (n := n) (N := N)
       (by simpa using (h 1 (by omega)).1) r
     have h2 := ih (n := n - k) (N := N - (k - 1)) fun i hi => by
       have h3 := h (i + 1) (by omega)

@@ -42,7 +42,7 @@ theorem exists_cycleCount_pos {n : ℕ} {G : SimpleGraph (Fin n)} (h : ¬ G.IsAc
   exact (Set.ncard_pos (Set.toFinite _)).2 ⟨f.toSubgraph, ⟨f.isoToSubgraph⟩⟩
 
 /-- **(4.1)** (`eq:4.1`), the inequality. -/
-theorem equation4_1 {n N : ℕ} (h : N ≤ n.choose 2) :
+theorem equation4_1 {n N : ℕ} :
     prob n N (fun G => ¬ G.IsAcyclic) ≤
       ∑ k ∈ Icc 3 n, (n.choose k : ℝ) * (k - 1).factorial * edgeProb n N k := by
   calc prob n N (fun G => ¬ G.IsAcyclic)
@@ -129,7 +129,7 @@ theorem theorem4a {N : ℕ → ℕ}
     (equation4_1_bigO h).trans_tendsto h.tendsto_div_nhds_zero
   have h2 : Tendsto (fun n => prob n (N n) fun G => ¬ G.IsAcyclic) atTop (𝓝 0) :=
     squeeze_zero' (Eventually.of_forall fun n => prob_nonneg _)
-      (hadm.mono fun n hn => equation4_1 hn) h1
+      (hadm.mono fun n hn => equation4_1) h1
   have h3 : Tendsto (fun n => 1 - prob n (N n) fun G => ¬ G.IsAcyclic) atTop (𝓝 (1 - 0)) :=
     tendsto_const_nhds.sub h2
   rw [sub_zero] at h3
