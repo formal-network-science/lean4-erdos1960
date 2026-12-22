@@ -6,8 +6,9 @@ public import Erdos1960.Section1.Subtrees
 
 /-! # Section 1: the first edges
 
-`Γ_{n,N}` with `N` of order at most `n^{2/3}`: as long as `N = o(√n)` no two edges have a point in
-common, and the trees of orders `3` and `4` appear one after another. -/
+`Γ_{n,N}` with few edges: as long as `N = o(√n)` no two edges have a point in common, and there is no
+component with more than `k` points as long as `N = o(n^{(k-1)/k})`. The trees of orders `3` and `4`,
+which appear one after another, are in `Section2/Theorem2a.lean`. -/
 
 @[expose] public section
 

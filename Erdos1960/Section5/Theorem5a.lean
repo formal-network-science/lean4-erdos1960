@@ -616,7 +616,7 @@ theorem tendsto_sub_mean_treePoints (hN : Tendsto (fun n => (N n : ℝ) / n) atT
       have h4 : (fun k : ℕ => (k : ℝ) * unicyclicParameter k (1 / 2)) ~[atTop]
           fun _ : ℕ => (1 / 4 : ℝ) := by
         refine ((IsEquivalent.refl (u := fun k : ℕ => (k : ℝ))).mul
-          (equation3_13 one_half_pos hN).2).trans (EventuallyEq.isEquivalent ?_)
+          (equation3_13_limit one_half_pos hN).2).trans (EventuallyEq.isEquivalent ?_)
         filter_upwards [eventually_gt_atTop 0] with k hk
         have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
         simp only [Pi.mul_apply]

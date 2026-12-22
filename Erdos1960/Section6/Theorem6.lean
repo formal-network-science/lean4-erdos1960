@@ -832,9 +832,12 @@ theorem z_eq (hc : 0 < c) : z c = 1 / (2 * c) * (x c - x c ^ 2 / 2) := by
   · rfl
 
 /-- **(6.13)** (`eq:6.13:limit`). `M(ζ_{n,N(n)}) / n` tends to `z(c)` when `N(n) / n` tends to
-`c ≥ 0`. For `c < 1/2` this is the first part of Theorem 6 and for `c > 1/2` the third part. For
-`c = 1/2` it follows from (6.11) and (6.6), where `x(1/2) = 1`. -/
-theorem equation6_13 (_hc : 0 ≤ c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
+`c`. For `c < 1/2` this is the first part of Theorem 6 and for `c > 1/2` the third part.
+
+Departure from the paper: for `c = 1/2` the paper refers to the second part, (6.2), which is false
+for some `N ~ n/2` (`theorem6_critical_fails`). The limit follows then from (6.11) and (6.6), where
+`x(1/2) = 1`. -/
+theorem equation6_13 (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => (mean n (N n) fun G => (components G : ℝ)) / n) atTop (𝓝 (z c)) := by
   rcases lt_trichotomy c (1 / 2) with h | h | h
   · obtain ⟨b, hcb, hb⟩ := exists_between h
@@ -1050,8 +1053,9 @@ theorem theorem6_critical_fails : ∃ N : ℕ → ℕ,
     have h4 := mul_lt_mul_of_pos_right hJC (by linarith : 0 < Real.log n)
     exact (h4.trans_le h3).false
 
-/-- **Section 6** (`eq:6.13:slowly`). From `c = 1/2` onward `z(c)` decreases more and more slowly.
--/
+/-- **Section 6** (`eq:6.13:slowly`). The limit `z(c)` of the mean number of components, divided by
+`n`, decreases, and from `c = 1/2` onward more and more slowly. The paper says this of the mean
+number itself, as a function of `N` with `n` fixed: that is `mean_components_sub_succ_le`. -/
 theorem z_strictAntiOn_strictConvexOn :
     StrictAntiOn z (Set.Ici 0) ∧ StrictConvexOn ℝ (Set.Ici (1 / 2)) z := by
   have hbelow : ∀ c d : ℝ, c < d → d ≤ 1 / 2 → z d < z c := by
@@ -1114,10 +1118,10 @@ theorem z_strictAntiOn_strictConvexOn :
     rw [h4]
     exact add_lt_add (mul_lt_mul_of_pos_left h2 ha) (mul_lt_mul_of_pos_left h3 hb)
 
-/-- **(6.14)** (`eq:6.14`). If `N(n) ~ cn` with `0 < c < 1/2`, then the number of components differs
+/-- **(6.14)** (`eq:6.14`). If `N(n) ~ cn` with `c < 1/2`, then the number of components differs
 from `n - N(n)` by less than `ω_n`, with probability tending to `1`, for any `ω_n` tending
 arbitrarily slowly to infinity. -/
-theorem equation6_14 (_hc : 0 < c) (hc' : c < 1 / 2)
+theorem equation6_14 (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) :
     Tendsto (fun n => prob n (N n) fun G => |(components G : ℝ) - n + N n| < ω n) atTop (𝓝 1) := by
   obtain ⟨b, hcb, hb⟩ := exists_between hc'
@@ -1266,8 +1270,9 @@ theorem variance_components_isLittleO (hc : 0 < c)
 
 /-- **(6.15)** (`eq:6.15`). If `N(n) ~ cn` with `c ≥ 1/2`, then for any `ε > 0` the quotient
 `ζ_{n,N(n)} / n` differs from `(1 / 2c) (x(c) - x(c)² / 2)` by less than `ε`, with probability
-tending to `1`. It follows from Theorem 6, the estimate of the variance and the inequality of
-Chebyshev. -/
+tending to `1`. It follows from the limit of the mean value, the estimate of the variance and the
+inequality of Chebyshev. The limit of the mean value is the third part of Theorem 6 for `c > 1/2`;
+for `c = 1/2` it is taken from (6.11), as in (6.13). -/
 theorem equation6_15 (hc : 1 / 2 ≤ c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ε : ℝ}
     (hε : 0 < ε) :
     Tendsto (fun n => prob n (N n) fun G =>

@@ -150,7 +150,8 @@ theorem equation7_13 {k : ℕ → ℕ} (hk1 : ∀ᶠ n in atTop, 1 ≤ k n)
 /-- **(7.14)** (`eq:7.14:sum`), the sum.
 
 Departure from the paper: the paper derives it from (7.13), which holds only for `k = o(n^{3/4})`,
-while the sum contains all the orders up to `n`. Here every term is bounded by
+and for `N ~ n/2` only when `N` is near enough to `n/2` (`equation7_13`), while the sum contains all
+the orders up to `n`. Here every term is bounded by
 `M(τ_k) = O(n k^{-5/2})` (`mean_treeCount_le`), and the sum of `n k^{-5/2}` over
 `k ≥ n^{2/3} ω_n` is `O(ω_n^{-3/2})`. -/
 theorem equation7_14_sum (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) {ω : ℕ → ℝ}
@@ -268,8 +269,8 @@ private theorem order_bounds {n : ℕ} {w : ℝ} (hn : 1 ≤ n) (hw1 : 1 ≤ w)
 
 /-- **Section 7** (`thm:7c:moments`). The mean value and the variance of the number of isolated
 trees of order at least `n^{2/3} / ω_n`, for `ω_n ≤ n^{2/3}`. The paper states the two bounds
-without a proof. The covariances of the numbers of trees of two orders are estimated from the exact
-quotient of the mean number of pairs and the product of the two mean numbers
+without a proof. The covariances of the numbers of trees of two orders are estimated from an upper
+bound of the quotient of the mean number of pairs and the product of the two mean numbers
 (`variance_treeCountFrom_le`). -/
 theorem mean_variance_treeCountFrom
     (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) {ω : ℕ → ℝ}

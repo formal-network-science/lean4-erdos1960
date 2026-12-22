@@ -122,7 +122,11 @@ theorem equation7_6 (hc : 0 < c) (hc' : c ≠ 1 / 2)
 
 /-- **(7.7)** (`eq:7.7`). The mean number of isolated trees of order
 `h = (1/α_n) (log n - (5/2) log log n) + l_n`, for `l_n = o(log n)`, is asymptotically
-`(α^{5/2} / (2c √(2π))) e^{-α_n l_n}`. -/
+`(α^{5/2} / (2c √(2π))) e^{-α_n l_n}`.
+
+Departure from the paper: the paper takes it from (2.18), which is a formula for a fixed order. Here
+`h` tends to infinity with `n`, and the mean number is computed with an error that is uniform in the
+order (`tendsto_mean_treeCount_mul_exp`). -/
 theorem equation7_7 (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {h : ℕ → ℕ} {l : ℕ → ℝ}
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)
@@ -263,11 +267,10 @@ Departure from the paper: the paper takes the isolated trees of order `z₂`, wh
 integer. Here their order is the least integer `h ≥ z₂`; then `h - z₂ < 1` changes the bound (7.9)
 by a bounded factor only. -/
 theorem equation7_10 (hc : 0 < c) (hc' : c ≠ 1 / 2)
-    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {ω : ℕ → ℝ}
     (hω' : ω =o[atTop] fun n : ℕ => Real.log n) :
     (fun n => prob n (N n) fun G => ¬ treeSize (alpha (N n / n)) n - ω n ≤ greatestTree G) =O[atTop]
       fun n => Real.exp (-(alpha (N n / n) * ω n)) := by
-  have _ := hω
   have hα := alpha_pos hc hc'
   have hT := tendsto_treeSize_add_div hα.ne' (tendsto_alpha_ratio hc hN) hω'.neg_left
   have hpos : ∀ᶠ n in atTop, 0 < treeSize (alpha (N n / n)) n - ω n := by
@@ -369,7 +372,7 @@ theorem theorem7a_lower (hc : 0 < c) (hc' : c ≠ 1 / 2)
       simp
   have h3 := (tendsto_alpha_ratio hc hN).pos_mul_atTop (alpha_pos hc hc') h1
   refine tendsto_prob_one_of_not hN (squeeze_zero (fun n => prob_nonneg _) (fun n => ?_)
-    ((equation7_10 hc hc' hN h1 h2).trans_tendsto
+    ((equation7_10 hc hc' hN h2).trans_tendsto
       (Real.tendsto_exp_neg_atTop_nhds_zero.comp h3)))
   refine prob_mono fun G _ hG hG' => hG (le_trans ?_ hG')
   gcongr

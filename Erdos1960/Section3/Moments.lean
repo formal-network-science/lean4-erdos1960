@@ -299,10 +299,68 @@ theorem theta_div_factorial_isEquivalent :
   field_simp
   rw [Real.sq_sqrt hk.le]
 
-/-- **(3.13)** (`eq:3.13`). When `N ~ cn`, the mean number of components with `k` points and `k`
+/-- **(3.13)** (`eq:3.13`). For large values of `k` the mean number of components with `k` points and
+`k` edges is asymptotically `((2N/n) e^{1 - 2N/n})^k / 4k`, when `N` tends to infinity and
+`N = O(n)`: for every `ε > 0`, and every `k` from some `k₀` on, the quotient of the two numbers
+differs from `1` by at most `ε` for all large `n`. As in (3.11), `k` is fixed while `n` tends to
+infinity. -/
+theorem equation3_13 {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop)
+    (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ k₀ : ℕ, ∀ k, k₀ ≤ k → ∀ᶠ n in atTop,
+      |(mean n (N n) fun G => (componentCount k k G : ℝ)) /
+        ((2 * N n / n * Real.exp (1 - 2 * N n / n)) ^ k / (4 * k)) - 1| ≤ ε := by
+  -- the quotient of the sum in (3.11) and `e^k / 2`, by (3.12)
+  set R : ℕ → ℝ := fun k => theta k / k.factorial * Real.exp (-k) / (1 / (4 * k)) with hR
+  have hR1 : Tendsto R atTop (𝓝 1) :=
+    (isEquivalent_iff_tendsto_one (by
+      filter_upwards [eventually_ge_atTop 1] with k hk
+      have : (0 : ℝ) < k := by exact_mod_cast hk
+      positivity)).1 theta_div_factorial_isEquivalent
+  obtain ⟨k₀, hk₀⟩ := eventually_atTop.1
+    ((Metric.tendsto_nhds.1 hR1 ε hε).and (eventually_ge_atTop 3))
+  refine ⟨k₀, fun k hk => ?_⟩
+  obtain ⟨h1, hk3⟩ := hk₀ k hk
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have h2 : ∀ᶠ n in atTop, 0 < 2 * (N n : ℝ) / n := by
+    filter_upwards [hinf.eventually_ge_atTop 1, eventually_ge_atTop 1] with n h3 h4
+    have h3 : (0 : ℝ) < N n := by exact_mod_cast h3
+    have h4 : (0 : ℝ) < n := by exact_mod_cast h4
+    positivity
+  -- the limit of the quotient for a fixed `k`, by (3.11)
+  have h3 : Tendsto (fun n => (mean n (N n) fun G => (componentCount k k G : ℝ)) /
+      ((2 * N n / n * Real.exp (1 - 2 * N n / n)) ^ k / (4 * k))) atTop (𝓝 (R k)) := by
+    have hsum : (0 : ℝ) < ∑ j ∈ range (k - 2), (k : ℝ) ^ j / j.factorial :=
+      sum_pos (fun j _ => by positivity) ⟨0, mem_range.2 (by omega)⟩
+    have h4 := (isEquivalent_iff_tendsto_one (by
+      filter_upwards [h2] with n hn
+      positivity)).1 (equation3_11 hk3 hN hinf hO)
+    have h5 := h4.mul_const (R k)
+    rw [one_mul] at h5
+    refine h5.congr' ?_
+    filter_upwards [h2] with n hn
+    have h6 : R k = (∑ j ∈ range (k - 2), (k : ℝ) ^ j / j.factorial) / (2 * k) *
+        Real.exp (-k) * (4 * k) := by
+      rw [sum_div_eq_theta hk3]
+      simp only [hR, div_div_eq_mul_div, div_one]
+    have h7 : (2 * N n / n * Real.exp (1 - 2 * N n / n) : ℝ) ^ k =
+        (2 * N n / n * Real.exp (-(2 * N n / n))) ^ k * Real.exp k := by
+      rw [sub_eq_add_neg, Real.exp_add, mul_left_comm, mul_pow (Real.exp 1),
+        ← Real.exp_natCast_mul, mul_one, mul_comm]
+    simp only [Pi.div_apply]
+    have h8 := (Real.exp_pos k).ne'
+    have h9 : (2 * N n / n * Real.exp (-(2 * N n / n)) : ℝ) ^ k ≠ 0 := by positivity
+    rw [h6, h7, Real.exp_neg (k : ℝ)]
+    generalize (2 * N n / n * Real.exp (-(2 * N n / n)) : ℝ) ^ k = Y at h9 ⊢
+    field_simp
+  rw [Real.dist_eq] at h1
+  filter_upwards [Metric.tendsto_nhds.1 h3 _ (sub_pos.2 h1)] with n hn
+  rw [Real.dist_eq] at hn
+  exact (abs_sub_le _ (R k) _).trans (by linarith)
+
+/-- **(3.13)** (`eq:3.13:limit`), for `N ~ cn`. The mean number of components with `k` points and `k`
 edges has a limit for each `k`, and for large values of `k` this limit is asymptotically
 `(2c e^{1 - 2c})^k / 4k`. -/
-theorem equation3_13 {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
+theorem equation3_13_limit {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     (∀ k, 3 ≤ k → Tendsto (fun n => mean n (N n) fun G => (componentCount k k G : ℝ)) atTop
       (𝓝 (unicyclicParameter k c))) ∧

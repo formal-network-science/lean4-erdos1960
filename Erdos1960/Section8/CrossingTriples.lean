@@ -73,9 +73,9 @@ theorem ncard_crossing_triples (k : ℕ) :
   rw [← Nat.card_coe_set_eq, Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_eq_fintype_card,
     Fintype.card_finset_len, Fintype.card_fin]
 
-/-- **Section 8** (`s8:triples:ratio`). For large values of `k` approximately one out of `15`
-choices of the `3` diagonals has the mentioned property. -/
-theorem tendsto_crossing_ratio :
+/-- The quotient of `binom(k, 6)` and the number `binom(k(k-3)/2, 3)` of all triples of diagonals of
+a cycle of order `k` tends to `1/15`. -/
+theorem tendsto_choose_div_choose_diagonals :
     Tendsto (fun k : ℕ => (k.choose 6 : ℝ) / (k * (k - 3) / 2).choose 3) atTop (𝓝 (1 / 15)) := by
   have hdiag : Tendsto (fun k : ℕ => k * (k - 3) / 2) atTop atTop := by
     refine tendsto_atTop_mono' _ ?_ (tendsto_sub_atTop_nat 3)
@@ -106,6 +106,14 @@ theorem tendsto_crossing_ratio :
   push_cast
   field_simp
   norm_num
+
+/-- **Section 8** (`s8:triples:ratio`). For large values of `k` approximately one out of `15`
+choices of the `3` diagonals has the mentioned property. -/
+theorem tendsto_crossing_ratio :
+    Tendsto (fun k : ℕ => ({D : Finset (Sym2 (Fin k)) | ∃ i : Fin 6 → Fin k, StrictMono i ∧
+      D = {s(i 0, i 3), s(i 1, i 4), s(i 2, i 5)}}.ncard : ℝ) / (k * (k - 3) / 2).choose 3) atTop
+      (𝓝 (1 / 15)) := by
+  simpa only [ncard_crossing_triples] using tendsto_choose_div_choose_diagonals
 
 /-! ### All triples, and those with long arcs -/
 
@@ -213,7 +221,7 @@ theorem tendsto_long_ratio :
     have : 7 * g ≤ g ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hg
     simp only [id]
     omega
-  have h1 := tendsto_crossing_ratio.comp hsq
+  have h1 := tendsto_choose_div_choose_diagonals.comp hsq
   have h2 : Tendsto (fun g : ℕ => ((g ^ 2 - 6 * g).choose 6 : ℝ) / (g ^ 2).choose 6) atTop
       (𝓝 1) := by
     have h3 := ((isEquivalent_choose 6).comp_tendsto hsub).div

@@ -162,7 +162,8 @@ theorem tendsto_poisson_normal (x : ℝ) :
   Real.tendsto_poisson_cdf_normal x
 
 /-- **(2.30)** (`eq:2.30`). The moments of the Poisson distribution, appropriately normalized, tend
-to those of the normal distribution. -/
+to those of the normal distribution. The paper prints the sum from `k = 1`; the term of `k = 0`
+belongs to the moment, and it tends to `0`. -/
 theorem equation2_30 (r : ℕ) :
     Tendsto (fun a : ℝ => 1 / a ^ ((r : ℝ) / 2) *
       ∑' k : ℕ, a ^ k * Real.exp (-a) / k.factorial * ((k : ℝ) - a) ^ r) atTop
@@ -550,9 +551,11 @@ theorem equation2_29 (hk : 1 ≤ k) {N : ℕ → ℕ}
 order `k` in `Γ_{n,N(n)}` is asymptotically normal, with the mean value `M_{n,N}` of (2.22) and the
 variance `s_k(2N/n)² M_{n,N}`. The paper states the theorem for the number of disjoint trees of
 order `k` contained as subgraphs in `Γ_{n,N(n)}`; its proof is about the number of isolated trees,
-and so is this theorem. The paper normalizes by `√M_{n,N}`, without the factor `s_k`. For `k = 1`
-and `k = 2` the condition (2.19) is replaced by `N(n) / √n → ∞`: at `N(n) ~ c√n` the limit is not
-normal. -/
+and so is this theorem. The paper normalizes by `√M_{n,N}`, without the factor `s_k`. With this
+normalization (2.21) is false in general: for `N(n) ~ cn` the limit is `Φ(x / s_k(2c))`
+(`theorem2b_linear`). It is true for `N(n) = o(n)` when `k ≥ 3` (`theorem2b_sparse`), and when
+`N(n)/n` tends to infinity (`theorem2b_dense`). For `k = 1` and `k = 2` the condition (2.19) is
+replaced by `N(n) / √n → ∞`: at `N(n) ~ c√n` the limit is not normal. -/
 theorem theorem2b (hk : 1 ≤ k) {N : ℕ → ℕ}
     (h19 : (3 ≤ k ∧ Condition2_19 k N) ∨
       (k ≤ 2 ∧ Tendsto (fun n : ℕ => (N n : ℝ) / √n) atTop atTop))

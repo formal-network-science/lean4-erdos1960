@@ -343,6 +343,7 @@ theorem tendsto_card_longTriples_div :
   have h1 := tendsto_long_ratio.comp tendsto_arcLength
   have h2 := tendsto_crossing_ratio.comp
     (tendsto_atTop_mono arcLength_le_cycleOrder tendsto_arcLength)
+  simp only [Function.comp_def, ncard_crossing_triples] at h2
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h1 h2 ?_ ?_
   all_goals
     filter_upwards [tendsto_arcLength.eventually_ge_atTop 7] with n hg

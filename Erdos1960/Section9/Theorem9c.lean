@@ -124,10 +124,9 @@ private theorem touching_tree {n : ℕ} {S : (⊤ : SimpleGraph (Fin n)).Subgrap
     rwa [← Set.ncard_eq_toFinset_card', hS.2] at this
   · rw [← hE, Set.ncard_eq_toFinset_card']; exact card_le_card hET
 
-/-- **Theorem 9c** (`thm:9c:age`), the remark that the life-time of an isolated tree is independent
-of its age. For every graph with `N₁` edges in which a tree of order `k` is isolated, the
-probability that the tree is still isolated when `s` edges are added has the same value. It
-depends neither on the time when the tree arose nor on the rest of the graph. -/
+/-- For every graph with `N₁` edges in which a tree of order `k` is isolated, the probability that
+the tree is still isolated when `s` edges are added has the same value: it does not depend on the
+rest of the graph. -/
 theorem probNew_isIsolated {n N₁ s : ℕ} {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
     (hS : S ∈ trees k n) {G : SimpleGraph (Fin n)} (hG : G ∈ graphs n N₁) (hSG : IsIsolated S G) :
     probNew s G (fun U => IsIsolated S (G ⊔ SimpleGraph.fromEdgeSet U)) =
@@ -179,7 +178,7 @@ theorem probNew_isIsolated {n N₁ s : ℕ} {S : (⊤ : SimpleGraph (Fin n)).Sub
 /-- **Theorem 9c** (`thm:9c:exact`), the product of its proof. The probability that a tree of order
 `k` which is isolated after `N₁` steps is still an isolated tree after `N₂` steps. The paper prints
 the denominators `binom(n, 2) - j`: when the `j`-th edge is chosen, `binom(n, 2) - (j - 1)` pairs
-are left. -/
+are left. For `N₂ > binom(n - k, 2) + k - 1` some edge has joined the tree to another point. -/
 theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁) (h₁₂ : N₁ ≤ N₂)
     (h₂ : N₂ ≤ (n - k).choose 2 + (k - 1)) {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
     (hS : S ∈ trees k n) :
@@ -249,12 +248,95 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
     rw [e1, e2, e3]
     congr 1 <;> ring
 
+/-- **Theorem 9c** (`thm:9c:age`), the independence of the age. Let the tree `S` of order `k` arise
+as an isolated tree at the step `a`. If it is still isolated after `N₁` steps, when its age is
+`N₁ - a`, the probability that it remains isolated until the step `N₂` is the product of
+`theorem9c_exact`, whatever `a` is. -/
+theorem theorem9c_age (hk : 1 ≤ k) {n a N₁ N₂ : ℕ} (ha : a ≤ N₁) (h₁₂ : N₁ ≤ N₂)
+    (h₂ : N₂ ≤ (n - k).choose 2 + (k - 1)) {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
+    (hS : S ∈ trees k n) :
+    probOrder n (fun σ => (IsIsolated S (σ.graph a) ∧ ∀ b < a, ¬ IsIsolated S (σ.graph b)) ∧
+        IsIsolated S (σ.graph N₁) ∧ IsIsolated S (σ.graph N₂)) =
+      (∏ j ∈ Icc (N₁ + 1) N₂, (((n - k).choose 2 : ℝ) - j + k) / ((n.choose 2 : ℝ) - j + 1)) *
+        probOrder n (fun σ => (IsIsolated S (σ.graph a) ∧ ∀ b < a, ¬ IsIsolated S (σ.graph b)) ∧
+          IsIsolated S (σ.graph N₁)) := by
+  classical
+  have hE : S.edgeSet.ncard = k - 1 := ncard_edgeSet_of_mem_trees hS
+  obtain ⟨hTc, -, hETc⟩ := touching_tree hS
+  have h₂' : N₂ ≤ n.choose 2 := by omega
+  set p : ℕ → ℝ := fun j => (((n - k).choose 2 : ℝ) - j + k) / ((n.choose 2 : ℝ) - j + 1) with hp
+  -- a tree that is isolated at two steps is isolated between them
+  have hmid : ∀ (σ : Order n) {b c d : ℕ}, b ≤ c → c ≤ d → IsIsolated S (σ.graph b) →
+      IsIsolated S (σ.graph d) → IsIsolated S (σ.graph c) := by
+    intro σ b c d hbc hcd hb hd e he
+    exact ⟨fun h => (hd e he).1 (SimpleGraph.edgeSet_subset_edgeSet.2 (σ.graph_mono hcd) h),
+      fun h => SimpleGraph.edgeSet_subset_edgeSet.2 (σ.graph_mono hbc) ((hb e he).2 h)⟩
+  -- the probability that the tree is isolated after `b` and after `N` steps
+  set J : ℕ → ℕ → ℝ := fun b N =>
+    probOrder n fun σ => IsIsolated S (σ.graph b) ∧ IsIsolated S (σ.graph N) with hJ
+  have hJ1 : ∀ b N, b ≤ N → N ≤ N₂ →
+      J b N = (∏ j ∈ Icc (b + 1) N, p j) * probOrder n fun σ => IsIsolated S (σ.graph b) := by
+    intro b N hbN hN
+    by_cases h0 : probOrder n (fun σ => IsIsolated S (σ.graph b)) = 0
+    · rw [h0, mul_zero]
+      exact le_antisymm ((probOrder_mono fun σ h => h.1).trans h0.le) (probOrder_nonneg _)
+    · have hkb : k - 1 ≤ b := by
+        by_contra h3
+        refine h0 ?_
+        rw [process (by omega) (IsIsolated S), prob_isIsolated, hS.2, hE, isoProb,
+          ite_eq_right h3]
+      rw [← theorem9c_exact hk hkb hbN (hN.trans h₂) hS, div_mul_cancel₀ _ h0]
+  have hJ2 : ∀ b ≤ N₁, J b N₂ = (∏ j ∈ Icc (N₁ + 1) N₂, p j) * J b N₁ := by
+    intro b hb
+    rw [hJ1 b N₂ (hb.trans h₁₂) le_rfl, hJ1 b N₁ hb h₁₂, ← mul_assoc]
+    congr 1
+    rw [mul_comm, ← prod_union (disjoint_left.2 fun j h3 h4 => by
+      rw [mem_Icc] at h3 h4; omega)]
+    refine prod_congr (ext fun j => ?_) fun _ _ => rfl
+    simp only [mem_union, mem_Icc]
+    omega
+  -- the tree arises at the step `a` if it is isolated then, and not one step before
+  have hA : ∀ N, a ≤ N → probOrder n (fun σ =>
+      (IsIsolated S (σ.graph a) ∧ ∀ b < a, ¬ IsIsolated S (σ.graph b)) ∧
+        IsIsolated S (σ.graph N)) = J a N - if a = 0 then 0 else J (a - 1) N := by
+    intro N hN
+    split_ifs with h0
+    · subst h0
+      simp [hJ]
+    rw [eq_sub_iff_add_eq]
+    simp only [hJ, probOrder]
+    rw [← add_div, ← Nat.cast_add, ← card_union_of_disjoint]
+    · congr 3
+      ext σ
+      simp only [mem_union, mem_filter, mem_univ, true_and]
+      constructor
+      · rintro (⟨⟨h3, -⟩, h4⟩ | ⟨h3, h4⟩)
+        · exact ⟨h3, h4⟩
+        · exact ⟨hmid σ (Nat.sub_le _ _) hN h3 h4, h4⟩
+      · rintro ⟨h3, h4⟩
+        by_cases h5 : IsIsolated S (σ.graph (a - 1))
+        · exact Or.inr ⟨h5, h4⟩
+        · exact Or.inl ⟨⟨h3, fun b hb h6 => h5 (hmid σ (by omega) (Nat.sub_le _ _) h6 h3)⟩, h4⟩
+    · refine disjoint_left.2 fun σ h3 h4 => ?_
+      simp only [mem_filter, mem_univ, true_and] at h3 h4
+      exact h3.1.2 (a - 1) (by omega) h4.1
+  have h3 : probOrder n (fun σ => (IsIsolated S (σ.graph a) ∧ ∀ b < a, ¬ IsIsolated S (σ.graph b)) ∧
+        IsIsolated S (σ.graph N₁) ∧ IsIsolated S (σ.graph N₂)) =
+      probOrder n fun σ => (IsIsolated S (σ.graph a) ∧ ∀ b < a, ¬ IsIsolated S (σ.graph b)) ∧
+        IsIsolated S (σ.graph N₂) :=
+    le_antisymm (probOrder_mono fun σ h => ⟨h.1, h.2.2⟩)
+      (probOrder_mono fun σ h => ⟨h.1, hmid σ ha h₁₂ h.1.1 h.2, h.2⟩)
+  rw [h3, hA N₂ (ha.trans h₁₂), hA N₁ ha, hJ2 a ha]
+  split_ifs with h0
+  · simp
+  · rw [hJ2 (a - 1) (by omega), mul_sub]
+
 /-- **Theorem 9c** (`thm:9c`). If `N₁(n) ~ cn` with `c > 0` and `N₂(n) ~ (c + t) n` with `t > 0`,
 the probability that an isolated tree of order `k` which is present in `Γ_{n,N₁(n)}` still remains
 an isolated tree in `Γ_{n,N₂(n)}` tends to `e^{-2kt}`. Thus the life-time of the tree, divided by
 `n`, has in the limit the exponential distribution with mean value `1/2k`. The limit does not depend
-on `c`, and by `probNew_isIsolated` the probability depends neither on the age of the tree nor on
-the rest of the graph. -/
+on `c`; the paper assumes `c > 1/2`. The life-time is independent of the age of the tree
+(`theorem9c_age`), and of the rest of the graph (`probNew_isIsolated`). -/
 theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N₂ : ℕ → ℕ}
     (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 c))
     (h₂ : Tendsto (fun n => (N₂ n : ℝ) / n) atTop (𝓝 (c + t))) {ε : ℝ} (hε : 0 < ε) :

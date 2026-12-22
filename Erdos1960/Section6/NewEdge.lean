@@ -249,6 +249,77 @@ theorem mean_components_succ (h : N < n.choose 2) :
   rw [mean_succ_eq_newPairs h, mean_congr h1, mean_add, mean_sub, mean_const_mul, mean_const h.le,
     inv_mul_eq_div]
 
+private theorem mem_innerPairs {G : SimpleGraph (Fin n)} {e : Sym2 (Fin n)} :
+    e ∈ innerPairs G ↔ e ∈ newPairs G ∧ ∀ a ∈ e, ∀ b ∈ e, G.Reachable a b := by
+  classical
+  rw [innerPairs, mem_filter]
+
+/-- The probability that the new edge joins two points of one component does not decrease from one
+step of the evolution to the next: a pair of points of one component that is not chosen in this step
+can be chosen in the next one, and all pairs have the same chance. -/
+theorem mean_innerPairs_div_le_succ (h : N + 1 < n.choose 2) :
+    mean n N (fun G => (#(innerPairs G) : ℝ)) / ((n.choose 2 : ℝ) - N) ≤
+      mean n (N + 1) (fun G => (#(innerPairs G) : ℝ)) / ((n.choose 2 : ℝ) - (N + 1 : ℕ)) := by
+  classical
+  have h1 : ((N : ℝ) + 1) < (n.choose 2 : ℝ) := by exact_mod_cast h
+  have h2 : (0 : ℝ) < (n.choose 2 : ℝ) - N := by linarith
+  have h3 : (0 : ℝ) < (n.choose 2 : ℝ) - (N + 1 : ℕ) := by push_cast; linarith
+  rw [le_div_iff₀ h3, mean_succ_eq_newPairs (by omega), div_mul_eq_mul_div, div_le_iff₀ h2,
+    ← mul_comm ((n.choose 2 : ℝ) - N), ← mean_const_mul, mul_comm, ← mean_const_mul]
+  refine mean_mono fun G hG => ?_
+  rw [mul_div_cancel₀ _ h2.ne']
+  -- a pair of points of one component stays such a pair when another edge is chosen
+  have h4 : ∀ f ∈ newPairs G, (innerPairs G).erase f ⊆
+      innerPairs (G ⊔ SimpleGraph.fromEdgeSet {f}) := by
+    intro f hf e he
+    obtain ⟨h5, h6⟩ := mem_erase.1 he
+    rw [mem_innerPairs, mem_newPairs_iff_notMem_edgeSet] at h6 ⊢
+    refine ⟨⟨h6.1.1, ?_⟩, fun a ha b hb => (h6.2 a ha b hb).mono le_sup_left⟩
+    rw [edgeSet_sup_singleton (mem_newPairs_iff_notMem_edgeSet.1 hf).1, Set.mem_insert_iff, not_or]
+    exact ⟨h5, h6.1.2⟩
+  have h5 : ∑ f ∈ newPairs G, #((innerPairs G).erase f) =
+      (n.choose 2 - (N + 1)) * #(innerPairs G) := by
+    have h6 : ∀ f ∈ newPairs G, #((innerPairs G).erase f) =
+        ∑ e ∈ innerPairs G, if e ≠ f then 1 else 0 := fun f _ => by
+      rw [← card_filter]
+      congr 1; ext e; simp only [mem_erase, mem_filter]; tauto
+    have h7 : ∀ e ∈ innerPairs G, (∑ f ∈ newPairs G, if e ≠ f then 1 else 0) =
+        n.choose 2 - (N + 1) := by
+      intro e he
+      have h8 : {f ∈ newPairs G | e ≠ f} = (newPairs G).erase e := by
+        ext f; simp only [mem_erase, mem_filter, ne_eq, eq_comm]; tauto
+      rw [← card_filter, h8, card_erase_of_mem (mem_innerPairs.1 he).1, card_newPairs hG]
+      omega
+    rw [sum_congr rfl h6, sum_comm, sum_congr rfl h7, sum_const, smul_eq_mul, mul_comm]
+  have h6 : ((n.choose 2 - (N + 1) : ℕ) : ℝ) = (n.choose 2 : ℝ) - (N + 1 : ℕ) :=
+    Nat.cast_sub h.le
+  rw [← h6, ← Nat.cast_mul, ← h5, Nat.cast_sum]
+  exact sum_le_sum fun f hf => by exact_mod_cast card_le_card (h4 f hf)
+
+/-- **Section 6** (`eq:6.13:slowly:fixed`). For a fixed `n` the mean number of components decreases
+as a function of `N`, and more and more slowly: from one step to the next it falls by the
+probability that the new edge joins two components, and this probability does not increase. The
+paper says that the decrease is linear for `N ≤ n/2`; this holds in the limit, by (6.13), and up to
+an error `O(log n)`, by (6.2). -/
+theorem mean_components_sub_succ_le (h : N + 2 ≤ n.choose 2) :
+    0 ≤ mean n (N + 1) (fun G => (components G : ℝ)) -
+        mean n (N + 2) (fun G => (components G : ℝ)) ∧
+      mean n (N + 1) (fun G => (components G : ℝ)) -
+          mean n (N + 2) (fun G => (components G : ℝ)) ≤
+        mean n N (fun G => (components G : ℝ)) - mean n (N + 1) (fun G => (components G : ℝ)) := by
+  have h1 := mean_components_succ (n := n) (N := N) (by omega)
+  have h2 := mean_components_succ (n := n) (N := N + 1) (by omega)
+  refine ⟨?_, by linarith [mean_innerPairs_div_le_succ (n := n) (N := N) (by omega)]⟩
+  -- the probability of the event is at most `1`
+  have h3 : (0 : ℝ) < (n.choose 2 : ℝ) - (N + 1 : ℕ) := by
+    rw [sub_pos]; exact_mod_cast (by omega : N + 1 < n.choose 2)
+  have h4 : mean n (N + 1) (fun G => (#(innerPairs G) : ℝ)) ≤ (n.choose 2 : ℝ) - (N + 1 : ℕ) := by
+    rw [← mean_const (n := n) (N := N + 1) (by omega) ((n.choose 2 : ℝ) - (N + 1 : ℕ))]
+    refine mean_mono fun G hG => ?_
+    rw [← Nat.cast_sub (by omega), ← card_newPairs hG]
+    exact_mod_cast card_le_card fun e he => (mem_innerPairs.1 he).1
+  linarith [(div_le_one h3).2 h4]
+
 /-- **Section 6** (`eq:6.5:process`). The mean number of components is `n - N` plus the sum, over
 the steps of the evolution, of the probabilities that the new edge joins two points of one
 component. -/

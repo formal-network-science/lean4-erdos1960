@@ -8,7 +8,7 @@ The covariances of the numbers of isolated trees of two orders, and the mean val
 of the number of isolated trees of order at least `n^{2/3} / ω`. For orders `j` and `k` of the
 order of magnitude `n^{2/3}` the product `jk` is larger than `n`, and the presence of one tree
 changes the probability of the other one by a factor that does not tend to `1`. The covariance is
-estimated from the exact quotient of the mean values. -/
+estimated from an upper bound of the quotient of the mean values, by the expansion `tupleMean_eq`. -/
 
 @[expose] public section
 
