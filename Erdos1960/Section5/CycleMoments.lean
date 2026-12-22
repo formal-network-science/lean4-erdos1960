@@ -7,10 +7,11 @@ public import Mathlib.Data.Nat.Choose.Cast
 
 /-! # Section 5: the sieve for the cycles of bounded order
 
-For `N ~ cn` the number of the cycles of order at most `A` has in the limit a Poisson distribution.
-Its `r`-th binomial moment is a sum over the sets of `r` cycles. The sets of cycles without common
-edges give `λ^r / r!`, and the contribution of the other ones tends to `0`, because their cycles
-have together more edges than points. -/
+For `N ~ cn` the number of the cycles whose order belongs to a finite set `I` has in the limit a
+Poisson distribution. Its `r`-th binomial moment is a sum over the sets of `r` cycles. The sets of
+cycles without common edges give `λ^r / r!`, and the contribution of the other ones tends to `0`,
+because their cycles have together more edges than points. The cycles of order at most `A` are the
+case `I = {3, …, A}`. -/
 
 @[expose] public section
 
@@ -148,12 +149,57 @@ private theorem tendsto_symSum {ι : ℕ → Type*} [∀ n, DecidableEq (ι n)] 
         exact succ_mul_symSum_le (ha n) (S n) (r + 1)
   exact (key r).1
 
-/-! ### Cycles with common edges -/
+/-! ### The cycles of given orders -/
 
 variable {n N : ℕ}
 
-private theorem card_endpoints_biUnion_le {A r : ℕ} {T : Finset (Finset (Sym2 (Fin n)))}
-    (hT : T ∈ (cyclesUpTo n A).powersetCard r) : #(endpoints (T.biUnion id)) ≤ r * A := by
+/-- The cycles whose order belongs to `I`. -/
+noncomputable def cyclesOfOrders (n : ℕ) (I : Finset ℕ) : Finset (Finset (Sym2 (Fin n))) :=
+  I.biUnion (cycleSets n)
+
+/-- The number of the edges of a cycle is its order. -/
+theorem mem_cyclesOfOrders {I : Finset ℕ} {Z : Finset (Sym2 (Fin n))} :
+    Z ∈ cyclesOfOrders n I ↔ #Z ∈ I ∧ Z ∈ cycleSets n #Z := by
+  rw [cyclesOfOrders, mem_biUnion]
+  constructor
+  · rintro ⟨k, hk, hZ⟩
+    have := card_of_mem_cycleSets hZ
+    subst this
+    exact ⟨hk, hZ⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨_, h1, h2⟩
+
+open Classical in
+/-- The number of the cycles whose order belongs to `I`. -/
+theorem sum_cycleCount_eq_card_of_orders {I : Finset ℕ} (hI : ∀ k ∈ I, 3 ≤ k)
+    (G : SimpleGraph (Fin n)) :
+    ∑ k ∈ I, cycleCount k G = #((cyclesOfOrders n I).filter fun Z : Finset (Sym2 (Fin n)) =>
+      (Z : Set (Sym2 (Fin n))) ⊆ G.edgeSet) := by
+  rw [cyclesOfOrders, filter_biUnion, card_biUnion]
+  · exact sum_congr rfl fun k hk => cycleCount_eq_card (hI k hk) G
+  · intro k _ k' _ hkk
+    rw [Function.onFun, disjoint_left]
+    intro Z hZ hZ'
+    exact hkk ((card_of_mem_cycleSets (mem_filter.1 hZ).1).symm.trans
+      (card_of_mem_cycleSets (mem_filter.1 hZ').1))
+
+/-- The mean number of the cycles whose order belongs to `I`. -/
+theorem mean_sum_cycleCount_of_orders (n N : ℕ) {I : Finset ℕ} (hI : ∀ k ∈ I, 3 ≤ k) :
+    mean n N (fun G => ((∑ k ∈ I, cycleCount k G : ℕ) : ℝ)) =
+      ∑ Z ∈ cyclesOfOrders n I, edgeProb n N #Z := by
+  classical
+  simp only [sum_cycleCount_eq_card_of_orders hI]
+  rw [mean_card]
+  exact sum_congr rfl fun Z hZ =>
+    prob_subset_eq_edgeProb (subset_pairs_of_mem_cycleSets (mem_cyclesOfOrders.1 hZ).2)
+
+/-! ### Cycles with common edges -/
+
+variable {I : Finset ℕ} {A : ℕ}
+
+private theorem card_endpoints_biUnion_le (hA : ∀ k ∈ I, k ≤ A) {r : ℕ}
+    {T : Finset (Finset (Sym2 (Fin n)))} (hT : T ∈ (cyclesOfOrders n I).powersetCard r) :
+    #(endpoints (T.biUnion id)) ≤ r * A := by
   obtain ⟨hTC, hTr⟩ := mem_powersetCard.1 hT
   have h1 : endpoints (T.biUnion id) ⊆ T.biUnion endpoints := by
     intro v hv
@@ -163,14 +209,15 @@ private theorem card_endpoints_biUnion_le {A r : ℕ} {T : Finset (Finset (Sym2 
   refine (card_le_card h1).trans ?_
   rw [← hTr]
   refine card_biUnion_le_card_mul _ _ _ fun Z hZ => ?_
-  obtain ⟨-, h2, h3⟩ := mem_cyclesUpTo.1 (hTC hZ)
-  rwa [card_endpoints_of_mem_cycleSets h3]
+  obtain ⟨h2, h3⟩ := mem_cyclesOfOrders.1 (hTC hZ)
+  rw [card_endpoints_of_mem_cycleSets h3]
+  exact hA _ h2
 
 open Classical in
-/-- The contribution of the sets of `r` cycles of order at most `A`, two of which have a common
-edge, to the `r`-th binomial moment. -/
-private theorem sum_overlapping_le (h : N ≤ n.choose 2) (A r : ℕ) :
-    ∑ T ∈ (cyclesUpTo n A).powersetCard r with
+/-- The contribution of the sets of `r` cycles with orders in `I`, two of which have a common edge,
+to the `r`-th binomial moment. The orders in `I` are at most `A`. -/
+private theorem sum_overlapping_le (h : N ≤ n.choose 2) (hA : ∀ k ∈ I, k ≤ A) (r : ℕ) :
+    ∑ T ∈ (cyclesOfOrders n I).powersetCard r with
         ¬ ∀ Z ∈ T, ∀ Z' ∈ T, Z ≠ Z' → Disjoint Z Z', edgeProb n N #(T.biUnion id) ≤
       ∑ v ∈ range (r * A + 1), 2 ^ 2 ^ ((r * A + 1) * (r * A + 1)) * ((N : ℝ) / n.choose 2) *
         (n * ((N : ℝ) / n.choose 2)) ^ v := by
@@ -179,7 +226,7 @@ private theorem sum_overlapping_le (h : N ≤ n.choose 2) (A r : ℕ) :
   have hq1 : q ≤ 1 := div_choose_le_one h
   set R := r * A with hR
   set K : ℝ := 2 ^ 2 ^ ((R + 1) * (R + 1)) with hK
-  set F := {T ∈ (cyclesUpTo n A).powersetCard r |
+  set F := {T ∈ (cyclesOfOrders n I).powersetCard r |
     ¬ ∀ Z ∈ T, ∀ Z' ∈ T, Z ≠ Z' → Disjoint Z Z'} with hF
   have hle : ∀ T ∈ F, edgeProb n N #(T.biUnion id) ≤ q ^ (#(endpoints (T.biUnion id)) + 1) := by
     intro T hT
@@ -187,11 +234,11 @@ private theorem sum_overlapping_le (h : N ≤ n.choose 2) (A r : ℕ) :
     push Not at hd
     obtain ⟨Z, hZ, Z', hZ', hne, hd⟩ := hd
     refine (edgeProb_le h _).trans (pow_le_pow_of_le_one hq0 hq1 ?_)
-    exact card_endpoints_lt (fun Z hZ => ⟨_, (mem_cyclesUpTo.1
-      ((mem_powersetCard.1 hT).1 hZ)).2.2⟩) hZ hZ' hne hd
+    exact card_endpoints_lt (fun Z hZ => ⟨_, (mem_cyclesOfOrders.1
+      ((mem_powersetCard.1 hT).1 hZ)).2⟩) hZ hZ' hne hd
   have hmaps : ∀ T ∈ F, endpoints (T.biUnion id) ∈
       ({W | #W ≤ R} : Finset (Finset (Fin n))) := fun T hT =>
-    mem_filter.2 ⟨mem_univ _, card_endpoints_biUnion_le (mem_filter.1 hT).1⟩
+    mem_filter.2 ⟨mem_univ _, card_endpoints_biUnion_le hA (mem_filter.1 hT).1⟩
   -- the sets of cycles with given points
   have hfib : ∀ W ∈ ({W | #W ≤ R} : Finset (Finset (Fin n))),
       ∑ T ∈ F with endpoints (T.biUnion id) = W, edgeProb n N #(T.biUnion id) ≤
@@ -252,30 +299,39 @@ private theorem sum_overlapping_le (h : N ≤ n.choose 2) (A r : ℕ) :
 /-! ### The binomial moments -/
 
 open Classical in
-/-- The `r`-th binomial moment of the number of the cycles of order at most `A`, as a sum over the
-sets of `r` cycles. -/
-theorem mean_choose_short (n N A r : ℕ) :
-    mean n N (fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) =
-      ∑ T ∈ (cyclesUpTo n A).powersetCard r, edgeProb n N #(T.biUnion id) := by
-  simp only [sum_cycleCount_eq_card]
+/-- The `r`-th binomial moment of the number of the cycles whose order belongs to `I`, as a sum over
+the sets of `r` cycles. -/
+theorem mean_choose_of_orders (n N : ℕ) (hI : ∀ k ∈ I, 3 ≤ k) (r : ℕ) :
+    mean n N (fun G => ((∑ k ∈ I, cycleCount k G).choose r : ℝ)) =
+      ∑ T ∈ (cyclesOfOrders n I).powersetCard r, edgeProb n N #(T.biUnion id) := by
+  simp only [sum_cycleCount_eq_card_of_orders hI]
   rw [mean_choose_card]
   refine sum_congr rfl fun T hT => ?_
   have hTC := (mem_powersetCard.1 hT).1
-  rw [← prob_subset_eq_edgeProb (n := n) (N := N) (S := T.biUnion id)
-    (biUnion_subset.2 fun Z hZ => subset_pairs_of_mem_cycleSets (mem_cyclesUpTo.1 (hTC hZ)).2.2)]
+  rw [← prob_subset_eq_edgeProb (n := n) (N := N) (S := T.biUnion id) (biUnion_subset.2
+    fun Z hZ => subset_pairs_of_mem_cycleSets (mem_cyclesOfOrders.1 (hTC hZ)).2)]
   refine prob_congr fun G _ => ?_
   rw [coe_biUnion, Set.iUnion₂_subset_iff]
   rfl
 
 open Classical in
-private theorem mean_choose_short_le (h : N ≤ n.choose 2) (A r : ℕ) :
-    mean n N (fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) ≤
-      symSum (fun Z => edgeProb n N #Z) (cyclesUpTo n A) r +
+/-- The `r`-th binomial moment of the number of the cycles of order at most `A`, as a sum over the
+sets of `r` cycles. -/
+theorem mean_choose_short (n N A r : ℕ) :
+    mean n N (fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) =
+      ∑ T ∈ (cyclesUpTo n A).powersetCard r, edgeProb n N #(T.biUnion id) :=
+  mean_choose_of_orders n N (fun _ hk => (mem_Icc.1 hk).1) r
+
+open Classical in
+private theorem mean_choose_of_orders_le (h : N ≤ n.choose 2) (hI : ∀ k ∈ I, 3 ≤ k)
+    (hA : ∀ k ∈ I, k ≤ A) (r : ℕ) :
+    mean n N (fun G => ((∑ k ∈ I, cycleCount k G).choose r : ℝ)) ≤
+      symSum (fun Z => edgeProb n N #Z) (cyclesOfOrders n I) r +
       ∑ v ∈ range (r * A + 1), 2 ^ 2 ^ ((r * A + 1) * (r * A + 1)) * ((N : ℝ) / n.choose 2) *
         (n * ((N : ℝ) / n.choose 2)) ^ v := by
-  rw [mean_choose_short, ← sum_filter_add_sum_filter_not _
+  rw [mean_choose_of_orders n N hI, ← sum_filter_add_sum_filter_not _
     fun T : Finset (Finset (Sym2 (Fin n))) => ∀ Z ∈ T, ∀ Z' ∈ T, Z ≠ Z' → Disjoint Z Z']
-  refine add_le_add ?_ (sum_overlapping_le h A r)
+  refine add_le_add ?_ (sum_overlapping_le h hA r)
   refine (sum_le_sum fun T hT => ?_).trans (sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
     fun T _ _ => prod_nonneg fun Z _ => edgeProb_nonneg _ _ _)
   have hc : #(T.biUnion id) = ∑ Z ∈ T, #Z :=
@@ -284,18 +340,19 @@ private theorem mean_choose_short_le (h : N ≤ n.choose 2) (A r : ℕ) :
   exact edgeProb_sum_le h T _
 
 open Classical in
-private theorem le_mean_choose_short (h : N ≤ n.choose 2) {A r : ℕ} (hN : r * A < N) :
+private theorem le_mean_choose_of_orders (h : N ≤ n.choose 2) (hI : ∀ k ∈ I, 3 ≤ k)
+    (hA : ∀ k ∈ I, k ≤ A) {r : ℕ} (hN : r * A < N) :
     (1 - ((r * A : ℕ) : ℝ) / N) ^ (r * A) *
-        symSum (fun Z => edgeProb n N #Z) (cyclesUpTo n A) r ≤
-      mean n N (fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) := by
-  rw [mean_choose_short, symSum, mul_sum]
+        symSum (fun Z => edgeProb n N #Z) (cyclesOfOrders n I) r ≤
+      mean n N (fun G => ((∑ k ∈ I, cycleCount k G).choose r : ℝ)) := by
+  rw [mean_choose_of_orders n N hI, symSum, mul_sum]
   refine sum_le_sum fun T hT => ?_
   obtain ⟨hTC, hTr⟩ := mem_powersetCard.1 hT
   set t := ∑ Z ∈ T, #Z with ht
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have htR : t ≤ r * A := by
     rw [ht, ← hTr, ← smul_eq_mul]
-    exact sum_le_card_nsmul _ _ _ fun Z hZ => (mem_cyclesUpTo.1 (hTC hZ)).2.1
+    exact sum_le_card_nsmul _ _ _ fun Z hZ => hA _ (mem_cyclesOfOrders.1 (hTC hZ)).1
   have hbase0 : 0 ≤ 1 - ((r * A : ℕ) : ℝ) / N := by
     rw [sub_nonneg, div_le_one hN0]; exact_mod_cast hN.le
   have hbase1 : 1 - ((r * A : ℕ) : ℝ) / N ≤ 1 := by
@@ -375,13 +432,13 @@ private theorem tendsto_div_choose_two (hN : Tendsto (fun n => (N n : ℝ) / n) 
   have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   field_simp
 
-/-- The limit of the mean number of the cycles of order at most `A`, by (3.8). -/
-theorem tendsto_mean_short (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c))
-    (A : ℕ) :
-    Tendsto (fun n => mean n (N n) fun G => ((∑ k ∈ Icc 3 A, cycleCount k G : ℕ) : ℝ)) atTop
-      (𝓝 (∑ k ∈ Icc 3 A, (2 * c) ^ k / (2 * k))) := by
-  have h1 : ∀ n, mean n (N n) (fun G => ((∑ k ∈ Icc 3 A, cycleCount k G : ℕ) : ℝ)) =
-      ∑ k ∈ Icc 3 A, mean n (N n) fun G => (cycleCount k G : ℝ) := fun n => by
+/-- The limit of the mean number of the cycles whose order belongs to `I`, by (3.8). -/
+theorem tendsto_mean_of_orders (hc : 0 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (hI : ∀ k ∈ I, 3 ≤ k) :
+    Tendsto (fun n => mean n (N n) fun G => ((∑ k ∈ I, cycleCount k G : ℕ) : ℝ)) atTop
+      (𝓝 (∑ k ∈ I, (2 * c) ^ k / (2 * k))) := by
+  have h1 : ∀ n, mean n (N n) (fun G => ((∑ k ∈ I, cycleCount k G : ℕ) : ℝ)) =
+      ∑ k ∈ I, mean n (N n) fun G => (cycleCount k G : ℝ) := fun n => by
     push_cast
     exact mean_sum _ _
   simp only [h1]
@@ -390,27 +447,35 @@ theorem tendsto_mean_short (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n)
     refine isBigO_of_div_tendsto_nhds ?_ c hN
     filter_upwards [eventually_gt_atTop 0] with n hn h0
     exact absurd h0 (by exact_mod_cast hn.ne')
-  have h2 := equation3_8 (mem_Icc.1 hk).1 (admissible_of_tendsto hN)
+  have h2 := equation3_8 (hI k hk) (admissible_of_tendsto hN)
     (tendsto_atTop_of_tendsto hc hN) hO
   refine h2.symm.tendsto_nhds ?_
   refine Tendsto.div_const (Tendsto.pow ?_ k) _
   have := hN.const_mul 2
   simpa only [mul_div_assoc] using this
 
-/-- **(5.7)** (`eq:5.7:moments`). For `N ~ cn` the `r`-th binomial moment of the number of the
-cycles of order at most `A` tends to `λ^r / r!`, with `λ = ∑_{3 ≤ k ≤ A} (2c)^k / 2k`. -/
-theorem tendsto_mean_choose_short (hc : 0 < c)
-    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (A r : ℕ) :
-    Tendsto (fun n => mean n (N n) fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) atTop
-      (𝓝 ((∑ k ∈ Icc 3 A, (2 * c) ^ k / (2 * k)) ^ r / r.factorial)) := by
+/-- The limit of the mean number of the cycles of order at most `A`, by (3.8). -/
+theorem tendsto_mean_short (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c))
+    (A : ℕ) :
+    Tendsto (fun n => mean n (N n) fun G => ((∑ k ∈ Icc 3 A, cycleCount k G : ℕ) : ℝ)) atTop
+      (𝓝 (∑ k ∈ Icc 3 A, (2 * c) ^ k / (2 * k))) :=
+  tendsto_mean_of_orders hc hN fun _ hk => (mem_Icc.1 hk).1
+
+/-- For `N ~ cn` the `r`-th binomial moment of the number of the cycles whose order belongs to a
+finite set `I` tends to `λ^r / r!`, with `λ = ∑_{k ∈ I} (2c)^k / 2k`. -/
+theorem tendsto_mean_choose_of_orders (hc : 0 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (hI : ∀ k ∈ I, 3 ≤ k) (r : ℕ) :
+    Tendsto (fun n => mean n (N n) fun G => ((∑ k ∈ I, cycleCount k G).choose r : ℝ)) atTop
+      (𝓝 ((∑ k ∈ I, (2 * c) ^ k / (2 * k)) ^ r / r.factorial)) := by
   classical
+  obtain ⟨A, hA⟩ : ∃ A, ∀ k ∈ I, k ≤ A := ⟨I.sup id, fun _ hk => le_sup (f := id) hk⟩
   have hadm := admissible_of_tendsto hN
   have hq := tendsto_div_choose_two hN
   have hnq := tendsto_mul_div_choose_two hN
-  have h1 := tendsto_mean_short hc hN A
-  simp only [mean_sum_cycleCount] at h1
+  have h1 := tendsto_mean_of_orders hc hN hI
+  simp only [mean_sum_cycleCount_of_orders _ _ hI] at h1
   -- the squares of the probabilities
-  have h2 : Tendsto (fun n => ∑ Z ∈ cyclesUpTo n A, edgeProb n (N n) #Z ^ 2) atTop (𝓝 0) := by
+  have h2 : Tendsto (fun n => ∑ Z ∈ cyclesOfOrders n I, edgeProb n (N n) #Z ^ 2) atTop (𝓝 0) := by
     have h3 := hq.mul h1
     rw [zero_mul] at h3
     refine squeeze_zero' (Eventually.of_forall fun n => sum_nonneg fun _ _ => sq_nonneg _) ?_ h3
@@ -419,11 +484,11 @@ theorem tendsto_mean_choose_short (hc : 0 < c)
     refine sum_le_sum fun Z hZ => ?_
     rw [sq]
     refine mul_le_mul_of_nonneg_right ?_ (edgeProb_nonneg _ _ _)
-    have h4 : 1 ≤ #Z := by have := (mem_cyclesUpTo.1 hZ).1; omega
+    have h4 : 1 ≤ #Z := by have := hI _ (mem_cyclesOfOrders.1 hZ).1; omega
     have := edgeProb_anti hn h4
     exact this.trans (by simpa using edgeProb_le hn 1)
   have h3 := tendsto_symSum (a := fun n (Z : Finset (Sym2 (Fin n))) => edgeProb n (N n) #Z)
-    (fun n Z => edgeProb_nonneg _ _ _) (S := fun n => cyclesUpTo n A) h1 h2 r
+    (fun n Z => edgeProb_nonneg _ _ _) (S := fun n => cyclesOfOrders n I) h1 h2 r
   -- the cycles with common edges
   have h4 : Tendsto (fun n : ℕ => ∑ v ∈ range (r * A + 1),
       2 ^ 2 ^ ((r * A + 1) * (r * A + 1)) * ((N n : ℝ) / n.choose 2) *
@@ -443,9 +508,17 @@ theorem tendsto_mean_choose_short (hc : 0 < c)
   rw [add_zero] at hup
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hup ?_ ?_
   · filter_upwards [hadm, (tendsto_atTop_of_tendsto hc hN).eventually_gt_atTop (r * A)] with n h h'
-    exact le_mean_choose_short h h'
+    exact le_mean_choose_of_orders h hI hA h'
   · filter_upwards [hadm] with n h
-    exact mean_choose_short_le h A r
+    exact mean_choose_of_orders_le h hI hA r
+
+/-- **(5.7)** (`eq:5.7:moments`). For `N ~ cn` the `r`-th binomial moment of the number of the
+cycles of order at most `A` tends to `λ^r / r!`, with `λ = ∑_{3 ≤ k ≤ A} (2c)^k / 2k`. -/
+theorem tendsto_mean_choose_short (hc : 0 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) (A r : ℕ) :
+    Tendsto (fun n => mean n (N n) fun G => ((∑ k ∈ Icc 3 A, cycleCount k G).choose r : ℝ)) atTop
+      (𝓝 ((∑ k ∈ Icc 3 A, (2 * c) ^ k / (2 * k)) ^ r / r.factorial)) :=
+  tendsto_mean_choose_of_orders hc hN (fun _ hk => (mem_Icc.1 hk).1) r
 
 end limit
 

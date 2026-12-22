@@ -2,16 +2,20 @@ module
 
 public import Erdos1960.Section3.Moments
 public import Erdos1960.Section3.Regular
-public import Erdos1960.Section5.ShortCycles
+public import Erdos1960.Section5.CycleMoments
 public import Erdos1960.Section8.DiagonalCount
 public import Mathlib.Analysis.PSeries
 
 /-! # Section 10: cycles of odd order at `N ~ n/2`
 
 The mean number of the cycles of the orders `3, 5, …, 2m + 1` tends to `∑ 1/2k`, over these orders
-`k`, when `N ~ n/2`. The two cycles of a pair have in general no common point, so that the variance
-of the number of these cycles is not larger, in the limit, than its mean value. As the sum tends to
-infinity with `m`, there is a cycle of odd order with probability tending to `1`. -/
+`k`, when `N ~ n/2`. By the sieve of Theorem 5b the probability that there is no such cycle tends to
+`exp(-∑ 1/2k)`. As the sum tends to infinity with `m`, there is a cycle of odd order with
+probability tending to `1`.
+
+The first two moments also suffice: the two cycles of a pair have in general no common point, so
+that the variance of the number of these cycles is not larger, in the limit, than its mean value,
+and the inequality of Chebyshev applies. -/
 
 @[expose] public section
 
@@ -20,6 +24,57 @@ namespace Erdos1960.Remarks
 open Filter Topology Asymptotics Finset Diagonal
 
 variable {n N m : ℕ}
+
+/-- The sum of `1/2k` over the odd numbers `k` diverges. -/
+theorem tendsto_sum_odd :
+    Tendsto (fun m : ℕ => ∑ i ∈ range m, 1 / (2 * ((2 * i + 3 : ℕ) : ℝ))) atTop atTop := by
+  have h1 := Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop
+    (by norm_num : (0 : ℝ) < 1 / 6)
+  refine tendsto_atTop_mono (fun m => ?_) h1
+  rw [mul_sum]
+  refine sum_le_sum fun i _ => ?_
+  rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
+  push_cast
+  have : (0 : ℝ) ≤ i := i.cast_nonneg
+  linarith
+
+/-! ### The sieve -/
+
+/-- For `N(n) ~ n/2` the probability that there is no cycle of the orders `3, 5, …, 2m + 1` tends to
+`e^{-λ}`, where `λ` is the sum of `1/2k` over these orders `k`. By Lemma 1, as in (5.7): the
+binomial moments of the number of these cycles tend to those of a Poisson distribution. -/
+theorem tendsto_prob_no_cycle_of_odd_orders {N : ℕ → ℕ} (m : ℕ)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
+    Tendsto (fun n => prob n (N n) fun G => ∑ i ∈ range m, cycleCount (2 * i + 3) G = 0) atTop
+      (𝓝 (Real.exp (-∑ i ∈ range m, 1 / (2 * ((2 * i + 3 : ℕ) : ℝ))))) := by
+  have hinj : Set.InjOn (fun i : ℕ => 2 * i + 3) (range m) := fun i _ j _ h => by
+    have : 2 * i + 3 = 2 * j + 3 := h
+    omega
+  have hI : ∀ k ∈ (range m).image fun i => 2 * i + 3, 3 ≤ k := fun k hk => by
+    obtain ⟨i, -, rfl⟩ := mem_image.1 hk
+    omega
+  have h := tendsto_prob_poisson (admissible_of_tendsto_div hN)
+    (fun n G => ∑ k ∈ (range m).image fun i => 2 * i + 3, cycleCount k G)
+    (fun r _ => ShortCycles.tendsto_mean_choose_of_orders (by norm_num) hN hI r) 0
+  simpa [sum_image hinj] using h
+
+/-- For `N(n) ~ n/2` there is no cycle of odd order with probability tending to `0`. By the sieve
+the probability that there is no cycle of the orders `3, 5, …, 2m + 1` has a limit, which tends to
+`0` as `m` tends to infinity. -/
+theorem tendsto_prob_no_odd_cycle {N : ℕ → ℕ}
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
+    Tendsto (fun n => prob n (N n) fun G => ¬ ∃ k, 3 ≤ k ∧ Odd k ∧ 0 < cycleCount k G) atTop
+      (𝓝 0) := by
+  refine tendsto_order.2 ⟨fun a ha => Eventually.of_forall fun n => ha.trans_le (prob_nonneg _),
+    fun ε hε => ?_⟩
+  obtain ⟨m, hm⟩ := ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
+    tendsto_sum_odd).eventually_lt_const hε).exists
+  filter_upwards [(tendsto_prob_no_cycle_of_odd_orders m hN).eventually_lt_const hm] with n hn
+  refine (prob_mono fun G _ hG => sum_eq_zero fun i _ => ?_).trans_lt hn
+  by_contra h0
+  exact hG ⟨2 * i + 3, by omega, ⟨i + 1, by ring⟩, Nat.pos_of_ne_zero h0⟩
+
+/-! ### The first two moments -/
 
 /-- The cycles of the orders `3, 5, …, 2m + 1` in the complete graph. -/
 def oddCycles (m n : ℕ) : Set (⊤ : SimpleGraph (Fin n)).Subgraph :=
@@ -135,8 +190,6 @@ theorem mean_descFactorial_oddCount_le (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ 
     by_contra hdis
     exact hno ⟨i, j, fun h => hij (h5 h), hdis⟩
 
-/-! ### The limits for `N ~ n/2` -/
-
 /-- For `N(n) ~ n/2` the mean number of the cycles of the orders `3, 5, …, 2m + 1` tends to the sum
 of `1/2k` over these orders `k`. -/
 theorem tendsto_mean_oddCount {N : ℕ → ℕ} (m : ℕ)
@@ -232,21 +285,10 @@ theorem exists_prob_oddCount_le {N : ℕ → ℕ} {m : ℕ} (hm : 0 < m)
     change _ ≤ C * √((N n : ℝ) / n.choose 2) * _ + _
     linarith
 
-/-- The sum of `1/2k` over the odd numbers `k` diverges. -/
-theorem tendsto_sum_odd :
-    Tendsto (fun m : ℕ => ∑ i ∈ range m, 1 / (2 * ((2 * i + 3 : ℕ) : ℝ))) atTop atTop := by
-  have h1 := Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop
-    (by norm_num : (0 : ℝ) < 1 / 6)
-  refine tendsto_atTop_mono (fun m => ?_) h1
-  rw [mul_sum]
-  refine sum_le_sum fun i _ => ?_
-  rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
-  push_cast
-  have : (0 : ℝ) ≤ i := i.cast_nonneg
-  linarith
-
-/-- For `N(n) ~ n/2` there is no cycle of odd order with probability tending to `0`. -/
-theorem tendsto_prob_no_odd_cycle {N : ℕ → ℕ}
+/-- For `N(n) ~ n/2` there is no cycle of odd order with probability tending to `0`, by the
+inequality of Chebyshev for the number of the cycles of the orders `3, 5, …, 2m + 1`, from the first
+two moments of this number. -/
+theorem tendsto_prob_no_odd_cycle_of_chebyshev {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
     Tendsto (fun n => prob n (N n) fun G => ¬ ∃ k, 3 ≤ k ∧ Odd k ∧ 0 < cycleCount k G) atTop
       (𝓝 0) := by

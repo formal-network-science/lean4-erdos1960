@@ -309,9 +309,9 @@ of odd order.
 
 The paper only says that this can be proved in the same way as Theorem 5b. As in that proof, the
 number of the cycles of bounded order is considered, here of the orders `3, 5, …, 2m + 1`. Its mean
-value tends to the sum of `1/2k` over these orders `k`, which is arbitrarily large with `m`. The
-sieve is not necessary: the inequality of Chebyshev, with the second factorial moment, bounds the
-probability that there is no such cycle. -/
+value tends to the sum of `1/2k` over these orders `k`, and by the sieve, with Lemma 1, the
+probability that there is no such cycle tends to `e^{-λ}`, where `λ` is this sum. As `λ` is
+arbitrarily large with `m`, the limit is arbitrarily small. -/
 theorem tendsto_prob_odd_cycle (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 (1 / 2))) :
     Tendsto (fun n => prob n (N n) fun G => ∃ k, 3 ≤ k ∧ Odd k ∧ 0 < cycleCount k G) atTop
       (𝓝 1) := by
