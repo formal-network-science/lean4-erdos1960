@@ -782,8 +782,7 @@ private theorem prob_cycle_small_component_le (hn : 0 < n)
 
 end cycle
 
-/-- `(2N/(n - 1))^k` is at most `e^{B k n^{-1/3}}` for `N ≤ n/2 + a n^{2/3}`, with
-`B = 2 + 4 |a|`. -/
+/-- `2N/(n - 1)` is at most `e^{B n^{-1/3}}` for `N ≤ n/2 + a n^{2/3}`, with `B = 2 + 4 |a|`. -/
 theorem mul_div_choose_two_le_exp {a : ℝ} {n N : ℕ} (hn : 2 ≤ n)
     (hN : (N : ℝ) ≤ n / 2 + a * (n : ℝ) ^ (2 / 3 : ℝ)) :
     n * ((N : ℝ) / n.choose 2) ≤ Real.exp ((2 + 4 * |a|) / (n : ℝ) ^ (1 / 3 : ℝ)) := by

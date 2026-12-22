@@ -258,7 +258,8 @@ theorem tendsto_prob_chromaticNumber_two (h1 : ∀ᶠ n in atTop, 1 ≤ N n)
 
 /-- **Section 10** (`s10:chrom:unicyclic`). The chromatic number of a connected graph having an
 equal number of points and edges is `2` or `3` according to whether the only cycle contained in it
-is of even or odd order. -/
+is of even or odd order. The paper does not say "connected", which is needed: the complete graph of
+order `4` with two isolated points has `6` points, `6` edges and the chromatic number `4`. -/
 theorem chromaticNumber_unicyclic {k j : ℕ} {G : SimpleGraph (Fin k)} (hG : G.Connected)
     (he : G.edgeSet.ncard = k) (hj : 3 ≤ j) (hc : (SimpleGraph.cycleGraph j).IsContained G) :
     G.chromaticNumber = if Even j then 2 else 3 := by
@@ -307,8 +308,9 @@ theorem tendsto_prob_chromaticNumber_le_three (hc : 0 < c) (hc' : c < 1 / 2)
 /-- **Section 10** (`s10:chrom:odd`). `Γ_{n,N(n)}` contains for `N(n) ~ n/2` almost surely a cycle
 of odd order.
 
-The paper only says that this can be proved in the same way as Theorem 5b. As in that proof, the
-number of the cycles of bounded order is considered, here of the orders `3, 5, …, 2m + 1`. Its mean
+The paper only says that this can be proved in the same way as Theorem 5b, whose proof applies the
+sieve to the cycles. As in the proof of (5.7) here, it is applied to the cycles of bounded order, of
+the orders `3, 5, …, 2m + 1`. Its mean
 value tends to the sum of `1/2k` over these orders `k`, and by the sieve, with Lemma 1, the
 probability that there is no such cycle tends to `e^{-λ}`, where `λ` is this sum. As `λ` is
 arbitrarily large with `m`, the limit is arbitrarily small. -/
@@ -445,7 +447,9 @@ of order `4` is `n/2`: if `N(n) ~ cn`, the probability of its presence tends to 
 and to `1` for `c > 1/2`.
 
 Departure from the paper: the paper derives the threshold from Theorem 8a, whose limit distribution
-is false (`theorem8a_not_poisson`). For `c < 1/2` it is derived here from Theorem 5e: a component
+is false (`theorem8a_not_poisson`). That no cycle has a diagonal (`theorem8a`) does not suffice
+either: a topological complete graph of order `4` whose six paths have more than one edge contains
+no cycle with a diagonal. For `c < 1/2` the assertion is derived here from Theorem 5e: a component
 with at most one cycle contains no topological complete graph of order `4`. For `c > 1/2` it follows
 from the cycles with two diagonals that cross each other: with these diagonals the cycle is a
 topological complete graph of order `4`. -/

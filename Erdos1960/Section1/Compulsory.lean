@@ -138,7 +138,8 @@ theorem compulsory_cycle {n : ℕ} (hn : 1 ≤ n) :
   · exact not_not.2 (SimpleGraph.isAcyclic_pathGraph _)
 
 /-- **Section 1** (`s1:turan`), Turán's theorem [11]. The largest number of edges of a graph with
-`n` points without a complete subgraph of order `k`. -/
+`n` points without a complete subgraph of order `k`. The paper gives this number as the compulsory
+threshold, which is one more (`compulsory_complete`). -/
 theorem extremalNumber_complete {k n : ℕ} (hk : 2 ≤ k) :
     (SimpleGraph.extremalNumber n (⊤ : SimpleGraph (Fin k)) : ℝ) =
       (k - 2 : ℝ) / (2 * (k - 1)) * (n ^ 2 - (n % (k - 1) : ℕ) ^ 2) + (n % (k - 1)).choose 2 := by
@@ -185,7 +186,8 @@ theorem compulsory_isContained {W : Type*} {H : SimpleGraph W} (hH : H ≠ ⊥) 
     rw [← h1, ← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
 
 /-- **Section 1** (`s1:turan:compulsory`). The compulsory threshold of a complete subgraph of order
-`k` is one more than Turán's number. -/
+`k` is one more than Turán's number. The paper prints Turán's number itself; but for `k = 3` and
+`n = 4`, for instance, it is `4`, and a cycle of order `4` contains no triangle. -/
 theorem compulsory_complete {k n : ℕ} (hk : 2 ≤ k) :
     compulsory (fun _ G => (⊤ : SimpleGraph (Fin k)).IsContained G) n =
       SimpleGraph.extremalNumber n (⊤ : SimpleGraph (Fin k)) + 1 := by
@@ -387,8 +389,9 @@ theorem Section1.mean_sq_le_mean_sq_mul_prob {n N : ℕ} (X : SimpleGraph (Fin n
     exact Finset.sum_congr rfl fun G _ => by split_ifs <;> simp
 
 /-- **Section 1** (`s1:greater:cycle`). For the presence of at least one cycle, which is not a class
-of Theorem 1, the two thresholds have the same order of magnitude: the compulsory threshold is `n`,
-and a random graph with `N ~ c n` edges, for every `c > 0`, contains a cycle with a probability that
+of Theorem 1, the two thresholds have the same order of magnitude, while the paper asserts that the
+compulsory thresholds are of greater order in all its examples: the compulsory threshold is `n`, and
+a random graph with `N ~ c n` edges, for every `c > 0`, contains a cycle with a probability that
 does not tend to `0`. The number of the triangles has a mean and a second moment that remain between
 positive bounds, by (1.2) and (1.3). -/
 theorem compulsory_cycle_same_order {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}

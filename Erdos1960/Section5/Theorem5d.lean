@@ -285,7 +285,8 @@ theorem mean_unicyclicPoints_isEquivalent
 /-- **Theorem 5d** (`thm:5d:critical`), (5.10). For `N = n/2 + o(n^{2/3})` the mean number of those
 points which belong to components containing exactly one cycle is asymptotically
 `(6^{1/3} Γ(1/3) / 12) n^{2/3}`. The paper prints `Γ(1/3) / 12`, without the factor `6^{1/3}`, and
-assumes only `N ~ n/2`. -/
+assumes only `N ~ n/2`, which is not enough: the mean number is of smaller order when `n/2 - N` is
+of greater order than `n^{2/3}`. -/
 theorem theorem5d_critical
     (hN : (fun n => (N n : ℝ) - n / 2) =o[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) :
     (fun n => mean n (N n) fun G => (unicyclicPoints G : ℝ)) ~[atTop] fun n : ℕ =>
@@ -293,7 +294,7 @@ theorem theorem5d_critical
   (mean_unicyclicPoints_isEquivalent hN).trans sum_exp_cube_isEquivalent
 
 /-- **Section 5** (`s5:remark`). The series in (5.9) is asymptotically `1 / (2 (1 - 2c)²)` when `c`
-tends to `1/2`. -/
+tends to `1/2`. The paper prints `1 / (4 (1 - 2c)²)`. -/
 theorem unicyclicSeries_isEquivalent :
     unicyclicSeries ~[𝓝[≠] (1 / 2)] fun c => 1 / (2 * (1 - 2 * c) ^ 2) := by
   set b : ℕ → ℝ := fun k => Real.exp (-((k + 3 : ℕ) : ℝ)) *

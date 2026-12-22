@@ -1,5 +1,6 @@
 module
 
+public import Erdos1960.Basic.FallingFactorial
 public import Erdos1960.Section1.Corollaries
 public import Erdos1960.Section1.Subtrees
 
@@ -182,33 +183,44 @@ theorem prob_hasAdjacentEdges {n N : ℕ} (h : N ≤ n.choose 2) :
   linarith
 
 /-- The inequality that gives the order of magnitude: the quotient in `s1:adjacent` is at least
-`1 - 4N²/n`, because `n (n - 1) ⋯ (n - 2N + 1) ≥ (n - 2N)^{2N} ≥ n^{2N} (1 - 4N²/n)`. -/
-theorem prob_hasAdjacentEdges_le_four {n N : ℕ} (hn : 0 < n) (h : N ≤ n.choose 2) :
-    prob n N HasAdjacentEdges ≤ 4 * ((N : ℝ) ^ 2 / n) := by
+`1 - 10N²/n`. The falling factorial `n (n - 1) ⋯ (n - 2N + 1)` is `n^{2N}` times
+`exp(-(2N)²/2n + O(N/n + N³/n²))`, by (7) with an explicit remainder. -/
+theorem prob_hasAdjacentEdges_le_ten {n N : ℕ} (hn : 0 < n) (h : N ≤ n.choose 2) :
+    prob n N HasAdjacentEdges ≤ 10 * ((N : ℝ) ^ 2 / n) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  rcases le_or_gt n (2 * N) with hN | hN
+  rcases lt_or_ge (n : ℝ) (4 * N) with hN | hN
   · refine (prob_le_one _).trans ?_
-    have h1 : (n : ℝ) ≤ 2 * N := by exact_mod_cast hN
-    have h2 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
+    have h2 : (1 : ℝ) ≤ N := by
+      have : N ≠ 0 := fun h => by simp [h] at hN; linarith
+      exact_mod_cast Nat.one_le_iff_ne_zero.2 this
     rw [← mul_div_assoc, le_div_iff₀ hn']
     nlinarith
   have hM : (0 : ℝ) < (n.choose 2).choose N := by exact_mod_cast Nat.choose_pos h
-  have hN' : (2 * N : ℝ) < n := by exact_mod_cast hN
-  -- the numerator
-  have h1 : (n : ℝ) ^ (2 * N) * (1 - 4 * ((N : ℝ) ^ 2 / n)) ≤ n.descFactorial (2 * N) := by
-    have h2 : ((n : ℝ) - 2 * N) ^ (2 * N) ≤ n.descFactorial (2 * N) := by
-      have h3 := (Nat.pow_le_pow_left (by omega : n - 2 * N ≤ n + 1 - 2 * N) (2 * N)).trans
-        (Nat.pow_sub_le_descFactorial n (2 * N))
-      have h4 : (((n - 2 * N : ℕ) : ℝ)) ^ (2 * N) ≤ n.descFactorial (2 * N) := by exact_mod_cast h3
-      rwa [Nat.cast_sub hN.le, Nat.cast_mul, Nat.cast_ofNat] at h4
-    refine le_trans ?_ h2
-    have h3 : (2 * N : ℝ) / n ≤ 1 := (div_le_one hn').2 hN'.le
-    have h4 := one_add_mul_le_pow (a := -((2 * N : ℝ) / n)) (by linarith) (2 * N)
-    calc (n : ℝ) ^ (2 * N) * (1 - 4 * ((N : ℝ) ^ 2 / n))
-        = (n : ℝ) ^ (2 * N) * (1 + ((2 * N : ℕ) : ℝ) * -((2 * N : ℝ) / n)) := by
-          push_cast; ring
-      _ ≤ (n : ℝ) ^ (2 * N) * (1 + -((2 * N : ℝ) / n)) ^ (2 * N) := by gcongr
-      _ = _ := by rw [← mul_pow]; congr 1; field_simp; ring
+  have hN' : 2 * N ≤ n := by
+    have : (2 * N : ℝ) ≤ n := by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
+    exact_mod_cast this
+  -- the numerator, by (7)
+  have h1 : (n : ℝ) ^ (2 * N) * (1 - 10 * ((N : ℝ) ^ 2 / n)) ≤ n.descFactorial (2 * N) := by
+    have h2 := (abs_le.1 (Real.abs_logFalling_add_le hn' (b := 2 * N)
+      (by push_cast; linarith))).1
+    have h3 : ((2 * N : ℕ) : ℝ) / n ≤ 2 * ((N : ℝ) ^ 2 / n) := by
+      rw [← mul_div_assoc]
+      refine div_le_div_of_nonneg_right ?_ hn'.le
+      have : N ≤ N ^ 2 := Nat.le_self_pow two_ne_zero N
+      push_cast
+      have : (N : ℝ) ≤ (N : ℝ) ^ 2 := by exact_mod_cast this
+      linarith
+    have h4 : ((2 * N : ℕ) : ℝ) ^ 3 / (n : ℝ) ^ 2 ≤ 2 * ((N : ℝ) ^ 2 / n) := by
+      rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) hn']
+      push_cast
+      have := mul_le_mul_of_nonneg_left hN (by positivity : (0 : ℝ) ≤ 2 * (N : ℝ) ^ 2 * n)
+      nlinarith
+    have h5 : ((2 * N : ℕ) : ℝ) ^ 2 / (2 * n) = 2 * ((N : ℝ) ^ 2 / n) := by
+      push_cast; field_simp
+    rw [Real.cast_descFactorial_eq_exp hN']
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    have h6 : 0 ≤ (N : ℝ) ^ 2 / n := by positivity
+    linarith [Real.add_one_le_exp (Real.logFalling n (2 * N))]
   -- the denominator
   have h2 : (2 : ℝ) ^ N * N.factorial * (n.choose 2).choose N ≤ (n : ℝ) ^ (2 * N) := by
     have h3 : ((N.factorial * (n.choose 2).choose N : ℕ) : ℝ) ≤ (n.choose 2 : ℝ) ^ N := by
@@ -226,20 +238,18 @@ theorem prob_hasAdjacentEdges_le_four {n N : ℕ} (hn : 0 < n) (h : N ≤ n.choo
   have h5 : (n.choose (2 * N) : ℝ) * (2 * N).factorial = n.descFactorial (2 * N) := by
     rw [Nat.descFactorial_eq_factorial_mul_choose]; push_cast; ring
   rw [h5, le_div_iff₀ (by positivity)]
-  rcases le_or_gt (1 - 4 * ((N : ℝ) ^ 2 / n)) 0 with h6 | h6
+  rcases le_or_gt (1 - 10 * ((N : ℝ) ^ 2 / n)) 0 with h6 | h6
   · exact (mul_nonpos_of_nonpos_of_nonneg h6 (by positivity)).trans (by positivity)
-  · calc _ ≤ (1 - 4 * ((N : ℝ) ^ 2 / n)) * (n : ℝ) ^ (2 * N) := by gcongr
+  · calc _ ≤ (1 - 10 * ((N : ℝ) ^ 2 / n)) * (n : ℝ) ^ (2 * N) := by gcongr
       _ ≤ _ := by rw [mul_comm]; exact h1
 
 /-- **Section 1** (`s1:adjacent:O`). The probability that at least two edges have a point in common
-is `O(N² / n)`.
-
-Departure from the paper: the paper refers to (7), whose error is a factor `1 + o(1)`, which gives
-`O(N² / n)` only when `N` is at least of the order of magnitude `√n`. Here the falling factorial
-`n (n - 1) ⋯ (n - 2N + 1)` of the exact formula is bounded from below. -/
+is `O(N² / n)`. It follows, as in the paper, by (7) from the exact formula; (7) is used with an
+explicit remainder, because its factor `1 + o(1)` gives `O(N² / n)` only when `N` is at least of the
+order of magnitude `√n`. -/
 theorem prob_hasAdjacentEdges_le : ∃ C : ℝ, ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 →
     prob n N HasAdjacentEdges ≤ C * ((N : ℝ) ^ 2 / n) :=
-  ⟨4, fun _ _ hn h => prob_hasAdjacentEdges_le_four hn h⟩
+  ⟨10, fun _ _ hn h => prob_hasAdjacentEdges_le_ten hn h⟩
 
 /-- **Section 1** (`s1:adjacent:o`). If `N = o(√n)` then, with a probability that tends to `1`, no
 two edges have a point in common. -/

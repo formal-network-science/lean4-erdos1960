@@ -236,7 +236,8 @@ private theorem choose_pred_isEquivalent (r : ℕ) :
 
 /-- **Section 10** (`thm:10:asymptotic`), the asymptotic value in the proof of Theorem 10. The
 probability that a given point is connected with exactly `r` others is asymptotically equal to
-`(2N/n)^r e^{-2N/n} / r!`, if `N(n)` tends to infinity and `N(n) = o(n^{3/2})`. -/
+`(2N/n)^r e^{-2N/n} / r!`, if `N(n)` tends to infinity and `N(n) = o(n^{3/2})`. The paper states no
+condition for `N(n)`, but both are needed. -/
 theorem deg_isEquivalent (hN : Tendsto N atTop atTop)
     (hN' : (fun n => (N n : ℝ)) =o[atTop] fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) (r : ℕ) :
     (fun n => (n - 1).choose r * (((n - 1).choose 2).choose (N n - r) : ℝ) /

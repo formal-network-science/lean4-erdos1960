@@ -3,6 +3,7 @@ module
 public import Erdos1960.Basic.BinomialMoments
 public import Erdos1960.Model.Prob
 public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Moments.Basic
 
 /-! # Section 2: Lemma 1
@@ -275,31 +276,6 @@ theorem finite_support_prob {n N : ℕ} (X : SimpleGraph (Fin n) → ℕ) :
   exact prob_congr fun G hG => iff_of_false
     (fun h => hj' (mem_coe.2 (mem_image.2 ⟨G, hG, h⟩))) id
 
-/-- **Lemma 1** (`lem:1:graphs`), for a number that depends on the random graph `Γ_{n,N(n)}`: the
-binomial moments of a number of events are the sums of the mean values of the products of their
-indicators (`mean_choose_card`). -/
-theorem tendsto_prob_poisson_of_uniform {N : ℕ → ℕ} (hN : Admissible N)
-    (X : ∀ n, SimpleGraph (Fin n) → ℕ) {a : ℝ} (ha : 0 ≤ a)
-    (h : TendstoUniformlyOn (fun n r => mean n (N n) fun G => ((X n G).choose r : ℝ))
-      (fun r : ℕ => a ^ r / r.factorial) atTop (Set.Ici 1)) (j : ℕ) :
-    Tendsto (fun n => prob n (N n) fun G => X n G = j) atTop
-      (𝓝 (a ^ j * Real.exp (-a) / j.factorial)) := by
-  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 hN
-  rw [← tendsto_add_atTop_iff_nat n₀]
-  refine tendsto_poisson_of_uniform (p := fun n j => prob (n + n₀) (N (n + n₀)) fun G =>
-    X (n + n₀) G = j) (fun n j => prob_nonneg _) (fun n => finite_support_prob _) (fun n => ?_) ha
-    ?_ j
-  · have := mean_comp_eq_finsum (N := N (n + n₀)) (X (n + n₀)) fun _ => 1
-    rw [mean_const (hn₀ _ (Nat.le_add_left _ _))] at this
-    simpa using this.symm
-  · have e : ∀ n r, ∑ᶠ j, (j.choose r : ℝ) * prob (n + n₀) (N (n + n₀)) (fun G =>
-        X (n + n₀) G = j) = mean (n + n₀) (N (n + n₀)) fun G => ((X (n + n₀) G).choose r : ℝ) :=
-      fun n r => (mean_comp_eq_finsum (X (n + n₀)) fun j => (j.choose r : ℝ)).symm
-    simp only [e]
-    rw [Metric.tendstoUniformlyOn_iff] at h ⊢
-    intro ε hε
-    exact (tendsto_add_atTop_nat n₀).eventually (h ε hε)
-
 /-- **Lemma 1** (`lem:1:graphs:pointwise`), for a number that depends on the random graph
 `Γ_{n,N(n)}`, with the convergence of the binomial moments for each order. -/
 theorem tendsto_prob_poisson {N : ℕ → ℕ} (hN : Admissible N) (X : ∀ n, SimpleGraph (Fin n) → ℕ)
@@ -316,6 +292,86 @@ theorem tendsto_prob_poisson {N : ℕ → ℕ} (hN : Admissible N) (X : ∀ n, S
     filter_upwards [hN] with n hn
     simp [mean_const hn]
   · exact h r hr
+
+/-- All sets of graphs are measurable. -/
+local instance (n : ℕ) : MeasurableSpace (SimpleGraph (Fin n)) := ⊤
+
+local instance (n : ℕ) : DiscreteMeasurableSpace (SimpleGraph (Fin n)) := ⟨fun _ => trivial⟩
+
+/-- The probability measure of the random graph `Γ_{n,N}` on the graphs with `n` points. -/
+noncomputable def graphMeasure (n N : ℕ) : Measure (SimpleGraph (Fin n)) :=
+  Measure.uniformOfFinset (graphs n N)
+
+theorem integral_graphMeasure {n N : ℕ} (X : SimpleGraph (Fin n) → ℝ) :
+    ∫ G, X G ∂(graphMeasure n N) = mean n N X := by
+  rw [graphMeasure, Measure.uniformOfFinset, integral_finsetSum_measure fun G hG =>
+    Integrable.smul_measure .of_finite (ENNReal.inv_ne_top.2 (by
+      exact_mod_cast (card_pos.2 ⟨G, hG⟩).ne')), mean, sum_div]
+  refine sum_congr rfl fun G _ => ?_
+  rw [integral_smul_measure, integral_dirac]
+  simp [div_eq_inv_mul]
+
+theorem isProbabilityMeasure_graphMeasure {n N : ℕ} (h : N ≤ n.choose 2) :
+    IsProbabilityMeasure (graphMeasure n N) := by
+  have h0 : (#(graphs n N) : ENNReal) ≠ 0 := by exact_mod_cast (card_graphs_pos h).ne'
+  refine ⟨?_⟩
+  rw [graphMeasure, Measure.uniformOfFinset_apply]
+  simpa using ENNReal.div_self h0 (ENNReal.natCast_ne_top _)
+
+theorem measureReal_graphMeasure {n N : ℕ} (A : SimpleGraph (Fin n) → Prop) :
+    (graphMeasure n N).real {G | A G} = prob n N A := by
+  classical
+  rw [prob_eq_mean, ← integral_graphMeasure, ← integral_indicator_one (.of_discrete)]
+  exact integral_congr_ae (Eventually.of_forall fun G => by simp [Set.indicator_apply])
+
+/-- **Lemma 1** (`lem:1:graphs`), for a number that depends on the random graph `Γ_{n,N(n)}`: it is
+the sum of the indicators of the events `X > i`, and the sums of the mean values of the products of
+`r` of them are its binomial moments. -/
+theorem tendsto_prob_poisson_of_uniform {N : ℕ → ℕ} (hN : Admissible N)
+    (X : ∀ n, SimpleGraph (Fin n) → ℕ) {a : ℝ} (ha : 0 ≤ a)
+    (h : TendstoUniformlyOn (fun n r => mean n (N n) fun G => ((X n G).choose r : ℝ))
+      (fun r : ℕ => a ^ r / r.factorial) atTop (Set.Ici 1)) (j : ℕ) :
+    Tendsto (fun n => prob n (N n) fun G => X n G = j) atTop
+      (𝓝 (a ^ j * Real.exp (-a) / j.factorial)) := by
+  classical
+  rcases ha.eq_or_lt with rfl | ha
+  · exact tendsto_prob_poisson hN X (fun r hr => h.tendsto_at (Set.mem_Ici.2 hr)) j
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 hN
+  rw [← tendsto_add_atTop_iff_nat n₀]
+  have : ∀ n, IsProbabilityMeasure (graphMeasure (n + n₀) (N (n + n₀))) := fun n =>
+    isProbabilityMeasure_graphMeasure (hn₀ _ (Nat.le_add_left _ _))
+  -- the indicators of the events `X > i`
+  let l : ℕ → ℕ := fun n => univ.sup (X (n + n₀))
+  let ε : ∀ n, Fin (l n) → SimpleGraph (Fin (n + n₀)) → ℝ := fun n i G =>
+    if i.1 < X (n + n₀) G then 1 else 0
+  have hcard : ∀ n (G : SimpleGraph (Fin (n + n₀))),
+      #{i : Fin (l n) | i.1 < X (n + n₀) G} = X (n + n₀) G := fun n G => by
+    have h1 : X (n + n₀) G ≤ l n := le_sup (f := X (n + n₀)) (mem_univ G)
+    rw [Fin.card_filter_val_lt, min_eq_right h1]
+  have hsum : ∀ n G, ∑ i, ε n i G = X (n + n₀) G := fun n G => by
+    simp only [ε, sum_boole, hcard]
+  have hprob : ∀ n, (graphMeasure (n + n₀) (N (n + n₀))).real {G | ∑ i, ε n i G = j} =
+      prob (n + n₀) (N (n + n₀)) fun G => X (n + n₀) G = j := fun n => by
+    rw [← measureReal_graphMeasure]
+    congr 1
+    ext G
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hsum, Nat.cast_inj]
+  refine Tendsto.congr hprob ?_
+  refine lemma1 (fun n => graphMeasure (n + n₀) (N (n + n₀))) ε (fun n i => .of_discrete)
+    (fun n i G => by by_cases h : i.1 < X (n + n₀) G <;> simp [ε, h]) ha ?_ j
+  have e : ∀ n r, ∑ t ∈ (univ : Finset (Fin (l n))).powersetCard r,
+      ∫ G, ∏ i ∈ t, ε n i G ∂(graphMeasure (n + n₀) (N (n + n₀))) =
+        mean (n + n₀) (N (n + n₀)) fun G => ((X (n + n₀) G).choose r : ℝ) := fun n r => by
+    have h1 := mean_choose_card (n := n + n₀) (N := N (n + n₀)) (univ : Finset (Fin (l n)))
+      (fun i G => i.1 < X (n + n₀) G) r
+    refine Eq.trans (sum_congr rfl fun t _ => ?_) (h1.symm.trans (mean_congr fun G _ =>
+      congrArg (fun m : ℕ => (m.choose r : ℝ)) (by convert hcard n G)))
+    rw [integral_graphMeasure, prob_eq_mean]
+    exact mean_congr fun G _ => by simp only [ε, prod_boole]; congr
+  simp only [e]
+  rw [Metric.tendstoUniformlyOn_iff] at h ⊢
+  intro δ hδ
+  exact (tendsto_add_atTop_nat n₀).eventually (h δ hδ)
 
 /-- The method of moments for a number that depends on the random graph `Γ_{n,N(n)}`. -/
 theorem tendsto_prob_of_binomialMoments {N : ℕ → ℕ} (X : ∀ n, SimpleGraph (Fin n) → ℕ) {b : ℕ → ℝ}

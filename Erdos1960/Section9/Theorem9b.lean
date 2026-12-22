@@ -205,18 +205,101 @@ private theorem tendsto_treeSize_div_log (hc : 0 < c) (hc' : c ≠ 1 / 2)
   simp only [Pi.div_apply]
   field_simp
 
+/-- The points that belong to isolated trees of order greater than `T_n` are only `o(n)`, for any
+sequence `T_n` tending to infinity. The mean number of the points in isolated trees is
+asymptotically `n x(c) / 2c` by Theorem 4b, and by (4.10) the trees of order at most `K` contain
+already all but a small part of it, if `K` is large. -/
+theorem Section9.tendsto_prob_points_large_trees (hc : 1 / 2 < c)
+    (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {T : ℕ → ℝ} (hT : Tendsto T atTop atTop)
+    {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n => prob n (N n) fun G => η * n ≤
+      ({v : Fin n | (G.induce (G.connectedComponentMk v).supp).IsTree ∧
+        T n < (G.connectedComponentMk v).supp.ncard}.ncard : ℝ)) atTop (𝓝 0) := by
+  have hc0 : 0 < c := by linarith
+  set g : ℕ → ℝ := fun k => k * (1 / (2 * c) * ((k : ℝ) ^ (k - 2) / k.factorial *
+    (2 * c * Real.exp (-2 * c)) ^ k)) with hg
+  -- the sum of the series in (4.10)
+  have hsum : Tendsto (fun K => ∑ k ∈ Finset.Icc 1 K, g k) atTop (𝓝 (x c / (2 * c))) := by
+    have h1 := ((hasSum_x hc0.le).tendsto_sum_nat).const_mul (1 / (2 * c))
+    rw [one_div_mul_eq_div] at h1
+    refine h1.congr fun K => ?_
+    have h2 := sum_Icc_one_eq (fun k : ℕ => (k : ℝ) ^ (k - 1) / k.factorial *
+      (2 * c * Real.exp (-2 * c)) ^ k) K
+    simp only [Nat.add_sub_cancel] at h2
+    rw [← h2, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hk1 := (Finset.mem_Icc.1 hk).1
+    have h3 : (k : ℝ) ^ (k - 1) = k * (k : ℝ) ^ (k - 2) := by
+      rcases Nat.lt_or_ge k 2 with h | h
+      · obtain rfl : k = 1 := by omega
+        simp
+      · rw [show k - 1 = k - 2 + 1 by omega, pow_succ]; ring
+    simp only [hg, h3]; ring
+  rw [tendsto_order]
+  refine ⟨fun a ha => Eventually.of_forall fun n => ha.trans_le (prob_nonneg _), fun ε hε => ?_⟩
+  obtain ⟨K, hK⟩ := (hsum.eventually (lt_mem_nhds (sub_lt_self (x c / (2 * c))
+    (mul_pos hε hη)))).exists
+  -- the mean number of the points in the trees of order greater than `K`
+  have h4 : Tendsto (fun n => (mean n (N n) fun G => (treePoints G : ℝ)) / n -
+      ∑ k ∈ Finset.Icc 1 K, (k : ℝ) * (1 / (n : ℝ) * mean n (N n) fun G => (treeCount k G : ℝ)))
+      atTop (𝓝 (x c / (2 * c) - ∑ k ∈ Finset.Icc 1 K, g k)) := by
+    have h5 := theorem4b hc0 hN
+    rw [ite_eq_right (not_le.2 hc)] at h5
+    exact h5.sub (tendsto_finsetSum _ fun k hk =>
+      (equation4_10 (Finset.mem_Icc.1 hk).1 hc0 hN).const_mul (k : ℝ))
+  filter_upwards [h4.eventually (gt_mem_nhds (show _ < ε * η by linarith)),
+    hT.eventually_ge_atTop (K : ℝ), eventually_ge_atTop (K + 1)] with n h5 h6 h7
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have h8 : mean n (N n) (fun G => (treePointsFrom (K + 1) G : ℝ)) =
+      (mean n (N n) fun G => (treePoints G : ℝ)) -
+        ∑ k ∈ Finset.Icc 1 K, (k : ℝ) * mean n (N n) fun G => (treeCount k G : ℝ) := by
+    simp_rw [← mean_const_mul]
+    rw [← mean_sum, ← mean_sub]
+    refine mean_congr fun G _ => ?_
+    have h9 : treePoints G = ∑ k ∈ Finset.Icc 1 K, k * treeCount k G +
+        treePointsFrom (K + 1) G := by
+      rw [equation4_8, treePointsFrom_eq, ← Finset.sum_union]
+      · exact Finset.sum_congr (by ext; simp; omega) fun _ _ => rfl
+      · exact Finset.disjoint_left.2 fun k h1 h2 => by simp at h1 h2; omega
+    rw [h9]; push_cast; ring
+  have h10 : mean n (N n) (fun G => (treePointsFrom (K + 1) G : ℝ)) / n < ε * η := by
+    refine lt_of_eq_of_lt ?_ h5
+    rw [h8, sub_div, Finset.sum_div]
+    congr 1
+    exact Finset.sum_congr rfl fun k _ => by ring
+  calc prob n (N n) (fun G => η * n ≤ ({v : Fin n |
+        (G.induce (G.connectedComponentMk v).supp).IsTree ∧
+          T n < (G.connectedComponentMk v).supp.ncard}.ncard : ℝ))
+      ≤ prob n (N n) fun G => η * n ≤ (treePointsFrom (K + 1) G : ℝ) := by
+        refine prob_mono fun G _ h => h.trans ?_
+        rw [treePointsFrom]
+        refine Nat.cast_le.2 (Set.ncard_le_ncard (fun v hv => ⟨?_, hv.1⟩) (Set.toFinite _))
+        exact Nat.succ_le_of_lt (by exact_mod_cast h6.trans_lt hv.2)
+    _ ≤ mean n (N n) (fun G => (treePointsFrom (K + 1) G : ℝ)) / (η * n) :=
+        prob_le_mean_div (fun G _ => Nat.cast_nonneg _) (by positivity)
+    _ < ε := by
+        rw [div_lt_iff₀ (by positivity)]
+        rw [div_lt_iff₀ hn0] at h10
+        linarith
+
 /-- **Section 9** (`s9:almost-all`). If `N(n) ~ cn` with `c > 1/2`, all but `o(n)` points of
 `Γ_{n,N(n)}` belong either to a component which is a tree, of size at most
-`(1/α_n) (log n - (5/2) log log n) + ω_n`, or to a single component, whose size divided by `n`
-differs from `G(c)` by less than `η`. -/
+`(1/α) (log n - (5/2) log log n)` with `α = 2c - 1 - log 2c`, or to a single component, whose size
+divided by `n` differs from `G(c)` by less than `η`.
+
+Departure from the paper: the paper refers to Theorem 6, which is about the number of the
+components, and takes the bound for the size of the trees, with a term `O(1)`, from Theorem 7a,
+whose bound (7.1) for all the trees needs `α(N(n)/n)` in the place of `α`. Here the points in trees
+are counted by (4.22), and those in trees of greater order by Theorem 4b
+(`Section9.tendsto_prob_points_large_trees`). -/
 theorem almost_all_points (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c))
-    {ω : ℕ → ℝ} (hω : Tendsto ω atTop atTop) {η : ℝ} (hη : 0 < η) :
+    {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n => prob n (N n) fun G => ∃ C₀ : G.ConnectedComponent,
       |(C₀.supp.ncard : ℝ) / n - giant c| < η ∧
       ({v : Fin n | G.connectedComponentMk v ≠ C₀ ∧
         ¬ ((G.induce (G.connectedComponentMk v).supp).IsTree ∧
           ((G.connectedComponentMk v).supp.ncard : ℝ) ≤
-            treeSize (alpha (N n / n)) n + ω n)}.ncard : ℝ) < η * n) atTop (𝓝 1) := by
+            treeSize (alpha c) n)}.ncard : ℝ) < η * n) atTop (𝓝 1) := by
   classical
   have hc0 : 0 < c := by linarith
   have hadm := Section9.admissible_of_tendsto hN
@@ -224,57 +307,68 @@ theorem almost_all_points (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) /
   have hα : 0 < alpha c := (equation7_3 hc0).2 hc.ne'
   have hlogt : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  -- the greatest tree is smaller than the greatest component
-  have hω' : Tendsto (fun n : ℕ => min (ω n) (Real.log n)) atTop atTop := by
-    rw [tendsto_atTop] at hω hlogt ⊢
+  -- the bound for the size of the trees tends to infinity, and it is of smaller order than `n`
+  have hT : Tendsto (fun n : ℕ => min (treeSize (alpha c) n) (Real.log n)) atTop atTop := by
+    have h1 : Tendsto (fun n : ℕ => treeSize (alpha c) n) atTop atTop := by
+      have h2 : Tendsto (fun n : ℕ => (1 - 5 / 2 * (Real.log (Real.log n) / Real.log n)) *
+          Real.log n * (1 / alpha c)) atTop atTop := by
+        refine (Tendsto.pos_mul_atTop (C := 1) one_pos ?_ hlogt).atTop_mul_const (by positivity)
+        have := ((Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hlogt).const_mul
+          (5 / 2)).const_sub 1
+        simpa using this
+      refine h2.congr' ?_
+      filter_upwards [hlogt.eventually_gt_atTop 0] with n hn
+      rw [treeSize]; field_simp
+    rw [tendsto_atTop] at h1 hlogt ⊢
     intro b
-    filter_upwards [hω b, hlogt b] with n h1 h2 using le_min h1 h2
-  have h1 := theorem7a_upper hc0 hc.ne' hN hω'
-  have hsmall : ∀ᶠ n : ℕ in atTop, treeSize (alpha (N n / n)) n + min (ω n) (Real.log n) <
-      giant c / 2 * n := by
-    have h2 : Tendsto (fun n : ℕ => (treeSize (alpha (N n / n)) n / Real.log n + 1) *
-        (Real.log n / n)) atTop (𝓝 ((1 / alpha c + 1) * 0)) :=
-      ((tendsto_treeSize_div_log hc0 hc.ne' hN).add_const 1).mul
-        (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop)
-    rw [mul_zero] at h2
-    filter_upwards [h2.eventually_lt_const (by positivity : 0 < giant c / 2),
-      hlogt.eventually_gt_atTop 0, eventually_ge_atTop 1] with n h3 h4 hn
+    filter_upwards [h1 b, hlogt b] with n h1 h2 using le_min h1 h2
+  have hsmall : ∀ᶠ n : ℕ in atTop, Real.log n < giant c / 2 * n := by
+    filter_upwards [(Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
+      tendsto_natCast_atTop_atTop).eventually_lt_const (by positivity : 0 < giant c / 2),
+      eventually_ge_atTop 1] with n h3 hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-    have h5 : (treeSize (alpha (N n / n)) n / Real.log n + 1) * (Real.log n / n) =
-        (treeSize (alpha (N n / n)) n + Real.log n) / n := by field_simp
-    rw [h5, div_lt_iff₀ hn0] at h3
-    linarith [min_le_right (ω n) (Real.log n)]
-  have h2 : Tendsto (fun n => prob n (N n) fun G =>
-      ¬ treeSize (alpha (N n / n)) n + min (ω n) (Real.log n) ≤ greatestTree G) atTop (𝓝 1) := by
-    rw [Section9.tendsto_prob_one_iff hadm]
-    simpa only [not_not] using h1
+    exact (div_lt_iff₀ hn0).1 h3
   have hη' : 0 < min (η / 3) (giant c / 2) := lt_min (by linarith) (by linarith)
+  have h2 : Tendsto (fun n => prob n (N n) fun G => ¬ min (η / 3) (giant c / 2) * n ≤
+      ({v : Fin n | (G.induce (G.connectedComponentMk v).supp).IsTree ∧
+        min (treeSize (alpha c) n) (Real.log n) <
+          (G.connectedComponentMk v).supp.ncard}.ncard : ℝ)) atTop (𝓝 1) := by
+    rw [Section9.tendsto_prob_one_iff hadm]
+    simpa only [not_not] using Section9.tendsto_prob_points_large_trees hc hN hT hη'
   refine Section9.tendsto_prob_one_mono (Section9.tendsto_prob_one_and (theorem9b hc hN hη')
     (Section9.tendsto_prob_one_and (equation4_22 hc hN (by linarith : 0 < η / 3)) h2 hadm) hadm) ?_
   filter_upwards [hsmall, eventually_ge_atTop 1] with n hs hn G _ h
   obtain ⟨h3, h4, h5⟩ := h
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   rw [not_le] at h5
+  set L : Set (Fin n) := {v | (G.induce (G.connectedComponentMk v).supp).IsTree ∧
+    min (treeSize (alpha c) n) (Real.log n) < (G.connectedComponentMk v).supp.ncard} with hL
   obtain ⟨C₀, hC₀⟩ := Section9.exists_ncard_eq_greatestComponent hn G
   rw [← hC₀, lt_min_iff] at h3
   refine ⟨C₀, h3.1.trans (by linarith), ?_⟩
-  -- the greatest component is not a tree
+  -- the greatest component is not a tree, because few points belong to large trees
   have h6 : ¬ (G.induce C₀.supp).IsTree := fun h => by
-    have h7 : (C₀.supp.ncard : ℝ) ≤ greatestTree G := by
-      exact_mod_cast Section9.ncard_supp_le_greatestTree h
     have h8 := (abs_lt.1 h3.2).1
     rw [neg_lt_sub_iff_lt_add, ← sub_lt_iff_lt_add', lt_div_iff₀ hn0] at h8
+    have h7 : C₀.supp ⊆ L := fun v hv => by
+      rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hv
+      rw [hL, Set.mem_ofPred_eq, hv]
+      exact ⟨h, (min_le_right _ _).trans_lt (by linarith)⟩
+    have h9 : (C₀.supp.ncard : ℝ) ≤ L.ncard := by
+      exact_mod_cast Set.ncard_le_ncard h7 (Set.toFinite _)
+    have h10 : min (η / 3) (giant c / 2) * n ≤ giant c / 2 * n := by
+      gcongr; exact min_le_right _ _
     linarith
   -- the points that are neither in the greatest component nor in a tree
   set T : Set (Fin n) := {v | (G.induce (G.connectedComponentMk v).supp).IsTree} with hT
-  set R : Set (Fin n) := {v : Fin n | G.connectedComponentMk v ≠ C₀ ∧
-    ¬ ((G.induce (G.connectedComponentMk v).supp).IsTree ∧
-      ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ treeSize (alpha (N n / n)) n + ω n)} with hR
-  have hRT : ∀ v ∈ R, v ∉ T := fun v hv hvT => by
-    refine hv.2 ⟨hvT, ?_⟩
-    have h7 : ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ greatestTree G := by
-      exact_mod_cast Section9.ncard_supp_le_greatestTree hvT
-    linarith [min_le_left (ω n) (Real.log n)]
+  set R : Set (Fin n) := {v : Fin n | G.connectedComponentMk v ≠ C₀ ∧ v ∉ T} with hR
+  have hRL : {v : Fin n | G.connectedComponentMk v ≠ C₀ ∧
+      ¬ ((G.induce (G.connectedComponentMk v).supp).IsTree ∧
+        ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ treeSize (alpha c) n)} ⊆ R ∪ L := by
+    rintro v ⟨hv, hv'⟩
+    by_cases hvT : v ∈ T
+    · exact Or.inr ⟨hvT, (min_le_left _ _).trans_lt (not_le.1 fun h => hv' ⟨hvT, h⟩)⟩
+    · exact Or.inl ⟨hv, hvT⟩
   have hsum : T.ncard + (C₀.supp.ncard + R.ncard) ≤ n := by
     have hd : Disjoint C₀.supp R := Set.disjoint_left.2 fun v hv hv' => hv'.1 hv
     rw [← Set.ncard_union_eq hd, ← Set.ncard_union_eq]
@@ -285,13 +379,24 @@ theorem almost_all_points (hc : 1 / 2 < c) (hN : Tendsto (fun n => (N n : ℝ) /
       · rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hv'
         rw [← hv'] at h6
         exact h6 hv
-      · exact hRT v hv' hv
+      · exact hv'.2 hv
   have hsum' : (treePoints G : ℝ) + (C₀.supp.ncard + R.ncard) ≤ n := by exact_mod_cast hsum
   have h7 := (abs_lt.1 h3.1).1
   have h8 := (abs_lt.1 h4).1
   have h9 : giant c = 1 - x c / (2 * c) := rfl
   have h10 : (treePoints G : ℝ) / n + (C₀.supp.ncard / n + R.ncard / n) ≤ 1 := by
     rw [← add_div, ← add_div, div_le_one hn0]; exact hsum'
+  have h11 : (L.ncard : ℝ) / n < η / 3 := by
+    rw [div_lt_iff₀ hn0]
+    refine h5.trans_le ?_
+    gcongr; exact min_le_left _ _
+  have h12 : (Set.ncard {v : Fin n | G.connectedComponentMk v ≠ C₀ ∧
+      ¬ ((G.induce (G.connectedComponentMk v).supp).IsTree ∧
+        ((G.connectedComponentMk v).supp.ncard : ℝ) ≤ treeSize (alpha c) n)} : ℝ) / n ≤
+      R.ncard / n + L.ncard / n := by
+    rw [← add_div]
+    refine div_le_div_of_nonneg_right ?_ hn0.le
+    exact_mod_cast (Set.ncard_le_ncard hRL (Set.toFinite _)).trans (Set.ncard_union_le _ _)
   rw [← div_lt_iff₀ hn0]
   linarith
 
@@ -352,11 +457,15 @@ theorem greatestComponent_subcritical (hc : 0 < c) (hc' : c < 1 / 2)
   constructor <;> linarith
 
 /-- **Section 9** (`s9:summary:critical`). For `N(n) = n/2 + O(n^{2/3})` the largest component is of
-order `n^{2/3}`. The paper assumes only `N ~ n/2`.
+order `n^{2/3}`. The paper assumes only `N ~ n/2`, which is not enough: the largest component is of
+smaller order when `n/2 - N` is of greater order than `n^{2/3}`, and of greater order when `N - n/2`
+is.
 
-Departure from the paper: the paper takes the remark from Theorem 7c, whose upper bound is about the
-components that are trees. The upper bound for all components is taken here from the bound for the
-mean value of the sum of the squares of their sizes. -/
+Departure from the paper: the paper gives no argument for this summary. Its only result in this
+range is Theorem 7c, which is about the components that are trees; it has no estimate for the
+components with more than one cycle, which exist with a positive probability. The upper bound for
+all components is taken here from the bound for the mean value of the sum of the squares of their
+sizes. -/
 theorem greatestComponent_critical
     (hN : (fun n => (N n : ℝ) - n / 2) =O[atTop] fun n : ℕ => (n : ℝ) ^ (2 / 3 : ℝ)) {ω : ℕ → ℝ}
     (hω : Tendsto ω atTop atTop) :

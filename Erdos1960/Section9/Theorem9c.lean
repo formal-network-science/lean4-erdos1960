@@ -103,6 +103,79 @@ theorem tendsto_prob_connected {N : ℕ → ℕ} (hN : Admissible N)
   have h5 : (1 / 2 * n * Real.log n + y * n : ℝ) ≤ N n := by linarith
   exact Nat.floor_le_of_le h5
 
+/-- The pairs with an endpoint in a tree of order `k`: their number, and that the `k - 1` edges of
+the tree are among them. -/
+private theorem touching_tree {n : ℕ} {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
+    [DecidablePred (· ∈ S.verts)] [Fintype S.edgeSet] (hS : S ∈ trees k n) :
+    #(touching S.verts.toFinset) + (n - k).choose 2 = n.choose 2 ∧
+      S.edgeSet.toFinset ⊆ touching S.verts.toFinset ∧ k - 1 ≤ #(touching S.verts.toFinset) := by
+  classical
+  have hE : S.edgeSet.ncard = k - 1 := ncard_edgeSet_of_mem_trees hS
+  have hET : S.edgeSet.toFinset ⊆ touching S.verts.toFinset := fun e he => by
+    rw [Set.mem_toFinset] at he
+    have h1 : e ∈ pairs n :=
+      mem_pairs.2 (SimpleGraph.not_isDiag_of_mem_edgeSet _ (S.edgeSet_subset he))
+    have h2 : ∃ v ∈ S.verts, v ∈ e := by
+      induction e with
+      | _ u v => exact ⟨u, S.edge_vert he, by simp⟩
+    simpa [touching] using ⟨h1, h2⟩
+  refine ⟨?_, hET, ?_⟩
+  · have := card_touching S.verts.toFinset
+    rwa [← Set.ncard_eq_toFinset_card', hS.2] at this
+  · rw [← hE, Set.ncard_eq_toFinset_card']; exact card_le_card hET
+
+/-- **Theorem 9c** (`thm:9c:age`), the remark that the life-time of an isolated tree is independent
+of its age. For every graph with `N₁` edges in which a tree of order `k` is isolated, the
+probability that the tree is still isolated when `s` edges are added has the same value. It
+depends neither on the time when the tree arose nor on the rest of the graph. -/
+theorem probNew_isIsolated {n N₁ s : ℕ} {S : (⊤ : SimpleGraph (Fin n)).Subgraph}
+    (hS : S ∈ trees k n) {G : SimpleGraph (Fin n)} (hG : G ∈ graphs n N₁) (hSG : IsIsolated S G) :
+    probNew s G (fun U => IsIsolated S (G ⊔ SimpleGraph.fromEdgeSet U)) =
+      (((n - k).choose 2 + (k - 1) - N₁).choose s : ℝ) / (n.choose 2 - N₁).choose s := by
+  classical
+  have hE : S.edgeSet.ncard = k - 1 := ncard_edgeSet_of_mem_trees hS
+  obtain ⟨hTc, hET, hETc⟩ := touching_tree hS
+  -- the pairs with an endpoint in the tree
+  set T := touching S.verts.toFinset with hT
+  have hmT : ∀ {e : Sym2 (Fin n)}, e ∈ T ↔ e ∈ pairs n ∧ ∃ v ∈ S.verts, v ∈ e := by
+    simp [hT, touching]
+  have h2 : ∀ U ∈ (newPairs G).powersetCard s,
+      (IsIsolated S (G ⊔ SimpleGraph.fromEdgeSet U) ↔ Disjoint U (T \ S.edgeSet.toFinset)) := by
+    intro U hU
+    have hU := (mem_powersetCard.1 hU).1
+    constructor
+    · intro h
+      refine disjoint_left.2 fun e he heT => ?_
+      obtain ⟨heT, heS⟩ := Finset.mem_sdiff.1 heT
+      refine heS (Set.mem_toFinset.2 ((h e (hmT.1 heT).2).1 ?_))
+      rw [SimpleGraph.edgeSet_sup, SimpleGraph.edgeSet_fromEdgeSet]
+      exact Or.inr ⟨mem_coe.2 he, mem_pairs.1 (hmT.1 heT).1⟩
+    · intro h e he
+      rw [SimpleGraph.edgeSet_sup, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_union, hSG e he]
+      refine or_iff_left_of_imp fun heU => ?_
+      have heU' := mem_coe.1 heU.1
+      by_contra heS
+      exact disjoint_left.1 h heU' (Finset.mem_sdiff.2
+        ⟨hmT.2 ⟨(mem_newPairs_iff.1 (hU heU')).1, he⟩, fun h => heS (Set.mem_toFinset.1 h)⟩)
+  have h3 : T \ S.edgeSet.toFinset ⊆ newPairs G := fun e he => by
+    obtain ⟨heT, heS⟩ := Finset.mem_sdiff.1 he
+    exact mem_newPairs_iff.2 ⟨(hmT.1 heT).1, fun h =>
+      heS (Set.mem_toFinset.2 ((hSG e (hmT.1 heT).2).1 h))⟩
+  have h4 : #(newPairs G \ (T \ S.edgeSet.toFinset)) = (n - k).choose 2 + (k - 1) - N₁ := by
+    rw [card_sdiff_of_subset h3, card_newPairs hG, card_sdiff_of_subset hET,
+      ← Set.ncard_eq_toFinset_card', hE]
+    omega
+  have h5 : {U ∈ (newPairs G).powersetCard s | Disjoint U (T \ S.edgeSet.toFinset)} =
+      (newPairs G \ (T \ S.edgeSet.toFinset)).powersetCard s := by
+    ext U
+    simp only [mem_filter, mem_powersetCard, subset_sdiff]
+    tauto
+  rw [probNew, card_powersetCard, card_newPairs hG]
+  congr 2
+  rw [← h4, ← card_powersetCard, ← h5]
+  refine congrArg _ (filter_congr fun U hU => h2 U hU) |>.trans ?_
+  congr!
+
 /-- **Theorem 9c** (`thm:9c:exact`), the product of its proof. The probability that a tree of order
 `k` which is isolated after `N₁` steps is still an isolated tree after `N₂` steps. The paper prints
 the denominators `binom(n, 2) - j`: when the `j`-th edge is chosen, `binom(n, 2) - (j - 1)` pairs
@@ -119,20 +192,7 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
     have := Set.ncard_le_card S.verts
     rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
   have hE : S.edgeSet.ncard = k - 1 := ncard_edgeSet_of_mem_trees hS
-  -- the pairs with an endpoint in the tree
-  set T := touching S.verts.toFinset with hT
-  have hTc : #T + (n - k).choose 2 = n.choose 2 := by
-    have := card_touching S.verts.toFinset
-    rwa [← Set.ncard_eq_toFinset_card', hS.2] at this
-  have hmT : ∀ {e : Sym2 (Fin n)}, e ∈ T ↔ e ∈ pairs n ∧ ∃ v ∈ S.verts, v ∈ e := by
-    simp [hT, touching]
-  have hET : S.edgeSet.toFinset ⊆ T := fun e he => by
-    rw [Set.mem_toFinset] at he
-    refine hmT.2 ⟨mem_pairs.2 (SimpleGraph.not_isDiag_of_mem_edgeSet _ (S.edgeSet_subset he)), ?_⟩
-    induction e with
-    | _ u v => exact ⟨u, S.edge_vert he, by simp⟩
-  have hETc : k - 1 ≤ #T := by
-    rw [← hE, Set.ncard_eq_toFinset_card']; exact card_le_card hET
+  obtain ⟨hTc, hET, hETc⟩ := touching_tree hS
   have h₂' : N₂ ≤ n.choose 2 := by omega
   have h₁' : N₁ ≤ n.choose 2 := h₁₂.trans h₂'
   set s := N₂ - N₁ with hs
@@ -140,43 +200,8 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
   -- when the tree is isolated after `N₁` steps, the probability that it is isolated after `N₂`
   have h1 : ∀ G ∈ graphs n N₁, IsIsolated S G →
       probNew s G (fun U => IsIsolated S (G ⊔ SimpleGraph.fromEdgeSet U)) =
-        (a.choose s : ℝ) / (n.choose 2 - N₁).choose s := fun G hG hSG => by
-    have h2 : ∀ U ∈ (newPairs G).powersetCard s,
-        (IsIsolated S (G ⊔ SimpleGraph.fromEdgeSet U) ↔ Disjoint U (T \ S.edgeSet.toFinset)) := by
-      intro U hU
-      have hU := (mem_powersetCard.1 hU).1
-      constructor
-      · intro h
-        refine disjoint_left.2 fun e he heT => ?_
-        obtain ⟨heT, heS⟩ := Finset.mem_sdiff.1 heT
-        refine heS (Set.mem_toFinset.2 ((h e (hmT.1 heT).2).1 ?_))
-        rw [SimpleGraph.edgeSet_sup, SimpleGraph.edgeSet_fromEdgeSet]
-        exact Or.inr ⟨mem_coe.2 he, mem_pairs.1 (hmT.1 heT).1⟩
-      · intro h e he
-        rw [SimpleGraph.edgeSet_sup, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_union, hSG e he]
-        refine or_iff_left_of_imp fun heU => ?_
-        have heU' := mem_coe.1 heU.1
-        by_contra heS
-        exact disjoint_left.1 h heU' (Finset.mem_sdiff.2
-          ⟨hmT.2 ⟨(mem_newPairs_iff.1 (hU heU')).1, he⟩, fun h => heS (Set.mem_toFinset.1 h)⟩)
-    have h3 : T \ S.edgeSet.toFinset ⊆ newPairs G := fun e he => by
-      obtain ⟨heT, heS⟩ := Finset.mem_sdiff.1 he
-      exact mem_newPairs_iff.2 ⟨(hmT.1 heT).1, fun h =>
-        heS (Set.mem_toFinset.2 ((hSG e (hmT.1 heT).2).1 h))⟩
-    have h4 : #(newPairs G \ (T \ S.edgeSet.toFinset)) = a := by
-      rw [card_sdiff_of_subset h3, card_newPairs hG, card_sdiff_of_subset hET,
-        ← Set.ncard_eq_toFinset_card', hE]
-      omega
-    have h5 : {U ∈ (newPairs G).powersetCard s | Disjoint U (T \ S.edgeSet.toFinset)} =
-        (newPairs G \ (T \ S.edgeSet.toFinset)).powersetCard s := by
-      ext U
-      simp only [mem_filter, mem_powersetCard, subset_sdiff]
-      tauto
-    rw [probNew, card_powersetCard, card_newPairs hG]
-    congr 2
-    rw [← h4, ← card_powersetCard, ← h5]
-    refine congrArg _ (filter_congr fun U hU => h2 U hU) |>.trans ?_
-    congr!
+        (a.choose s : ℝ) / (n.choose 2 - N₁).choose s := fun G hG hSG =>
+    probNew_isIsolated hS hG hSG
   -- the joint probability
   have h2 : probOrder n (fun σ => IsIsolated S (σ.graph N₁) ∧ IsIsolated S (σ.graph N₂)) =
       (a.choose s : ℝ) / (n.choose 2 - N₁).choose s *
@@ -227,8 +252,9 @@ theorem theorem9c_exact (hk : 1 ≤ k) {n N₁ N₂ : ℕ} (hN : k - 1 ≤ N₁)
 /-- **Theorem 9c** (`thm:9c`). If `N₁(n) ~ cn` with `c > 0` and `N₂(n) ~ (c + t) n` with `t > 0`,
 the probability that an isolated tree of order `k` which is present in `Γ_{n,N₁(n)}` still remains
 an isolated tree in `Γ_{n,N₂(n)}` tends to `e^{-2kt}`. Thus the life-time of the tree, divided by
-`n`, has in the limit the exponential distribution with mean value `1/2k`, independently of `c`, the
-age of the tree. -/
+`n`, has in the limit the exponential distribution with mean value `1/2k`. The limit does not depend
+on `c`, and by `probNew_isIsolated` the probability depends neither on the age of the tree nor on
+the rest of the graph. -/
 theorem theorem9c (hk : 1 ≤ k) {c t : ℝ} (hc : 0 < c) (ht : 0 < t) {N₁ N₂ : ℕ → ℕ}
     (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 c))
     (h₂ : Tendsto (fun n => (N₂ n : ℝ) / n) atTop (𝓝 (c + t))) {ε : ℝ} (hε : 0 < ε) :

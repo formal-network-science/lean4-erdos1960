@@ -868,7 +868,9 @@ end PairsIn
 /-- **(9.6), (9.7)** (`eq:9.6`). Let `N₁(n) ~ (c - ε) n` and `N₂(n) ~ cn`, where `ε > 0` and
 `c - ε > 0`. The number `ν_n` of those among the `N₂(n) - N₁(n)` new edges which connect two points
 of `𝓗_{n,N₁(n)}(A)` is at least `ε (1 - 3τ) f(A, c - ε)² n` with probability tending to `1`, for any
-`τ > 0`. -/
+`τ > 0`. The paper says that the new edges are chosen independently from each other and uses the law
+of large numbers. They are chosen without repetition, and the inequality of Chebyshev is used here
+for the number of the elements of a given set in a random subset (`probNew_card_inter_lt_le`). -/
 theorem equation9_6 {c ε A τ : ℝ} (hε : 0 < ε) (hc : 0 < c - ε) (hA : 0 ≤ A) (hτ : 0 < τ)
     {N₁ N₂ : ℕ → ℕ} (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 (c - ε)))
     (h₂ : Tendsto (fun n => (N₂ n : ℝ) / n) atTop (𝓝 c)) :
@@ -1226,7 +1228,8 @@ the same component of `Γ_{n,N₂(n)}`.
 
 Departure from the paper: for `c - ε > 1/2` the paper takes the condition (9.14) from
 `f(A, c - ε) ≥ G(c - ε) > 0`, which does not give it for all `A ≥ 50 / (ε² δ²)`. It is taken here
-from (9.15a), because `f(A, c)` increases with `c` for `c ≥ 1/2`. -/
+from (9.15a), because `f(A, c)` increases with `c` for `c ≥ 1/2`. For `A < 1`, where (9.14) can
+fail, the bound `H / A` for the number of components in (9.12) is replaced by `H`. -/
 theorem theorem9a {c ε δ A : ℝ} (hε : 0 < ε) (hc : 1 / 2 ≤ c - ε) (hδ : 0 < δ) (hδ' : δ < 1)
     (hA : 50 / (ε ^ 2 * δ ^ 2) ≤ A) {N₁ N₂ : ℕ → ℕ}
     (h₁ : Tendsto (fun n => (N₁ n : ℝ) / n) atTop (𝓝 (c - ε)))

@@ -499,7 +499,9 @@ private theorem sum_exp_cut_le {n : ℕ} (hn : 1 ≤ n) (hl : 1 ≤ Real.log n)
   linarith
 
 /-- **Theorem 5a** (`thm:5a:critical`), (5.2). For `N = n/2 + O(√n)` the mean number of all cycles
-is asymptotically `(log n) / 4`. The paper assumes only `N ~ n/2`.
+is asymptotically `(log n) / 4`. The paper assumes only `N ~ n/2`, which is not enough: for
+`N = n/2 + n^{3/4}` the mean number grows faster than any power of `n`, and for `N = n/2 - n^{9/10}`
+it is asymptotically `(log n) / 20`.
 
 The formula (5.4) is uniform in `k ≤ √n / log n`, and these `k` give the sum of `e^{-3k²/2n} / 2k`.
 The mean number of the longer cycles is `O(log log n)`. -/

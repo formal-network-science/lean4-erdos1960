@@ -75,11 +75,13 @@ private theorem exp_neg_limit (hc' : c < 1 / 2) :
 no cycle tends to `e^{-λ} = √(1-2c) e^{c+c²}`, where `λ` is the limit (5.1) of the mean number of
 all cycles.
 
-Departure from the paper: the paper applies the sieve to all cycles at once. The binomial moments
-of their number are not controlled uniformly, neither in the order of the moment, where dense graphs
-have a large contribution, nor in the order of the cycles. The sieve is applied here to the cycles
-of order at most `A`, by Lemma 1 for each order of the moments, and `A` then tends to infinity: by
-Theorem 5a the mean number of the longer cycles is small. -/
+Departure from the paper: the paper applies the sieve to all cycles at once, because "according to
+Theorem 1" two cycles with a common point have a negligible probability. Theorem 1 is about
+subgraphs of a fixed order, and does not control the pairs of cycles of all orders together. The
+binomial moments of the number of all cycles are not controlled uniformly, neither in the order of
+the moment, where dense graphs have a large contribution, nor in the order of the cycles. The sieve
+is applied here to the cycles of order at most `A`, by Lemma 1 for each order of the moments, and
+`A` then tends to infinity: by Theorem 5a the mean number of the longer cycles is small. -/
 theorem equation5_7 (hc : 0 < c) (hc' : c < 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) fun G => G.IsAcyclic) atTop
@@ -356,7 +358,8 @@ theorem tendsto_prob_longCycle {a : ℝ}
 
 /-- **(5.5)** (`eq:5.5`). For `N = n/2 + O(n^{2/3})` the number of all cycles, divided by `log n`,
 tends to `1/6` in probability. The paper prints `1/4`, the constant of the mean value, and assumes
-only `N ~ n/2`.
+only `N ~ n/2`, which is not enough: the limit is smaller when `n/2 - N` is a greater power of `n`
+than `n^{2/3}`.
 
 Departure from the paper: the paper refers to the estimate of the variance and to the inequality of
 Chebyshev, without details. They are applied here to the cycles of order at most `n^{1/3} / ω_n`,

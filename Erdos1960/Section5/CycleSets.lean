@@ -244,7 +244,7 @@ structure IsEar (Z : Finset (Sym2 (Fin n))) {l : ℕ} (y : Fin (l + 1) → Fin n
   /-- Its pairs are different. -/
   card : #(pathEdges y) = l
 
-/-- If a cycle of order at most `m` has a common edge with the set `Z`, and is not contained in it,
+/-- If a cycle of order `k` has a common edge with the set `Z`, and is not contained in it,
 a part of the cycle is an ear of `Z`. -/
 theorem exists_isEar {Z Z' : Finset (Sym2 (Fin n))} (hZ' : Z' ∈ cycleSets n k)
     (h : ¬ Disjoint Z' Z) (h' : ¬ Z' ⊆ Z) : ∃ l, 1 ≤ l ∧ l ≤ k ∧ ∃ y : Fin (l + 1) → Fin n,

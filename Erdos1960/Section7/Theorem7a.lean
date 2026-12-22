@@ -45,22 +45,22 @@ theorem equation7_4 {n N : ℕ} (z : ℝ) (hz : 0 < z) :
 
 /-- **(7.5)** (`eq:7.5`). `P(Δ_{n,N} ≥ z) = O(n e^{-αz} / z^{5/2})` for `z ≥ 1`, with `α = α(N/n)`,
 for `N / n` in an interval that does not contain `1/2`. For `1/2 < N/n < 1` it is assumed that
-`z ≤ √n`: there the formula is false for `z` of larger order, an assumption that the paper does not
-make.
+`z = O(√n)`: there the formula is false for `z` of larger order, an assumption that the paper does
+not make.
 
 Departure from the paper: the paper refers to (2.18), which is an estimate for a fixed order `k`.
 The sum in (7.4) needs a bound of `M(τ_k)` for all orders `k ≥ z` together. It is
 `mean_treeCount_le_rate`, from the exact formula of the mean value. -/
-theorem equation7_5 {a b : ℝ} (ha : 0 < a) (hab : b < 1 / 2 ∨ 1 / 2 < a) : ∃ C : ℝ, ∀ n N : ℕ,
-    0 < n → N ≤ n.choose 2 → a ≤ (N : ℝ) / n → (N : ℝ) / n ≤ b → ∀ z : ℝ, 1 ≤ z →
-      (b < 1 / 2 ∨ 1 ≤ a ∨ z ≤ √n) →
+theorem equation7_5 {a b K : ℝ} (ha : 0 < a) (hab : b < 1 / 2 ∨ 1 / 2 < a) (hK : 0 ≤ K) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n N : ℕ, 0 < n → N ≤ n.choose 2 → a ≤ (N : ℝ) / n → (N : ℝ) / n ≤ b →
+      ∀ z : ℝ, 1 ≤ z → (b < 1 / 2 ∨ 1 ≤ a ∨ z ≤ K * √n) →
       prob n N (fun G => z ≤ greatestTree G) ≤
         C * (n * Real.exp (-(alpha (N / n) * z)) / z ^ (5 / 2 : ℝ)) := by
-  obtain ⟨C, _, h⟩ := sum_mean_treeCount_le (K := 1) ha hab zero_le_one
-  refine ⟨C, fun n N hn hNc haN hNb z hz hz' => ?_⟩
+  obtain ⟨C, hC, h⟩ := sum_mean_treeCount_le (K := K) ha hab hK
+  refine ⟨C, hC, fun n N hn hNc haN hNb z hz hz' => ?_⟩
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   refine (equation7_4 z (by linarith)).trans (h n N hNc ((le_div_iff₀ hn0).1 haN)
-    ((div_le_iff₀ hn0).1 hNb) z hz (by rwa [one_mul]) _ fun k hk => (Finset.mem_filter.1 hk).2)
+    ((div_le_iff₀ hn0).1 hNb) z hz hz' _ fun k hk => (Finset.mem_filter.1 hk).2)
 
 /-- **(7.6)** (`eq:7.6`). `P(Δ_{n,N(n)} ≥ z₁) = O(e^{-α_n ω_n})` for
 `z₁ = (1/α_n) (log n - (5/2) log log n) + ω_n`, where `ω_n = O(√n)` as in (7.5). -/
@@ -71,7 +71,7 @@ theorem equation7_6 (hc : 0 < c) (hc' : c ≠ 1 / 2)
       fun n => Real.exp (-(alpha (N n / n) * ω n)) := by
   obtain ⟨a, b, ha, ha1, hab, hev⟩ := exists_ratio_bounds hc hc' hN
   obtain ⟨K, hK, hωK⟩ := hω'.exists_pos
-  obtain ⟨C, hC, h⟩ := sum_mean_treeCount_le (K := K + 1) ha hab (by positivity)
+  obtain ⟨C, hC, h⟩ := equation7_5 (K := K + 1) ha hab (by positivity)
   have hα := alpha_pos hc hc'
   have hT := tendsto_treeSize_add_div hα.ne' (tendsto_alpha_ratio hc hN)
     (isLittleO_zero (fun n : ℕ => Real.log n) atTop)
@@ -97,8 +97,10 @@ theorem equation7_6 (hc : 0 < c) (hc' : c ≠ 1 / 2)
   rw [Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg h7.le] at h1
   have h9 : 0 < 1 / (2 * alpha c) * Real.log n := by positivity
   have hz1 : 1 ≤ treeSize (alpha (N n / n)) n + ω n := by linarith
-  have h10 := (equation7_4 _ (by linarith)).trans (h n (N n) hNc haN hNb _ hz1
-    (Or.inr (Or.inr (by linarith))) _ fun k hk => (Finset.mem_filter.1 hk).2)
+  have hn1 : 0 < n := Nat.pos_of_ne_zero fun h => by simp [h] at h5
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  have h10 := h n (N n) hn1 hNc ((le_div_iff₀ hn0).2 haN) ((div_le_iff₀ hn0).2 hNb) _ hz1
+    (Or.inr (Or.inr (by linarith)))
   rw [Real.norm_of_nonneg (prob_nonneg _), Real.norm_of_nonneg (Real.exp_pos _).le]
   refine h10.trans ?_
   have h11 : n * Real.exp (-(alpha (N n / n) * (treeSize (alpha (N n / n)) n + ω n))) =
@@ -228,9 +230,16 @@ theorem equation7_9 (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (fun n => prob n (N n) fun G => treeCount (h n) G = 0) =O[atTop] fun n =>
       Real.exp (alpha (N n / n) * l n) := by
   have hα := alpha_pos hc hc'
-  have h1 := tendsto_mean_treeCount_mul_exp hc hc' hN hh hl
   set q : ℝ := alpha c ^ (5 / 2 : ℝ) / (2 * c * √(2 * Real.pi)) with hq
   have hq0 : 0 < q := by positivity
+  have h1 : Tendsto (fun n => mean n (N n) (fun G => (treeCount (h n) G : ℝ)) *
+      Real.exp (alpha (N n / n) * l n)) atTop (𝓝 q) := by
+    have h2 := ((isEquivalent_iff_tendsto_one (Eventually.of_forall fun n => by positivity)).1
+      (equation7_7 hc hc' hN hh hl)).mul_const q
+    rw [one_mul] at h2
+    refine h2.congr fun n => ?_
+    rw [Pi.div_apply, ← hq, Real.exp_neg]
+    field_simp
   obtain ⟨C, hC, h2⟩ := (equation7_8 hc hc' hN hh hl).exists_pos
   refine IsBigO.of_bound (2 * C / q) ?_
   filter_upwards [h1.eventually (lt_mem_nhds (half_lt_self hq0)), h2.bound] with n g1 g2
@@ -497,7 +506,8 @@ theorem theorem7b_from (hc : 0 < c) (hc' : c ≠ 1 / 2)
 /-- **Corollary** of Theorem 7b (`cor:7b`). The probability that `Γ_{n,N(n)}` does not contain an
 isolated tree of order at least `h` is for large `n` approximately
 `exp(-α^{5/2} e^{-α l_n} / (2c √(2π) (1 - e^{-α})))`. The paper has `α(c)` in the place of
-`α_n = α(N(n)/n)` in `h`. -/
+`α_n = α(N(n)/n)` in `h`, and does not repeat the condition of Theorem 7b that `h` is an integer,
+which is needed: for a fixed number `l` in the place of `l_n` the probability oscillates. -/
 theorem corollary7b (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) {h : ℕ → ℕ} {l : ℕ → ℝ}
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)

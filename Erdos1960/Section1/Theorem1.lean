@@ -738,7 +738,10 @@ theorem Section1.edgeProb_add_le {n N a b : ℕ} (hab : a + b ≤ N) (h : N ≤ 
     div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith [mul_nonneg ha0 (sub_nonneg.2 hNM)]
 
-/-- **Section 1** (`eq:1.3:main`). The main term of (1.3) is at most the square of the mean. -/
+/-- **Section 1** (`eq:1.3:main`). The main term of (1.3) is at most the square of the mean. The
+number of the pairs of subgraphs without a common edge is greater than the number
+`(n! / (k!² (n - 2k)!)) B_{k,l}²` of the pairs without a common point, which the paper has, so that
+the inequality of the paper follows. -/
 theorem disjointPairs_term_le {B : Set (SimpleGraph (Fin k))} (hB : IsBalancedClass l B) {n N : ℕ}
     (hN : 2 * l ≤ N) (h : N ≤ n.choose 2) :
     disjointPairs B n * (((n.choose 2 - 2 * l).choose (N - 2 * l) : ℝ) / (n.choose 2).choose N) ≤
