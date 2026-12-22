@@ -299,8 +299,8 @@ theorem theta_div_factorial_isEquivalent :
   field_simp
   rw [Real.sq_sqrt hk.le]
 
-/-- **(3.13)** (`eq:3.13`). For large values of `k` the mean number of components with `k` points and
-`k` edges is asymptotically `((2N/n) e^{1 - 2N/n})^k / 4k`, when `N` tends to infinity and
+/-- **(3.13)** (`eq:3.13`). For large values of `k` the mean number of components with `k` points
+and `k` edges is asymptotically `((2N/n) e^{1 - 2N/n})^k / 4k`, when `N` tends to infinity and
 `N = O(n)`: for every `ε > 0`, and every `k` from some `k₀` on, the quotient of the two numbers
 differs from `1` by at most `ε` for all large `n`. As in (3.11), `k` is fixed while `n` tends to
 infinity. -/
@@ -357,8 +357,8 @@ theorem equation3_13 {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atT
   rw [Real.dist_eq] at hn
   exact (abs_sub_le _ (R k) _).trans (by linarith)
 
-/-- **(3.13)** (`eq:3.13:limit`), for `N ~ cn`. The mean number of components with `k` points and `k`
-edges has a limit for each `k`, and for large values of `k` this limit is asymptotically
+/-- **(3.13)** (`eq:3.13:limit`), for `N ~ cn`. The mean number of components with `k` points and
+`k` edges has a limit for each `k`, and for large values of `k` this limit is asymptotically
 `(2c e^{1 - 2c})^k / 4k`. -/
 theorem equation3_13_limit {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => (N n : ℝ) / n) atTop (𝓝 c)) :

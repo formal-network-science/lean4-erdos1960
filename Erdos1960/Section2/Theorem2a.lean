@@ -272,9 +272,9 @@ theorem tendsto_prob_tree_three {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
   simp [treeParameter, Nat.factorial]
   ring
 
-/-- **Section 1** (`s1:cherry:four`). If `N ~ c n^{2/3}` with `c > 0` (in the paper, if `N` is of the
-order of magnitude `n^{2/3}`), trees of order `4` appear with a probability that tends to a positive
-limit, but no component with more points. -/
+/-- **Section 1** (`s1:cherry:four`). If `N ~ c n^{2/3}` with `c > 0` (in the paper, if `N` is of
+the order of magnitude `n^{2/3}`), trees of order `4` appear with a probability that tends to a
+positive limit, but no component with more points. -/
 theorem tendsto_prob_tree_four {c : ℝ} (hc : 0 < c) {N : ℕ → ℕ}
     (hN : Tendsto (fun n => N n / (n : ℝ) ^ (2 / 3 : ℝ)) atTop (𝓝 c)) :
     Tendsto (fun n => prob n (N n) (ContainsTree 4 n)) atTop
