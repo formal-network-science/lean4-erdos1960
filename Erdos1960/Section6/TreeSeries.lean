@@ -27,7 +27,7 @@ theorem treeSeries_hasSum {t : ℝ} (ht : 0 ≤ t) :
     HasSum (fun k : ℕ => ((k + 1 : ℕ) : ℝ) ^ (k + 1 - 2) / (k + 1).factorial *
       (t * Real.exp (-t)) ^ (k + 1)) (treeSeries t) := by
   obtain ⟨u, hu, h⟩ := Real.bijOn_mul_exp_neg.surjOn
-    (Set.mem_Icc.2 ⟨mul_nonneg ht (Real.exp_pos _).le, mul_exp_neg_le t⟩)
+    (Set.mem_Icc.2 ⟨mul_nonneg ht (Real.exp_pos _).le, Real.mul_exp_neg_le_exp_neg_one t⟩)
   simp only at h
   have h1 := (External.Renyi1959Trees.hasSum_treeSeries hu.1 hu.2).summable
   rw [h] at h1

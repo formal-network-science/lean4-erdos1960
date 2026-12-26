@@ -1,7 +1,7 @@
 module
 
 public import Erdos1960.Model.Asymptotic
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.SpecialFunctions.Choose
 public import Mathlib.Data.Nat.Choose.Cast
 
 /-! # Section 3: the limits of the probabilities for subgraphs of a fixed type
@@ -44,15 +44,6 @@ theorem isEquivalent_mul_of_tendsto_one {α : Type*} {l : Filter α} (u : α →
 theorem tendsto_exp_one {α : Type*} {l : Filter α} {f : α → ℝ} (hf : Tendsto f l (𝓝 0)) :
     Tendsto (fun n => Real.exp (f n)) l (𝓝 1) := by
   simpa [Function.comp_def] using (Real.continuous_exp.tendsto 0).comp hf
-
-theorem descFactorial_isEquivalent (m : ℕ) :
-    (fun n : ℕ => (n.descFactorial m : ℝ)) ~[atTop] fun n : ℕ => (n : ℝ) ^ m := by
-  have h := isEquivalent_mul_of_tendsto_one (fun n : ℕ => (n : ℝ) ^ m)
-    (v := fun n : ℕ => Real.exp (logFalling n m))
-    (tendsto_exp_one (tendsto_logFalling tendsto_id m))
-  refine (h.symm.trans (EventuallyEq.isEquivalent ?_)).symm
-  filter_upwards [eventually_ge_atTop m] with n hn
-  rw [Real.cast_descFactorial_eq_exp hn]
 
 /-- `N / binom(n, 2) ~ 2N / n²`. -/
 theorem div_choose_two_isEquivalent (N : ℕ → ℕ) :

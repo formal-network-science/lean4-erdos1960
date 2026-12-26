@@ -31,12 +31,6 @@ theorem pow_self_div_factorial_le {k : ℕ} (hk : 1 ≤ k) :
         rw [div_pow]; field_simp
     _ ≤ _ := by gcongr
 
-/-- `u e^{-u} ≤ e^{-1}`. -/
-theorem mul_exp_neg_le (u : ℝ) : u * Real.exp (-u) ≤ Real.exp (-1) := by
-  have h := Real.add_one_le_exp (u - 1)
-  calc u * Real.exp (-u) ≤ Real.exp (u - 1) * Real.exp (-u) := by gcongr; linarith
-    _ = _ := by rw [← Real.exp_add]; congr 1; ring
-
 /-- `u e^{-u} < e^{-1}` for `u ≠ 1`. -/
 theorem mul_exp_neg_lt {u : ℝ} (hu : u ≠ 1) : u * Real.exp (-u) < Real.exp (-1) := by
   have h := Real.add_one_lt_exp (sub_ne_zero.2 hu)

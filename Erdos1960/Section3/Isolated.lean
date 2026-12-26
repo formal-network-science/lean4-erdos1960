@@ -90,7 +90,7 @@ theorem tendsto_prob_poisson_of_isolated (hk : 3 ≤ k) {c : ℝ} (hc : 0 < c) {
     intro r
     simp only [hchoose]
     refine Tendsto.div_const ?_ _
-    have h1 := (descFactorial_isEquivalent (r * k)).mul
+    have h1 := (isEquivalent_descFactorial (r * k)).mul
       (isoProb_isEquivalent hinf (isBigO_of_tendsto_div hN) (r * k) (r * k))
     have h2 : Tendsto (fun n : ℕ => (n : ℝ) ^ (r * k) * ((2 * N n / (n : ℝ) ^ 2) ^ (r * k) *
         Real.exp (-(2 * N n / n * (r * k : ℕ))))) atTop

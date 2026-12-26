@@ -1,6 +1,7 @@
 module
 
 public import Erdos1960.Section5.ShortCycles
+public import Erdos1960.Section5.Sums
 public import Erdos1960.Section8.CrossingMoments
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -30,9 +31,6 @@ noncomputable def cycleOrder (n : ℕ) : ℕ := arcLength n ^ 2
 theorem arcLength_pos (n : ℕ) : 0 < arcLength n := Nat.succ_pos _
 
 instance (n : ℕ) : NeZero (cycleOrder n) := ⟨(pow_pos (arcLength_pos n) 2).ne'⟩
-
-theorem tendsto_log_natCast : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
-  Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
 
 theorem tendsto_arcLength : Tendsto arcLength atTop atTop := by
   refine tendsto_atTop_mono (fun n => Nat.le_succ _) (tendsto_nat_ceil_atTop.comp ?_)

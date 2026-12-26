@@ -1,6 +1,7 @@
 module
 
 public import Erdos1960.Section2.Moments
+public import Erdos1960.Section5.Sums
 public import Erdos1960.Section9.NewEdges
 public import Erdos1960.Section9.Tools
 
@@ -228,9 +229,6 @@ theorem mean_ncard_components_le (h : N ≤ n.choose 2) {j : ℕ} (hj : 1 ≤ j)
 section Range
 
 variable {k : ℕ} {N : ℕ → ℕ}
-
-theorem tendsto_log_natCast : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
-  Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
 
 theorem admissible_of_tendsto_log (hk : 1 ≤ k)
     (hN : Tendsto (fun n : ℕ => N n / (n * Real.log n)) atTop (𝓝 (1 / (2 * k)))) :

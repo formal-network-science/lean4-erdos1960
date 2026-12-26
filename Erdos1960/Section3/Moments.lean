@@ -148,7 +148,7 @@ theorem half_choose_mul_factorial (hk : k ≠ 0) (n : ℕ) :
 theorem equation3_8 (hk : 3 ≤ k) {N : ℕ → ℕ} (hN : Admissible N) (hinf : Tendsto N atTop atTop) :
     (fun n => mean n (N n) fun G => (cycleCount k G : ℝ)) ~[atTop] fun n =>
       (2 * N n / n : ℝ) ^ k / (2 * k) := by
-  have h1 := ((descFactorial_isEquivalent k).mul (edgeProb_isEquivalent hN hinf k)).div
+  have h1 := ((isEquivalent_descFactorial k).mul (edgeProb_isEquivalent hN hinf k)).div
     (IsEquivalent.refl (u := fun _ : ℕ => (2 * k : ℝ)))
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)
   · filter_upwards [hN] with n hn
@@ -180,7 +180,7 @@ theorem choose_mul_isolatedProb_isEquivalent {N : ℕ → ℕ} (hinf : Tendsto N
     (hO : (fun n => (N n : ℝ)) =O[atTop] fun n : ℕ => (n : ℝ)) :
     (fun n => (n.choose k : ℝ) * isolatedProb n (N n) k) ~[atTop] fun n =>
       (2 * N n / n * Real.exp (-(2 * N n / n)) : ℝ) ^ k / k.factorial := by
-  have h1 := ((descFactorial_isEquivalent k).mul (isoProb_isEquivalent hinf hO k k)).div
+  have h1 := ((isEquivalent_descFactorial k).mul (isoProb_isEquivalent hinf hO k k)).div
     (IsEquivalent.refl (u := fun _ : ℕ => (k.factorial : ℝ)))
   have h2 : (k.factorial : ℝ) ≠ 0 := by positivity
   refine ((EventuallyEq.isEquivalent ?_).trans h1).trans (EventuallyEq.isEquivalent ?_)

@@ -1,5 +1,6 @@
 module
 
+public import Erdos1960.Section5.Sums
 public import Erdos1960.Section7.Tail
 
 /-! # Section 7: isolated trees whose orders are of the order of `log n`
@@ -49,9 +50,6 @@ theorem tendsto_alpha_ratio (hc : 0 < c) (hN : Tendsto (fun n => (N n : ℝ) / n
     Tendsto (fun n => alpha (N n / n)) atTop (𝓝 (alpha c)) :=
   (continuousAt_alpha hc).tendsto.comp hN
 
-theorem tendsto_log_nat_atTop : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
-  Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-
 theorem tendsto_log_pow_div (r : ℕ) :
     Tendsto (fun n : ℕ => Real.log n ^ r / n) atTop (𝓝 0) := by
   have := (Real.isLittleO_pow_log_id_atTop (n := r)).tendsto_div_nhds_zero.comp
@@ -63,14 +61,14 @@ theorem tendsto_treeSize_add_div {a : ℝ} (ha : a ≠ 0) {A l : ℕ → ℝ} (h
     (hl : l =o[atTop] fun n : ℕ => Real.log n) :
     Tendsto (fun n : ℕ => (treeSize (A n) n + l n) / Real.log n) atTop (𝓝 (1 / a)) := by
   have h1 : Tendsto (fun n : ℕ => Real.log (Real.log n) / Real.log n) atTop (𝓝 0) :=
-    (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_log_nat_atTop)
+    (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_log_natCast)
   have h2 := ((tendsto_const_nhds (x := (1 : ℝ))).div hA ha).mul
     ((tendsto_const_nhds (x := (1 : ℝ))).sub (h1.const_mul (5 / 2)))
   have h3 := h2.add hl.tendsto_div_nhds_zero
   have h4 : 1 / a * (1 - 5 / 2 * 0) + 0 = 1 / a := by ring
   rw [h4] at h3
   refine h3.congr' ?_
-  filter_upwards [tendsto_log_nat_atTop.eventually_gt_atTop 0] with n hn
+  filter_upwards [tendsto_log_natCast.eventually_gt_atTop 0] with n hn
   simp only [Pi.div_apply, treeSize]
   field_simp
 
@@ -206,9 +204,9 @@ theorem tendsto_order_atTop (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hh : ∀ᶠ n in atTop, (h n : ℝ) = treeSize (alpha (N n / n)) n + l n)
     (hl : l =o[atTop] fun n : ℕ => Real.log n) : Tendsto h atTop atTop := by
   have h1 := (tendsto_order_div hc hc' hN hh hl).pos_mul_atTop
-    (one_div_pos.2 (alpha_pos hc hc')) tendsto_log_nat_atTop
+    (one_div_pos.2 (alpha_pos hc hc')) tendsto_log_natCast
   refine tendsto_natCast_atTop_iff.1 (h1.congr' ?_)
-  filter_upwards [tendsto_log_nat_atTop.eventually_gt_atTop 0] with n hn
+  filter_upwards [tendsto_log_natCast.eventually_gt_atTop 0] with n hn
   field_simp
 
 theorem eventually_order_le (hc : 0 < c) (hc' : c ≠ 1 / 2)
@@ -217,7 +215,7 @@ theorem eventually_order_le (hc : 0 < c) (hc' : c ≠ 1 / 2)
     (hl : l =o[atTop] fun n : ℕ => Real.log n) :
     ∀ᶠ n in atTop, (h n : ℝ) ≤ (1 / alpha c + 1) * Real.log n := by
   filter_upwards [(tendsto_order_div hc hc' hN hh hl).eventually (gt_mem_nhds (lt_add_one _)),
-    tendsto_log_nat_atTop.eventually_gt_atTop 0] with n h1 h2
+    tendsto_log_natCast.eventually_gt_atTop 0] with n h1 h2
   exact ((div_lt_iff₀ h2).1 h1).le
 
 /-- The term `treeTerm` for the orders `h = (1/α_n) (log n - (5/2) log log n) + l_n`. -/
@@ -237,7 +235,7 @@ theorem tendsto_treeTerm_mul_exp (hc : 0 < c) (hc' : c ≠ 1 / 2)
     rw [one_div, inv_inv]; field_simp
   rw [h3] at h2
   refine h2.congr' ?_
-  filter_upwards [hh, tendsto_log_nat_atTop.eventually_gt_atTop 0,
+  filter_upwards [hh, tendsto_log_natCast.eventually_gt_atTop 0,
     (tendsto_order_atTop hc hc' hN hh hl).eventually_gt_atTop 0,
     (tendsto_alpha_ratio hc hN).eventually (lt_mem_nhds hα)] with n h4 h5 h6 h7
   have h6' : (0 : ℝ) < h n := by exact_mod_cast h6
@@ -294,7 +292,7 @@ theorem treeSize_sub_isBigO (hc : 0 < c) (hc' : c ≠ 1 / 2)
   have h3 : (fun n : ℕ => Real.log n - 5 / 2 * Real.log (Real.log n)) =O[atTop]
       fun n : ℕ => Real.log n :=
     (isBigO_refl _ _).sub (((Real.isLittleO_log_id_atTop.comp_tendsto
-      tendsto_log_nat_atTop).isBigO).const_mul_left _)
+      tendsto_log_natCast).isBigO).const_mul_left _)
   have h4 := ((h2.isBigO_one ℝ).mul h1).mul h3
   refine (h4.congr' ?_ (Eventually.of_forall fun n => ?_))
   · filter_upwards [(tendsto_alpha_ratio hc hN).eventually (lt_mem_nhds hα)] with n h5

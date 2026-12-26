@@ -88,7 +88,7 @@ theorem equation7_6 (hc : 0 < c) (hc' : c ≠ 1 / 2)
   filter_upwards [hev, hωK.bound, hω.eventually_ge_atTop 1,
     hT.eventually (gt_mem_nhds (lt_add_one _)),
     hT.eventually (lt_mem_nhds (show 1 / (2 * alpha c) < 1 / alpha c by gcongr; linarith)),
-    tendsto_log_nat_atTop.eventually_gt_atTop 0, hlog.eventually (gt_mem_nhds one_pos),
+    tendsto_log_natCast.eventually_gt_atTop 0, hlog.eventually (gt_mem_nhds one_pos),
     hsq.eventually_gt_atTop 0, (tendsto_alpha_ratio hc hN).eventually (lt_mem_nhds hα)] with
     n ⟨haN, hNb, hNc, _⟩ h1 h2 h3 h4 h5 h6 h7 h8
   rw [div_lt_iff₀ h5] at h3
@@ -164,7 +164,7 @@ theorem equation7_8 (hc : 0 < c) (hc' : c ≠ 1 / 2)
   have h3 : Tendsto (fun n : ℕ => 4 * K ^ 2 * (q + 1) *
       ((Real.log n / 2) ^ 2 * Real.exp (-(Real.log n / 2)))) atTop (𝓝 0) := by
     simpa using ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).comp
-      (tendsto_log_nat_atTop.atTop_div_const two_pos)).const_mul (4 * K ^ 2 * (q + 1))
+      (tendsto_log_natCast.atTop_div_const two_pos)).const_mul (4 * K ^ 2 * (q + 1))
   have h4 : Tendsto (fun n => alpha (N n / n) * l n / Real.log n) atTop (𝓝 0) := by
     have := (tendsto_alpha_ratio hc hN).mul hl.tendsto_div_nhds_zero
     rw [mul_zero] at this
@@ -177,7 +177,7 @@ theorem equation7_8 (hc : 0 < c) (hc' : c ≠ 1 / 2)
     h4.eventually (lt_mem_nhds (by norm_num : (-(1 / 2) : ℝ) < 0)),
     h5.eventually (gt_mem_nhds one_pos),
     (tendsto_order_atTop hc hc' hN hh hl).eventually_ge_atTop 1,
-    tendsto_log_nat_atTop.eventually_gt_atTop 0, eventually_gt_atTop 0] with
+    tendsto_log_natCast.eventually_gt_atTop 0, eventually_gt_atTop 0] with
     n ⟨haN, hNb, hNc, _⟩ g2 g3 g4 g5 g6 g7 g8 g9
   have hn0 : (0 : ℝ) < n := by exact_mod_cast g9
   have hM0 : 0 ≤ mean n (N n) fun G => (treeCount (h n) G : ℝ) :=
@@ -275,7 +275,7 @@ theorem equation7_10 (hc : 0 < c) (hc' : c ≠ 1 / 2)
   have hT := tendsto_treeSize_add_div hα.ne' (tendsto_alpha_ratio hc hN) hω'.neg_left
   have hpos : ∀ᶠ n in atTop, 0 < treeSize (alpha (N n / n)) n - ω n := by
     filter_upwards [hT.eventually (lt_mem_nhds (one_div_pos.2 hα)),
-      tendsto_log_nat_atTop.eventually_gt_atTop 0] with n h1 h2
+      tendsto_log_natCast.eventually_gt_atTop 0] with n h1 h2
     have := (lt_div_iff₀ h2).1 h1
     linarith
   -- the least integer that is not smaller than the bound
@@ -295,7 +295,7 @@ theorem equation7_10 (hc : 0 < c) (hc' : c ≠ 1 / 2)
       have := hl1 n
       rw [Real.norm_of_nonneg (by linarith), norm_one]; linarith
     have h2 : (fun _ : ℕ => (1 : ℝ)) =o[atTop] fun n : ℕ => Real.log n :=
-      (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_nat_atTop)))
+      (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_natCast)))
     simpa using (h1.trans_isLittleO h2).sub hω'
   have h1 := equation7_9 hc hc' hN (h := h) (l := l)
     (Eventually.of_forall fun n => by simp only [hl]; ring) hl3
@@ -353,7 +353,7 @@ theorem theorem7a_lower (hc : 0 < c) (hc' : c ≠ 1 / 2)
     Tendsto (fun n => prob n (N n) fun G =>
       treeSize (alpha (N n / n)) n - ω n ≤ greatestTree G) atTop (𝓝 1) := by
   have hsq : Tendsto (fun n : ℕ => √(Real.log n)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_log_nat_atTop
+    Real.tendsto_sqrt_atTop.comp tendsto_log_natCast
   have h1 : Tendsto (fun n : ℕ => min (ω n) √(Real.log n)) atTop atTop :=
     tendsto_atTop.2 fun x => by
       filter_upwards [hω.eventually_ge_atTop x, hsq.eventually_ge_atTop x] with n g1 g2
@@ -365,7 +365,7 @@ theorem theorem7a_lower (hc : 0 < c) (hc' : c ≠ 1 / 2)
       rw [Real.norm_of_nonneg h3, Real.norm_of_nonneg (Real.sqrt_nonneg _), one_mul]
       exact min_le_right _ _
     refine h3.trans_isLittleO ((isLittleO_iff_tendsto' ?_).2 ?_)
-    · filter_upwards [tendsto_log_nat_atTop.eventually_gt_atTop 0] with n h4 h5
+    · filter_upwards [tendsto_log_natCast.eventually_gt_atTop 0] with n h4 h5
       exact absurd h5 h4.ne'
     · refine (tendsto_inv_atTop_zero.comp hsq).congr fun n => ?_
       rw [Function.comp_apply, Real.sqrt_div_self']
@@ -413,7 +413,7 @@ theorem greatestTree_eq_greatestComponent (hc : 0 < c) (hc' : c < 1 / 2)
     Tendsto (fun n => prob n (N n) fun G => greatestTree G = greatestComponent G) atTop (𝓝 1) := by
   have hα := alpha_pos hc hc'.ne
   have hsq : Tendsto (fun n : ℕ => √(Real.log n)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_log_nat_atTop
+    Real.tendsto_sqrt_atTop.comp tendsto_log_natCast
   have h1 := theorem4c hc' hN hsq
   have h2 := theorem7a_lower hc hc'.ne hN hsq
   have hT := tendsto_treeSize_add_div hα.ne' (tendsto_alpha_ratio hc hN)
@@ -422,7 +422,7 @@ theorem greatestTree_eq_greatestComponent (hc : 0 < c) (hc' : c < 1 / 2)
   -- eventually the lower bound of the greatest tree is larger than the number of the other points
   have h3 : ∀ᶠ n : ℕ in atTop, √(Real.log n) < treeSize (alpha (N n / n)) n - √(Real.log n) := by
     filter_upwards [hT.eventually (lt_mem_nhds (half_lt_self (one_div_pos.2 hα))),
-      hsq.eventually_gt_atTop (4 * alpha c), tendsto_log_nat_atTop.eventually_gt_atTop 0]
+      hsq.eventually_gt_atTop (4 * alpha c), tendsto_log_natCast.eventually_gt_atTop 0]
       with n g1 g2 g3
     have g4 := (lt_div_iff₀ g3).1 g1
     have g5 : 2 * √(Real.log n) < 1 / alpha c / 2 * Real.log n := by
@@ -466,8 +466,8 @@ theorem tendsto_log_div_alpha {k : ℕ} (hk : 1 ≤ k) :
       ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop tendsto_id)).sub
         Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero).inv₀ (by norm_num)
     simpa using h2.const_mul (k : ℝ)
-  refine (h1.comp (tendsto_log_nat_atTop.atTop_div_const hk0)).congr' ?_
-  filter_upwards [tendsto_log_nat_atTop.eventually_gt_atTop 0] with n hn
+  refine (h1.comp (tendsto_log_natCast.atTop_div_const hk0)).congr' ?_
+  filter_upwards [tendsto_log_natCast.eventually_gt_atTop 0] with n hn
   have h3 : alpha (Real.log n / (2 * k)) = Real.log n / k - 1 - Real.log (Real.log n / k) := by
     rw [alpha, show 2 * (Real.log n / (2 * k)) = Real.log n / k by field_simp]
   have h4 : 0 < Real.log n / k := by positivity
@@ -519,7 +519,7 @@ theorem corollary7b (hc : 0 < c) (hc' : c ≠ 1 / 2)
       Real.exp (-(alpha c ^ (5 / 2 : ℝ) * Real.exp (-(alpha c * l n)) /
         (2 * c * √(2 * Real.pi) * (1 - Real.exp (-alpha c)))))) atTop (𝓝 0) := by
   have hlo : l =o[atTop] fun n : ℕ => Real.log n := hl.trans_isLittleO
-    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_nat_atTop)))
+    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_natCast)))
   refine (theorem7b_from hc hc' hN hh hl 0).congr' ?_
   filter_upwards [(tendsto_order_atTop hc hc' hN hh hlo).eventually_ge_atTop 1] with n hn
   rw [prob_congr fun G _ => not_le_greatestTree_iff hn G]
@@ -585,7 +585,7 @@ theorem corollary7b_of_tendsto (hc : 0 < c) (hc' : c ≠ 1 / 2)
         (2 * c * √(2 * Real.pi) * (1 - Real.exp (-alpha c)))))) atTop (𝓝 0) := by
   obtain ⟨l₁, h1, h2, _⟩ := exists_shift hc hc' hN h0 hh hl
   have hlo : l₁ =o[atTop] fun n : ℕ => Real.log n := h2.trans_isLittleO
-    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_nat_atTop)))
+    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_natCast)))
   refine (theorem7b_from_of_tendsto hc hc' hN h0 hh hl 0).congr' ?_
   filter_upwards [(tendsto_order_atTop hc hc' hN h1 hlo).eventually_ge_atTop 1] with n hn
   rw [prob_congr fun G _ => not_le_greatestTree_iff hn G]

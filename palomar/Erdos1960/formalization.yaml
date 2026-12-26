@@ -524,4 +524,6 @@ acknowledgements: >-
   package ContinuumTheory (https://github.com/vltanh/lean4-continuum-theory), for the Jordan curve
   theorem and the cross-cuts of the plane, and the package GraphEnumeration
   (https://github.com/vltanh/lean4-graph-enumeration), for the numbers of labelled trees and of connected
-  graphs with one cycle, and for the tree function.
+  graphs with one cycle, and for the tree function. NetworkScience, the root library of the collection
+  (https://github.com/formal-network-science/lean4-netsci), for the reachability in a graph with one more
+  edge.

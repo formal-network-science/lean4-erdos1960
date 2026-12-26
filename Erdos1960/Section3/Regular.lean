@@ -222,7 +222,7 @@ theorem tendsto_prob_isoCount {F : SimpleGraph (Fin k)} (hF : F.Connected) {d l 
   -- the families without common points
   have h1 : Tendsto (fun n : ℕ => T ^ r * n.descFactorial (r * k) * edgeProb n (N n) (r * l)) atTop
       (𝓝 (a ^ r)) := by
-    have h2 := (descFactorial_isEquivalent (r * k)).mul (edgeProb_isEquivalent hN hinf (r * l))
+    have h2 := (isEquivalent_descFactorial (r * k)).mul (edgeProb_isEquivalent hN hinf (r * l))
     have h3 : Tendsto (fun n : ℕ => (n : ℝ) ^ (r * k) * (2 * N n / (n : ℝ) ^ 2) ^ (r * l)) atTop
         (𝓝 (L ^ r)) := by
       refine (hL.pow r).congr fun n => ?_

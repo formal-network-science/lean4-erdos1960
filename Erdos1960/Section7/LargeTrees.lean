@@ -119,7 +119,7 @@ theorem tendsto_sum_treeTerm_mul_exp (hc : 0 < c) (hc' : c ≠ 1 / 2)
   set F : ℕ → ℕ → ℝ := fun n j => if h n + j ≤ ⌊K * Real.log n⌋₊ then
     treeTerm n (N n) (h n + j) * Real.exp (alpha (N n / n) * l n) else 0 with hF
   have hshift : ∀ j : ℕ, (fun n => l n + j) =o[atTop] fun n : ℕ => Real.log n := fun j =>
-    hl.add (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_nat_atTop)))
+    hl.add (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_natCast)))
   have hhshift : ∀ j : ℕ, ∀ᶠ n in atTop, ((h n + j : ℕ) : ℝ) =
       treeSize (alpha (N n / n)) n + (l n + j) := fun j => by
     filter_upwards [hh] with n h1
@@ -134,7 +134,7 @@ theorem tendsto_sum_treeTerm_mul_exp (hc : 0 < c) (hc' : c ≠ 1 / 2)
     rw [h2] at h1
     refine h1.congr' ?_
     filter_upwards [(tendsto_order_div hc hc' hN (hhshift j) (hshift j)).eventually
-      (gt_mem_nhds hK), tendsto_log_nat_atTop.eventually_gt_atTop 0] with n h3 h4
+      (gt_mem_nhds hK), tendsto_log_natCast.eventually_gt_atTop 0] with n h3 h4
     have h5 : h n + j ≤ ⌊K * Real.log n⌋₊ := Nat.le_floor ((div_lt_iff₀ h4).1 h3).le
     simp only [hF, ite_eq_left h5, Function.comp_apply]
     rw [mul_assoc, ← Real.exp_add]
@@ -225,7 +225,7 @@ theorem tendsto_prob_treeCount_large (hc : 0 < c) (hc' : c ≠ 1 / 2)
           (2 * c * √(2 * Real.pi)))) / j.factorial) atTop (𝓝 0) := by
   have hα := alpha_pos hc hc'
   have hlo : l =o[atTop] fun n : ℕ => Real.log n := hl.trans_isLittleO
-    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_nat_atTop)))
+    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_natCast)))
   obtain ⟨a, b, _, _, _, hev⟩ := exists_ratio_bounds hc hc' hN
   have hU := tendsto_sub_mul_exp hc hN hl hl' (tendsto_treeTerm_mul_exp hc hc' hN hh hlo)
   simp_rw [mul_div_right_comm (alpha c ^ (5 / 2 : ℝ))]
@@ -267,7 +267,7 @@ theorem tendsto_prob_treeCountFrom_large (hc : 0 < c) (hc' : c ≠ 1 / 2)
     have : Real.exp (-alpha c) < 1 := by simpa using hα
     linarith
   have hlo : l =o[atTop] fun n : ℕ => Real.log n := hl.trans_isLittleO
-    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_nat_atTop)))
+    (isLittleO_const_left.2 (Or.inr (tendsto_norm_atTop_atTop.comp tendsto_log_natCast)))
   obtain ⟨a, b, _, _, _, hev⟩ := exists_ratio_bounds hc hc' hN
   simp_rw [mul_div_right_comm (alpha c ^ (5 / 2 : ℝ))]
   set q : ℝ := alpha c ^ (5 / 2 : ℝ) / (2 * c * √(2 * Real.pi) * (1 - Real.exp (-alpha c)))
@@ -313,7 +313,7 @@ theorem tendsto_prob_treeCountFrom_large (hc : 0 < c) (hc' : c ≠ 1 / 2)
       Fintype.piFinset_subset _ _ fun _ => Icc_subset_Icc le_rfl h8
     rw [mean_choose_treeCountFrom, ← sum_sdiff h9, max_eq_left h5, ← sub_div, add_sub_assoc]
   · filter_upwards [(tendsto_order_atTop hc hc' hN hh hlo).eventually_ge_atTop 1,
-      tendsto_log_nat_atTop.eventually_gt_atTop 0] with n h2 h3 k hk
+      tendsto_log_natCast.eventually_gt_atTop 0] with n h2 h3 k hk
     have h4 := mem_Icc.1 hk
     exact ⟨h2.trans h4.1, (Nat.le_floor_iff (by positivity)).1 h4.2⟩
   · refine IsBigO.of_bound B ?_

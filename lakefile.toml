@@ -13,13 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: Random graphs.
 [[require]]
 name = "NetSciRandomGraphs"
 git = "https://github.com/formal-network-science/lean4-netsci-random-graphs"
-rev = "b9ab3900e50ef9826e40d11febaa2056cc30a637"
+rev = "6c86a274b4d6289a97eb9c650f77ab9e5006e604"
 
 # The Jordan curve theorem, with which the paper's non-planar graphs are shown not to be planar
 # (Section 8).

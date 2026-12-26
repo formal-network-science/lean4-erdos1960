@@ -23,7 +23,7 @@ theorem two_mul_exp_eq (c : ℝ) : 2 * c * Real.exp (-2 * c) = 2 * c * Real.exp 
 theorem two_mul_exp_nonneg (hc : 0 ≤ c) : 0 ≤ 2 * c * Real.exp (-2 * c) := by positivity
 
 theorem two_mul_exp_le (c : ℝ) : 2 * c * Real.exp (-2 * c) ≤ Real.exp (-1) := by
-  rw [two_mul_exp_eq]; exact mul_exp_neg_le _
+  rw [two_mul_exp_eq]; exact Real.mul_exp_neg_le_exp_neg_one _
 
 /-- **(4.5)** (`eq:4.5`). The series of `x(c)` converges. -/
 theorem hasSum_x (hc : 0 ≤ c) :
