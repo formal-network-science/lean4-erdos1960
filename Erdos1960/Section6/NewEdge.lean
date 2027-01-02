@@ -122,10 +122,9 @@ variable {n N : ℕ}
 private theorem sup_fromEdgeSet_singleton (G : SimpleGraph (Fin n)) (u v : Fin n) :
     G ⊔ SimpleGraph.fromEdgeSet {s(u, v)} = G ⊔ SimpleGraph.edge u v := rfl
 
-open Classical in
 private theorem mem_newPairs_iff_notMem_edgeSet {G : SimpleGraph (Fin n)} {e : Sym2 (Fin n)} :
     e ∈ newPairs G ↔ ¬ e.IsDiag ∧ e ∉ G.edgeSet := by
-  rw [newPairs, mem_filter, mem_pairs]
+  rw [mem_newPairs_iff, mem_pairs]
 
 private theorem edgeSet_sup_singleton {G : SimpleGraph (Fin n)} {e : Sym2 (Fin n)}
     (he : ¬ e.IsDiag) : (G ⊔ SimpleGraph.fromEdgeSet {e}).edgeSet = insert e G.edgeSet := by

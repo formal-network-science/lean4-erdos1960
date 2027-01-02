@@ -1108,7 +1108,8 @@ theorem equation9_12 {n s : ℕ} (G : SimpleGraph (Fin n)) {A δ m : ℝ} (hδ :
       rw [hWH]; exact_mod_cast card_newPairsIn_le G (largePoints A G)
     have h5 : (#(X t) : ℝ) = (#(W' t) + #(W'' t)).choose 2 - (#(W' t)).choose 2 -
         (#(W'' t)).choose 2 := by
-      rw [Section9.card_pairs_between (hdisj t), Nat.cast_choose_two, Nat.cast_choose_two,
+      rw [NetSciRandomGraphs.UniformGraph.card_image_mk_product (hdisj t),
+        Nat.cast_choose_two, Nat.cast_choose_two,
         Nat.cast_choose_two]
       push_cast; ring
     rw [h5]

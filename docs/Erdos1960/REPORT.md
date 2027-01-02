@@ -460,7 +460,7 @@ true.
   is an average.
 - **The evolution.** The edges are chosen one after another without repetition: an order of the pairs of
   points is chosen at random, and `Order.graph σ N` has the first `N` of them. After `N` steps this is
-  `Γ_{n,N}` ([`process`](../../Erdos1960/Model/Evolution.lean#L332)). Theorems 9a and 9c are about two stages of the same evolution.
+  `Γ_{n,N}` ([`process`](../../Erdos1960/Model/Evolution.lean#L70)). Theorems 9a and 9c are about two stages of the same evolution.
 - **Trees of order `k` in the random graph** are components that are trees ("isolated trees") from
   Section 2 on, and subgraphs in Section 1.
 - **Limits.** `N(n)` is a sequence of natural numbers; `N(n) ~ cn` means that `N(n)/n` tends to `c`. A
@@ -546,7 +546,7 @@ says why.
 | The remark after Theorem 8a ([`tendsto_prob_diagonalCycles`](../../Erdos1960/Section8/Theorem8a.lean#L423)) | Theorem 8a | the isolated trees at `n/2` are cut in parts, which the later edges join to a cycle with the prescribed diagonals | Theorem 8a is false | E17 |
 | Theorem 8b, cycles with three crossing diagonals ([`tendsto_prob_hasCrossingDiagonals`](../../Erdos1960/Section8/Theorem8b.lean#L242)) | Theorem 8a for `d = 3` | the second moment of the number of cycles of the order `log⁴ n` with three crossing diagonals | Theorem 8a is false | E18 |
 | Nonplanarity above `n/2` ([`tendsto_prob_isPlanar_zero`](../../Erdos1960/Section8/Theorem8b.lean#L323)) | a cycle with three crossing diagonals | six groups of points, three and three, joined to each other by single edges | for `N - n/2 = o(n^{3/4})` there is no such cycle | E18 |
-| Theorem 9a, (9.14) ([`theorem9a`](../../Erdos1960/Section9/Theorem9a.lean#L1233)) | `f(A, c - ε) ≥ G(c - ε)` | (9.15a), and `f` increases with `c`; for `A < 1` the number of components is bounded by `H` | the printed inequality does not give (9.14) | E19 |
+| Theorem 9a, (9.14) ([`theorem9a`](../../Erdos1960/Section9/Theorem9a.lean#L1234)) | `f(A, c - ε) ≥ G(c - ε)` | (9.15a), and `f` increases with `c`; for `A < 1` the number of components is bounded by `H` | the printed inequality does not give (9.14) | E19 |
 | Section 9, almost all points ([`almost_all_points`](../../Erdos1960/Section9/Theorem9b.lean#L284)) | Theorem 6 | the points in trees by (4.22), those in large trees by Theorem 4b | Theorem 6 is about the number of components | E24 |
 | Section 9, the greatest component at `n/2` ([`greatestComponent_critical`](../../Erdos1960/Section9/Theorem9b.lean#L458)) | none is given; Theorem 7c is the only result in this range | the mean value of the sum of the squares of the sizes | Theorem 7c is about the components that are trees | E23 |
 | Section 9, the components that survive ([`tendsto_prob_survive`](../../Erdos1960/Section9/Theorem9c.lean#L28)) | Theorem 2c | the mean numbers of all other components with at most `n/2` points | Theorem 2c is about the trees of one order | E23 |
@@ -627,7 +627,7 @@ graphs" is [15].
 | (9.5) | [`equation9_5_trees`](../../Erdos1960/Section9/Theorem9a.lean#L679) | Cayley, Jordan |
 | (9.5) | [`equation9_5`](../../Erdos1960/Section9/Theorem9a.lean#L726) | Cayley, Rényi, connected graphs, Jordan |
 | (9.6) | [`equation9_6`](../../Erdos1960/Section9/Theorem9a.lean#L874) | Cayley, Rényi, connected graphs, Jordan |
-| Theorem 9a | [`theorem9a`](../../Erdos1960/Section9/Theorem9a.lean#L1233) | Cayley, Rényi, connected graphs, Jordan |
+| Theorem 9a | [`theorem9a`](../../Erdos1960/Section9/Theorem9a.lean#L1234) | Cayley, Rényi, connected graphs, Jordan |
 | Theorem 9b | [`theorem9b`](../../Erdos1960/Section9/Theorem9b.lean#L64) | Cayley, Rényi, connected graphs, Jordan |
 | Section 9, the structure above `n/2` | [`almost_all_points`](../../Erdos1960/Section9/Theorem9b.lean#L284) | Cayley, Rényi, connected graphs, Jordan |
 | Section 9, the number of trees of order `k` | [`treeCount_law_of_large_numbers`](../../Erdos1960/Section9/Theorem9b.lean#L394) | Cayley, Jordan |

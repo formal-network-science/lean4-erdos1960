@@ -17,28 +17,9 @@ them to the other points. -/
 namespace Erdos1960.Section9
 
 open Filter Topology Finset
+open NetSciRandomGraphs.UniformGraph (crossPairs mem_crossPairs card_crossPairs crossPairs_subset)
 
 variable {n N : ℕ}
-
-/-- The pairs that connect a point of `W` with another point. -/
-noncomputable def crossPairs (W : Finset (Fin n)) : Finset (Sym2 (Fin n)) := by
-  classical exact (W ×ˢ Wᶜ).image fun p => s(p.1, p.2)
-
-theorem mem_crossPairs {W : Finset (Fin n)} {e : Sym2 (Fin n)} :
-    e ∈ crossPairs W ↔ ∃ u ∈ W, ∃ v ∉ W, s(u, v) = e := by
-  classical
-  simp only [crossPairs, mem_image, mem_product, mem_compl, Prod.exists]
-  exact ⟨fun ⟨u, v, ⟨hu, hv⟩, h⟩ => ⟨u, hu, v, hv, h⟩, fun ⟨u, hu, v, hv, h⟩ => ⟨u, v, ⟨hu, hv⟩, h⟩⟩
-
-theorem card_crossPairs (W : Finset (Fin n)) : #(crossPairs W) = #W * (n - #W) := by
-  classical
-  rw [crossPairs, card_pairs_between disjoint_compl_right, card_compl, Fintype.card_fin]
-
-theorem crossPairs_subset (W : Finset (Fin n)) : crossPairs W ⊆ pairs n := fun e he => by
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_crossPairs.1 he
-  refine mem_pairs.2 fun h => ?_
-  rw [Sym2.mk_isDiag_iff] at h
-  exact hv (h ▸ hu)
 
 /-- The probability that `Γ_{n,N}` contains given edges between points of `W`, and no edge from `W`
 to another point. -/

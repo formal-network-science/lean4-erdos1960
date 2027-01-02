@@ -169,18 +169,6 @@ end Counting
 
 variable {n s : ℕ} {G : SimpleGraph (Fin n)}
 
-/-- The pairs that connect a point of `W'` with a point of `W''`: there are `H' H''` of them. -/
-theorem card_pairs_between [DecidableEq (Sym2 (Fin n))] {W' W'' : Finset (Fin n)}
-    (h : Disjoint W' W'') : #((W' ×ˢ W'').image fun p => s(p.1, p.2)) = #W' * #W'' := by
-  rw [card_image_of_injOn, card_product]
-  rintro ⟨u, v⟩ h1 ⟨u', v'⟩ h2 h3
-  simp only [coe_product, Set.mem_prod, mem_coe] at h1 h2
-  rcases Sym2.eq_iff.1 h3 with h4 | h4
-  · exact Prod.ext h4.1 h4.2
-  · have h5 : u = v' := h4.1
-    subst h5
-    exact absurd h1.1 (disjoint_right.1 h h2.2)
-
 /-- The law of large numbers for the number of the new edges that belong to a set `P` of pairs, by
 the inequality of Chebyshev. -/
 theorem probNew_card_inter_lt_le [DecidableEq (Sym2 (Fin n))] {P : Finset (Sym2 (Fin n))}

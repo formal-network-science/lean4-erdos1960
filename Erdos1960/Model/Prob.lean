@@ -1,22 +1,29 @@
 module
 
 public import Erdos1960.Model.Count
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Data.Nat.Choose.Sum
+public import NetSciRandomGraphs.UniformGraph.Prob
 
 /-! # Probabilities and mean values in `Γ_{n,N}`
 
 The elementary calculus of `P_{n,N}` and `M_{n,N}`: monotonicity, linearity, the inequalities of
 Markov and of Chebyshev, the binomial moments of a number of events, and the probability that
-`Γ_{n,N}` contains given edges and avoids others. -/
+`Γ_{n,N}` contains given edges and avoids others. The monotonicity, the linearity and Boole's
+inequality are those of the library NetSciRandomGraphs, whose definitions of the probability and of
+the mean have the same bodies as those of this paper. -/
 
 @[expose] public section
 
 namespace Erdos1960
 
-open Finset
+open Finset NetSciRandomGraphs
 
 variable {n N : ℕ}
+
+theorem mean_eq (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) :
+    mean n N X = UniformGraph.mean n N X := rfl
+
+theorem prob_eq (n N : ℕ) (A : SimpleGraph (Fin n) → Prop) :
+    prob n N A = UniformGraph.prob n N A := rfl
 
 /-! ### Mean values -/
 
@@ -25,37 +32,35 @@ noncomputable def variance (n N : ℕ) (X : SimpleGraph (Fin n) → ℝ) : ℝ :
   mean n N fun G => (X G - mean n N X) ^ 2
 
 theorem mean_congr {X Y : SimpleGraph (Fin n) → ℝ} (h : ∀ G ∈ graphs n N, X G = Y G) :
-    mean n N X = mean n N Y := by
-  rw [mean, mean, sum_congr rfl h]
+    mean n N X = mean n N Y :=
+  UniformGraph.mean_congr h
 
 theorem mean_mono {X Y : SimpleGraph (Fin n) → ℝ} (h : ∀ G ∈ graphs n N, X G ≤ Y G) :
     mean n N X ≤ mean n N Y :=
-  div_le_div_of_nonneg_right (sum_le_sum h) (Nat.cast_nonneg _)
+  UniformGraph.mean_mono h
 
 theorem mean_nonneg {X : SimpleGraph (Fin n) → ℝ} (h : ∀ G ∈ graphs n N, 0 ≤ X G) :
     0 ≤ mean n N X :=
-  div_nonneg (sum_nonneg h) (Nat.cast_nonneg _)
+  UniformGraph.mean_nonneg h
 
 theorem mean_add (X Y : SimpleGraph (Fin n) → ℝ) :
-    mean n N (fun G => X G + Y G) = mean n N X + mean n N Y := by
-  simp only [mean, sum_add_distrib, add_div]
+    mean n N (fun G => X G + Y G) = mean n N X + mean n N Y :=
+  UniformGraph.mean_add X Y
 
 theorem mean_sub (X Y : SimpleGraph (Fin n) → ℝ) :
-    mean n N (fun G => X G - Y G) = mean n N X - mean n N Y := by
-  simp only [mean, sum_sub_distrib, sub_div]
+    mean n N (fun G => X G - Y G) = mean n N X - mean n N Y :=
+  UniformGraph.mean_sub X Y
 
 theorem mean_const_mul (c : ℝ) (X : SimpleGraph (Fin n) → ℝ) :
-    mean n N (fun G => c * X G) = c * mean n N X := by
-  simp only [mean, ← mul_sum, mul_div_assoc]
+    mean n N (fun G => c * X G) = c * mean n N X :=
+  UniformGraph.mean_const_mul c X
 
 theorem mean_sum {ι : Type*} (s : Finset ι) (X : ι → SimpleGraph (Fin n) → ℝ) :
-    mean n N (fun G => ∑ i ∈ s, X i G) = ∑ i ∈ s, mean n N (X i) := by
-  simp only [mean]
-  rw [sum_comm, sum_div]
+    mean n N (fun G => ∑ i ∈ s, X i G) = ∑ i ∈ s, mean n N (X i) :=
+  UniformGraph.mean_sum s X
 
-theorem mean_const (h : N ≤ n.choose 2) (c : ℝ) : mean n N (fun _ => c) = c := by
-  have : (0 : ℝ) < #(graphs n N) := by exact_mod_cast card_graphs_pos h
-  rw [mean, sum_const, nsmul_eq_mul, mul_div_cancel_left₀ _ this.ne']
+theorem mean_const (h : N ≤ n.choose 2) (c : ℝ) : mean n N (fun _ => c) = c :=
+  UniformGraph.mean_const h c
 
 /-- The variance is the mean of the square minus the square of the mean. -/
 theorem variance_eq (h : N ≤ n.choose 2) (X : SimpleGraph (Fin n) → ℝ) :
@@ -73,61 +78,38 @@ theorem variance_nonneg (X : SimpleGraph (Fin n) → ℝ) : 0 ≤ variance n N X
 open Classical in
 /-- A probability is the mean of an indicator. -/
 theorem prob_eq_mean (A : SimpleGraph (Fin n) → Prop) :
-    prob n N A = mean n N fun G => if A G then 1 else 0 := by
-  rw [prob, mean, sum_boole]
+    prob n N A = mean n N fun G => if A G then 1 else 0 :=
+  UniformGraph.prob_eq_mean A
 
-theorem prob_nonneg (A : SimpleGraph (Fin n) → Prop) : 0 ≤ prob n N A := by
-  unfold prob; positivity
+theorem prob_nonneg (A : SimpleGraph (Fin n) → Prop) : 0 ≤ prob n N A := UniformGraph.prob_nonneg A
 
-theorem prob_le_one (A : SimpleGraph (Fin n) → Prop) : prob n N A ≤ 1 := by
-  classical
-  exact div_le_one_of_le₀ (by exact_mod_cast card_filter_le _ _) (Nat.cast_nonneg _)
+theorem prob_le_one (A : SimpleGraph (Fin n) → Prop) : prob n N A ≤ 1 := UniformGraph.prob_le_one A
 
 theorem prob_mono {A B : SimpleGraph (Fin n) → Prop} (h : ∀ G ∈ graphs n N, A G → B G) :
-    prob n N A ≤ prob n N B := by
-  classical
-  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
-  exact_mod_cast card_le_card fun G hG => by
-    rw [mem_filter] at hG ⊢; exact ⟨hG.1, h G hG.1 hG.2⟩
+    prob n N A ≤ prob n N B :=
+  UniformGraph.prob_mono h
 
 theorem prob_congr {A B : SimpleGraph (Fin n) → Prop} (h : ∀ G ∈ graphs n N, (A G ↔ B G)) :
     prob n N A = prob n N B :=
-  le_antisymm (prob_mono fun G hG => (h G hG).1) (prob_mono fun G hG => (h G hG).2)
+  UniformGraph.prob_congr h
 
-theorem prob_true (h : N ≤ n.choose 2) : prob n N (fun _ => True) = 1 := by
-  classical
-  rw [prob_eq_mean]; simpa using mean_const h 1
+theorem prob_true (h : N ≤ n.choose 2) : prob n N (fun _ => True) = 1 := UniformGraph.prob_true h
 
-theorem prob_false : prob n N (fun _ => False) = 0 := by
-  classical
-  rw [prob_eq_mean]; simp [mean]
+theorem prob_false : prob n N (fun _ => False) = 0 := UniformGraph.prob_false
 
 theorem prob_not (h : N ≤ n.choose 2) (A : SimpleGraph (Fin n) → Prop) :
-    prob n N (fun G => ¬ A G) = 1 - prob n N A := by
-  classical
-  rw [prob_eq_mean, prob_eq_mean, ← mean_const (n := n) h 1, ← mean_sub]
-  exact mean_congr fun G _ => by by_cases hA : A G <;> simp [hA, mean_const h]
+    prob n N (fun G => ¬ A G) = 1 - prob n N A :=
+  UniformGraph.prob_not h A
 
 /-- Boole's inequality for two events. -/
 theorem prob_or_le (A B : SimpleGraph (Fin n) → Prop) :
-    prob n N (fun G => A G ∨ B G) ≤ prob n N A + prob n N B := by
-  classical
-  rw [prob_eq_mean, prob_eq_mean, prob_eq_mean, ← mean_add]
-  exact mean_mono fun G _ => by by_cases hA : A G <;> by_cases hB : B G <;> simp [hA, hB]
+    prob n N (fun G => A G ∨ B G) ≤ prob n N A + prob n N B :=
+  UniformGraph.prob_or_le A B
 
 /-- Boole's inequality for a finite family of events. -/
 theorem prob_exists_le {ι : Type*} (s : Finset ι) (A : ι → SimpleGraph (Fin n) → Prop) :
-    prob n N (fun G => ∃ i ∈ s, A i G) ≤ ∑ i ∈ s, prob n N (A i) := by
-  classical
-  simp only [prob_eq_mean]
-  rw [← mean_sum]
-  refine mean_mono fun G _ => ?_
-  split_ifs with h
-  · obtain ⟨i, hi, hA⟩ := h
-    have := single_le_sum (f := fun i => if A i G then (1 : ℝ) else 0) (s := s)
-      (fun i _ => by split_ifs <;> norm_num) hi
-    simpa [hA] using this
-  · exact sum_nonneg fun i _ => by split_ifs <;> norm_num
+    prob n N (fun G => ∃ i ∈ s, A i G) ≤ ∑ i ∈ s, prob n N (A i) :=
+  UniformGraph.prob_exists_le s A
 
 /-! ### The inequalities of Markov and Chebyshev -/
 

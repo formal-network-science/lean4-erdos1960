@@ -105,7 +105,9 @@ follow the paper's except where its argument is wrong or incomplete: the table o
   connected graphs with one cycle, which the paper cites from Cayley and Rényi, and for the tree function.
 - [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) and
   [lean4-netsci-random-graphs](https://github.com/formal-network-science/lean4-netsci-random-graphs), the
-  shared libraries of the collection. The first provides the reachability in a graph with one more edge.
+  shared libraries of the collection. The first provides the reachability in a graph with one more edge,
+  the second the model: the graph with a given number of edges, its probabilities, and the choice of its
+  edges one after another.
 
 ## Palomar
 

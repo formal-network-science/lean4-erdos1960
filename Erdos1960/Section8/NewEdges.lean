@@ -19,8 +19,7 @@ variable {n N : ℕ}
 /-- A pair of different points is new when it is not an edge. -/
 theorem mem_newPairs {G : SimpleGraph (Fin n)} {e : Sym2 (Fin n)} :
     e ∈ newPairs G ↔ ¬ e.IsDiag ∧ e ∉ G.edgeSet := by
-  classical
-  rw [newPairs, mem_filter, mem_pairs]
+  rw [mem_newPairs_iff, mem_pairs]
 
 /-- The probability of an event for the next `s` edges, as a quotient of two numbers of sets. -/
 theorem probNew_eq (s : ℕ) (G : SimpleGraph (Fin n)) (B : Finset (Sym2 (Fin n)) → Prop)
@@ -52,13 +51,8 @@ theorem mem_between {A B : Finset (Fin n)} {e : Sym2 (Fin n)} :
   simp [between, and_assoc]
 
 /-- There are `|A| |B|` pairs between two disjoint sets `A` and `B`. -/
-theorem card_between {A B : Finset (Fin n)} (h : Disjoint A B) : #(between A B) = #A * #B := by
-  rw [between, card_image_of_injOn, card_product]
-  rintro ⟨a, b⟩ hab ⟨a', b'⟩ hab' he
-  simp only [coe_product, Set.mem_prod, mem_coe] at hab hab'
-  rcases Sym2.eq_iff.1 he with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Prod.ext h1 h2
-  · exact absurd hab.1 (fun ha => disjoint_left.1 h ha ((show a = b' from h1) ▸ hab'.2))
+theorem card_between {A B : Finset (Fin n)} (h : Disjoint A B) : #(between A B) = #A * #B :=
+  NetSciRandomGraphs.UniformGraph.card_image_mk_product h
 
 /-! ### Two stages -/
 

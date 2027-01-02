@@ -15,35 +15,11 @@ and at most `n / 2` points. -/
 namespace Erdos1960
 
 open Filter Topology Finset
+open NetSciRandomGraphs.UniformGraph (crossPairs mem_crossPairs card_crossPairs crossPairs_subset)
 
 variable {n N : ℕ}
 
 /-! ### The mean number of trees that span a component -/
-
-/-- The pairs with one point in `A` and the other one outside `A`. -/
-private noncomputable def crossing (A : Finset (Fin n)) : Finset (Sym2 (Fin n)) := by
-  classical exact (A ×ˢ Aᶜ).image fun p => s(p.1, p.2)
-
-private theorem mem_crossing {A : Finset (Fin n)} {e : Sym2 (Fin n)} :
-    e ∈ crossing A ↔ ∃ u ∈ A, ∃ v ∉ A, s(u, v) = e := by
-  classical
-  simp only [crossing, mem_image, mem_product, mem_compl, Prod.exists]
-  exact ⟨fun ⟨u, v, h, he⟩ => ⟨u, h.1, v, h.2, he⟩, fun ⟨u, hu, v, hv, he⟩ => ⟨u, v, ⟨hu, hv⟩, he⟩⟩
-
-private theorem card_crossing (A : Finset (Fin n)) : #(crossing A) = #A * (n - #A) := by
-  classical
-  rw [crossing, card_image_of_injOn, card_product, card_compl, Fintype.card_fin]
-  rintro ⟨u, v⟩ h ⟨u', v'⟩ h' he
-  simp only [coe_product, Set.mem_prod, mem_coe, mem_compl] at h h'
-  rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rfl
-  · exact absurd h.1 h'.2
-
-private theorem crossing_subset_pairs (A : Finset (Fin n)) : crossing A ⊆ pairs n := fun e he => by
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_crossing.1 he
-  rw [mem_pairs, Sym2.mk_isDiag_iff]
-  rintro rfl
-  exact hv hu
 
 /-- A component with `s` points is spanned by a tree of order `s`; no edge of the graph joins the
 points of the tree with the other points. -/
@@ -75,32 +51,32 @@ theorem prob_exists_component_le {s : ℕ} (hs : 1 ≤ s) (hN : s - 1 ≤ N) :
   have hfin : (trees s n).Finite := Set.toFinite _
   have h1 : ∀ S ∈ hfin.toFinset,
       prob n N (fun G => ((S.edgeSet.toFinset : Finset _) : Set (Sym2 (Fin n))) ⊆ G.edgeSet ∧
-        Disjoint ((crossing S.verts.toFinset : Finset _) : Set (Sym2 (Fin n))) G.edgeSet) =
+        Disjoint ((crossPairs S.verts.toFinset : Finset _) : Set (Sym2 (Fin n))) G.edgeSet) =
       ((n.choose 2 - (s - 1) - s * (n - s)).choose (N - (s - 1)) : ℝ) / (n.choose 2).choose N := by
     intro S hS
     have hS : S ∈ trees s n := hfin.mem_toFinset.1 hS
     have h2 : #S.edgeSet.toFinset = s - 1 := by
       rw [← Set.ncard_eq_toFinset_card']; exact ncard_edgeSet_of_mem_trees hS
-    have h3 : #(crossing S.verts.toFinset) = s * (n - s) := by
-      rw [card_crossing, ← Set.ncard_eq_toFinset_card', hS.2]
+    have h3 : #(crossPairs S.verts.toFinset) = s * (n - s) := by
+      rw [card_crossPairs, ← Set.ncard_eq_toFinset_card', hS.2]
     have h4 : S.edgeSet.toFinset ⊆ pairs n := fun e he => by
       rw [pairs, SimpleGraph.mem_edgeFinset]
       exact S.edgeSet_subset (Set.mem_toFinset.1 he)
-    have h5 : Disjoint S.edgeSet.toFinset (crossing S.verts.toFinset) := by
+    have h5 : Disjoint S.edgeSet.toFinset (crossPairs S.verts.toFinset) := by
       rw [Finset.disjoint_left]
       intro e he he'
-      obtain ⟨u, hu, v, hv, rfl⟩ := mem_crossing.1 he'
+      obtain ⟨u, hu, v, hv, rfl⟩ := mem_crossPairs.1 he'
       exact hv (Set.mem_toFinset.2 (S.edge_vert (Set.mem_toFinset.1 he : S.Adj u v).symm))
-    rw [prob_edges h4 (crossing_subset_pairs _) h5 (by rw [h2]; exact hN), h2, h3]
+    rw [prob_edges h4 (crossPairs_subset _) h5 (by rw [h2]; exact hN), h2, h3]
   have h2 : prob n N (fun G => ∃ C : G.ConnectedComponent, C.supp.ncard = s) ≤
       prob n N fun G => ∃ S ∈ hfin.toFinset,
         ((S.edgeSet.toFinset : Finset _) : Set (Sym2 (Fin n))) ⊆ G.edgeSet ∧
-          Disjoint ((crossing S.verts.toFinset : Finset _) : Set (Sym2 (Fin n))) G.edgeSet := by
+          Disjoint ((crossPairs S.verts.toFinset : Finset _) : Set (Sym2 (Fin n))) G.edgeSet := by
     refine prob_mono fun G _ ⟨C, hC⟩ => ?_
     obtain ⟨S, hS, hSG, hSC⟩ := exists_spanning_tree C
     rw [hC] at hS
     refine ⟨S, hfin.mem_toFinset.2 hS, by simpa using hSG, Set.disjoint_left.2 fun e he heG => ?_⟩
-    obtain ⟨u, hu, v, hv, rfl⟩ := mem_crossing.1 (mem_coe.1 he)
+    obtain ⟨u, hu, v, hv, rfl⟩ := mem_crossPairs.1 (mem_coe.1 he)
     rw [Set.mem_toFinset, hSC] at hu hv
     exact hv (C.mem_supp_of_adj_mem_supp hu heG)
   refine h2.trans ((prob_exists_le _ _).trans ?_)

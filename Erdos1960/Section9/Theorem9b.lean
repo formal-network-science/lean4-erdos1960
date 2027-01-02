@@ -585,8 +585,8 @@ theorem equation9_18 {n N : ℕ} (hn : 0 < n) (h : N ≤ n.choose 2) {α : ℝ} 
       -- the inequality (9.11)
       have h4 := equation9_11 (h' := W.card) (h'' := Wᶜ.card) hα hα' (by rwa [hWn])
       have h5 : ((X W).card : ℝ) = n.choose 2 - W.card.choose 2 - Wᶜ.card.choose 2 := by
-        rw [Section9.card_pairs_between disjoint_compl_right, Nat.cast_choose_two,
-          Nat.cast_choose_two, Nat.cast_choose_two]
+        rw [NetSciRandomGraphs.UniformGraph.card_image_mk_product disjoint_compl_right,
+          Nat.cast_choose_two, Nat.cast_choose_two, Nat.cast_choose_two]
         have : (n : ℝ) = W.card + Wᶜ.card := by exact_mod_cast hWn.symm
         rw [this]; push_cast; ring
       have h6 := choose_sub_mul_pow_le hXM N
